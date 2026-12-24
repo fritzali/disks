@@ -1144,19 +1144,16 @@ def dark_start(name, skip=0.0, dim=1.0):
     return ListedColormap(colors)
 
 
-@figure('maps', lambda n: (10.0, 0.9 + 2.9 * n))
-def plot_maps(runs, fig):
-    from matplotlib.colors import LogNorm
+def draw_maps(runs, fig, get, norms, cmaps, labels):
+    """One row of maps in the R-z plane per run, get returns the fields of a run in the order of the labels."""
     from matplotlib.patches import Circle
-    axs = fig.subplots(len(runs), 2, squeeze=False, sharex=True, sharey=True)
-    size = min(20.0, max(r.re[-1] for r in runs))
-    norms = LogNorm(min(r.floor[r.r <= size].min() or 1e-7 for r in runs), 0.2), LogNorm(1e4, 1e12)
-    cmaps = dark_start('YlGnBu_r', dim=0.7), dark_start('inferno', skip=0.1)
-    images = []
+    axs = fig.subplots(len(runs), len(labels), squeeze=False, sharex=True, sharey=True)
+    size = map_size(runs)
+    images = [None] * len(labels)
     for row, run in zip(axs, runs):
         X, Z = run.re[:, None] * np.sin(run.the), run.re[:, None] * np.cos(run.the)
-        for ax, field, norm, cmap in zip(row, run.maps, norms, cmaps):
-            images.append(ax.pcolormesh(X, Z, field, norm=norm, cmap=cmap, rasterized=True))
+        for k, (ax, field) in enumerate(zip(row, get(run))):
+            images[k] = ax.pcolormesh(X, Z, field, norm=norms[k], cmap=cmaps[k], rasterized=True)
             ax.add_patch(Circle((0.0, 0.0), run.re[0], color='k', lw=0))
             ax.set_aspect('equal')
             ax.set_xlim(0.0, size)
@@ -1165,8 +1162,48 @@ def plot_maps(runs, fig):
         row[0].set_ylabel(r'$z\ /\ r_g$')
     for ax in axs[-1]:
         ax.set_xlabel(r'$R\ /\ r_g$')
-    for k, label in enumerate((r'Mean Density $\rho\ /\ \rho_0$', r'Mean Gas Temperature $T\ /\ \mathrm{K}$')):
-        fig.colorbar(images[k], ax=axs[:, k], location='bottom', label=label, aspect=35, pad=0.03)
+    return [fig.colorbar(images[k], ax=axs[:, k], location='bottom', label=label, aspect=35, pad=0.03)
+            for k, label in enumerate(labels)]
+
+
+def map_size(runs):
+    return min(20.0, max(r.re[-1] for r in runs))
+
+
+@figure('initial', lambda n: (13.0, 0.9 + 2.6 * n))
+def plot_initial(runs, fig):
+    """State of the first output."""
+    from matplotlib.colors import LogNorm, Normalize, SymLogNorm
+    from matplotlib.ticker import FixedLocator, NullLocator
+    size = map_size(runs)
+    fields = {}
+    for run in runs:
+        if run.t[0] > 0.0:
+            raise Missing(f'{run.label}: no output at t = 0')
+        F = run.frame(run.outs[0])
+        fields[run] = F['rho'], F['vx1'], F['vx3']
+    shown = [[f[k][run.r <= size] for run, f in fields.items()] for k in range(3)]
+    rho = min(f.min() for f in shown[0]), max(f.max() for f in shown[0])
+    vr = max(1e-2, max(np.abs(f).max() for f in shown[1]))
+    vphi = max(f.max() for f in shown[2])
+    norms = LogNorm(*rho), SymLogNorm(1e-3, vmin=-vr, vmax=vr), Normalize(0.0, vphi)
+    cmaps = dark_start('YlGnBu_r', dim=0.7), 'RdBu_r', 'viridis'
+    bars = draw_maps(runs, fig, fields.get, norms, cmaps, (
+        r'Initial Density $\rho\ /\ \rho_0$', r'Initial Radial Velocity $v_r\ /\ c$',
+        r'Initial Orbital Velocity $v_\varphi\ /\ c$'))
+    powers = [10.0**k for k in range(-3, int(np.floor(np.log10(vr))) + 1)]
+    bars[1].ax.xaxis.set_major_locator(FixedLocator([-v for v in powers[::-1]] + [0.0] + powers))
+    bars[1].ax.xaxis.set_minor_locator(NullLocator())
+
+
+@figure('maps', lambda n: (10.0, 0.9 + 2.9 * n))
+def plot_maps(runs, fig):
+    from matplotlib.colors import LogNorm
+    size = map_size(runs)
+    norms = LogNorm(min(r.floor[r.r <= size].min() or 1e-7 for r in runs), 0.2), LogNorm(1e4, 1e12)
+    cmaps = dark_start('YlGnBu_r', dim=0.7), dark_start('inferno', skip=0.1)
+    draw_maps(runs, fig, lambda run: run.maps, norms, cmaps,
+              (r'Mean Density $\rho\ /\ \rho_0$', r'Mean Gas Temperature $T\ /\ \mathrm{K}$'))
 
 
 @figure('tracer', lambda n: (9.0, 2.6 + 2.6 * n))
