@@ -1,4 +1,4 @@
-                                        BASELINE
+                                        v1.0
 
 Setup
   grid                                  120 x 90
