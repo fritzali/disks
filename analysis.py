@@ -50,7 +50,8 @@ CACHE = 'analysis_series.npz'
 G, C, AMU, KB = 6.6726e-8, 2.99792458e10, 1.66053886e-24, 1.3806505e-16
 SIGMA, MSUN, YEAR, DAY = 5.67051e-5, 1.989e33, 3.15576e7, 86400.0
 
-BUDGET = ('M_in', 'M_out', 'R_in', 'R_out', 'M_dfloor', 'E_dfloor', 'E_tfloor', 'Q_visc', 'Q_rad')
+BUDGET = ('M_in', 'M_out', 'R_in', 'R_out', 'M_dfloor', 'E_dfloor', 'E_tfloor', 'Q_visc', 'Q_rad', 'T_in')
+BUDGET_MIN = 9               # terms of the first versions, without T_in
 
 REDUCERS, DIAGNOSTICS, FIGURES = [], [], []
 
@@ -170,6 +171,7 @@ class Run:
         self.dom = self.hemi * 2.0 * np.pi * (np.cos(self.the[:-1]) - np.cos(self.the[1:]))
         self.dv = np.diff(self.re**3)[:, None] / 3.0 * self.dom
         self.cot = np.cos(self.th) / np.sin(self.th)
+        self.floor = self.par.get('DFLOOR', 0.0) * (self.r / self.re[0])**self.par.get('DFSLOPE', 0.0)
         self.mid = int(np.argmin(np.abs(self.th - 0.5 * np.pi) - 1e-9 * self.th))
 
     def size(self, name):
@@ -326,13 +328,14 @@ class Run:
         file = self.path / 'budget.out'
         if not file.exists():
             raise Missing('no budget.out')
-        keep = []
+        keep, width = [], None
         for line in file.read_text().splitlines():
             try:
                 row = [float(v) for v in line.split()]
             except ValueError:
                 continue
-            if len(row) != 2 + len(BUDGET):
+            width = width or len(row)
+            if len(row) != width or not BUDGET_MIN <= width - 2 <= len(BUDGET):
                 continue
             while keep and keep[-1][1] > row[0] * (1.0 + 1e-9) + 1e-9:
                 keep.pop()
@@ -341,7 +344,7 @@ class Run:
         if keep.size == 0 or keep[0, 0] > self.t[0] + 1e-6 or keep[-1, 1] < self.t[-1] * (1.0 - 1e-9) \
                 or np.any(np.abs(keep[1:, 0] - keep[:-1, 1]) > 1e-6 * keep[1:, 0]):
             raise Missing('budget.out does not cover the whole run')
-        total = np.vstack([np.zeros(len(BUDGET)), np.cumsum(keep[:, 2:], axis=0)]) * self.hemi * 2.0 * np.pi
+        total = np.vstack([np.zeros(width - 2), np.cumsum(keep[:, 2:], axis=0)]) * self.hemi * 2.0 * np.pi
         return np.append(keep[0, 0], keep[:, 1]), dict(zip(BUDGET, total.T))
 
     @property
@@ -555,7 +558,7 @@ def wave_analysis(run):
 @reducer
 def reduce_mass(F, run):
     rho, flux = F['rho'], F['rho'] * F['vx1'] * run.r[:, None]**2 * run.dom
-    floor = rho <= 1.001 * run.par.get('DFLOOR', 0.0)
+    floor = rho <= 1.001 * run.floor[:, None]
     return dict(M=np.sum(rho * run.dv), mdot=flux.sum(axis=1), floor_cells=floor.mean(),
                 sigma=run.hemi * np.sum(rho * run.dth, axis=1) * run.r, rho_mid=rho[:, run.mid], vr_mid=F['vx1'][:, run.mid])
 
@@ -723,6 +726,9 @@ def tracer_rows(run):
     yield 'mean in disk', *run.mean(run.uniform('q_disk')), ''
     yield 'mean in corona', *run.mean(run.uniform('q_corona')), ''
     yield 'lowest in the midplane', float(run.raw('q_mid')[run.t >= run.window[0]].min()) + 0.0, None, ''
+    if run.exact and 'T_in' in run.budget[1]:
+        X, e = run.mean(run.budget_rate('T_in') / run.mdot)
+        yield 'disk share of the accretion', 100.0 * X, 100.0 * e, 'percent'
     lo, hi = run.raw('q_min').min(), run.raw('q_max').max()
     ok = lo > -1e-6 and hi < 1.0 + 1e-6
     yield 'range over the run', 'within 0 and 1' if ok else f'OUTSIDE 0 and 1: {lo:.3g} to {hi:.3g}', None, ''
@@ -1144,7 +1150,7 @@ def plot_maps(runs, fig):
     from matplotlib.patches import Circle
     axs = fig.subplots(len(runs), 2, squeeze=False, sharex=True, sharey=True)
     size = min(20.0, max(r.re[-1] for r in runs))
-    norms = LogNorm(min(r.par.get('DFLOOR', 1e-7) for r in runs), 0.2), LogNorm(1e4, 1e12)
+    norms = LogNorm(min(r.floor[r.r <= size].min() or 1e-7 for r in runs), 0.2), LogNorm(1e4, 1e12)
     cmaps = dark_start('YlGnBu_r', dim=0.7), dark_start('inferno', skip=0.1)
     images = []
     for row, run in zip(axs, runs):
