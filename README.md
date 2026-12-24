@@ -52,19 +52,24 @@ directory, so the effect of each change stays visible.
   - corona starts as thin Bondi inflow instead of dense gas at rest
   - density floor falls outwards instead of being constant everywhere
   - budget also counts the disk material that enters the black hole
-- **`v1.3`** Outer Boundary
+- **`v1.3`** Radial Resolution
+  - 180 logarithmic cells in radius instead of 120 before
+  - tests whether the grid shapes the width and period of the disk waves
+  - density floor is a fixed fraction of the Bondi inflow at every radius
+  - adds less gas close to the black hole, where the old floor was too dense
+- **`v1.4`** Outer Boundary
   - domain extends to 100 gravitational radii instead of 30 before
   - initial disk fades out before the edge and feeds the inner part
   - one rule for the whole boundary replaces the fixed disk supply
   - gas leaves the domain freely, only coronal gas can flow back in
-- **`v1.4`** Viscosity
+- **`v1.5`** Viscosity
   - viscosity follows the actual sound speed of the gas over time
   - replaces the fixed sound speed taken from the initial disk
 - **`v2.0`** Geometry
   - drops the equatorial symmetry to evolve both hemispheres, or
   - drops the axial symmetry to evolve the equatorial plane instead
 
-A test with finer radial cells is planned as well. Order and details may change with the results.
+Order and details may change with the results.
 
 ### Usage
 

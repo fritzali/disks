@@ -171,7 +171,10 @@ class Run:
         self.dom = self.hemi * 2.0 * np.pi * (np.cos(self.the[:-1]) - np.cos(self.the[1:]))
         self.dv = np.diff(self.re**3)[:, None] / 3.0 * self.dom
         self.cot = np.cos(self.th) / np.sin(self.th)
-        self.floor = self.par.get('DFLOOR', 0.0) * (self.r / self.re[0])**self.par.get('DFSLOPE', 0.0)
+        if 'DFRAC' in self.par:
+            self.floor = self.par['DFRAC'] * bondi_density(self.r, self.par['MDOTC'], self.par['EC'])
+        else:
+            self.floor = self.par.get('DFLOOR', 0.0) * (self.r / self.re[0])**self.par.get('DFSLOPE', 0.0)
         self.mid = int(np.argmin(np.abs(self.th - 0.5 * np.pi) - 1e-9 * self.th))
 
     def size(self, name):
@@ -447,6 +450,20 @@ class Run:
 
 
 # ------------------------------------------------------------------ statistics
+
+def bondi_density(r, mdot, energy):
+    """Transonic inflow in the Paczynski and Wiita potential, the same solution as BondiCorona() in init.c."""
+    rs = 2.0 + np.sqrt(2.0 / energy)
+    c2 = 0.5 * rs / (rs - 2.0)**2
+    q = c2 * (rs**2 * np.sqrt(c2) / r**2)**(2.0 / 3.0)
+    a = q**0.375
+    b = np.where(r < rs, np.sqrt(2.0 * (energy + 1.0 / (r - 2.0))), 1e-6 * a)
+    for _ in range(200):
+        v = 0.5 * (a + b)
+        low = 0.5 * v**2 + 1.5 * q * v**(-2.0 / 3.0) - 1.0 / (r - 2.0) - energy < 0.0
+        a, b = np.where(low, v, a), np.where(low, b, v)
+    return mdot / (4.0 * np.pi * r**2 * v)
+
 
 def mean_se(X, dt):
     """Mean and standard error from blocks longer than the correlation time."""
