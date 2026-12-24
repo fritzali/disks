@@ -1,0 +1,34 @@
+# Build
+pluto
+*.o
+sysconf.out
+
+# Data
+*.dbl
+*.flt
+*.vtk
+*.h5
+*.xmf
+*.tab
+
+# Logs
+pluto.*.log
+!pluto.0.log
+
+# Cache
+analysis_series.npz
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+
+# Archives
+*.tgz
+*.tar.gz
+
+# Source
+/PLUTO
+
+# System
+.DS_Store
+.vscode/
+*.swp
