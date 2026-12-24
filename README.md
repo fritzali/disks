@@ -1,11 +1,13 @@
 ## Black Hole Accretion Disks
 
 This repository follows the accretion of gas onto a supermassive black hole with radiation
-hydrodynamics in the PLUTO code. It continues my internship at CAMK, which is documented
-[here](https://github.com/fritzali/notes/tree/main/CAMK) and ends with the setup this project starts from.
+hydrodynamics in the PLUTO code. It continues my internship work at CAMK, which is documented
+[here](https://github.com/fritzali/notes/tree/main/CAMK) and ends with the setup this project
+starts to iterate from.
 
 ![mean density and gas temperature in the steady state](v1.0/plots/maps.png)
 ![mean density and gas temperature in the steady state](v1.1/plots/maps.png)
+![mean density and gas temperature in the steady state](v1.2/plots/maps.png)
 
 ### Setup
 
