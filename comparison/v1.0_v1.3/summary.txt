@@ -1,0 +1,100 @@
+                                 v1.0                                                                   v1.3
+
+Setup
+* grid                           120 x 90                                                               180 x 70
+  radial range                   2.1 to 30 r_g                                                          2.1 to 30 r_g
+  polar range                    0 to 90 deg                                                            0 to 90 deg
+  reconstruction                 LINEAR                                                                 LINEAR
+  time stepping                  RK2                                                                    RK2
+  limiter                        VANLEER_LIM                                                            VANLEER_LIM
+  CFL                            0.4                                                                    0.4
+  Solver                         hll                                                                    hll
+  RadSolver                      hll                                                                    hll
+  BETAM                          0.4                                                                    0.4
+  MU                             0.1                                                                    0.1
+  TEMPF                          300                                                                    300
+* RHOC                           0.01                                                                   -
+  RD                             6                                                                      6
+  EPS                            0.1                                                                    0.1
+  OMG                            0.1                                                                    0.1
+  BETAV                          0.5                                                                    0.5
+* DFLOOR                         5e-07                                                                  -
+  REDUCED_C                      1                                                                      1
+* MDOTC                          -                                                                      0.0005
+* DFRAC                          -                                                                      0.04
+* EC                             -                                                                      0.01
+
+Data
+  outputs                        3181                                                                   3181
+  time range                     0 to 15900 t_g                                                         0 to 15900 t_g
+  output cadence                 5 t_g                                                                  5 t_g
+  disk defined by                tracer                                                                 tracer
+  rates taken from               face fluxes                                                            face fluxes
+
+Steady State
+  steady                         NO                                                                     NO
+  reason                         not relaxed: disk mass, radiation energy, accretion rate, luminosity   not relaxed: disk mass, radiation energy, accretion rate, luminosity
+  averages start at              12700 t_g                                                              12700 t_g
+  relaxation, disk mass          not shown                                                              not shown
+  relaxation, radiation energy   not shown                                                              not shown
+  relaxation, accretion rate     not shown                                                              not shown
+  relaxation, luminosity         not shown                                                              not shown
+  drift                          not available: averaging window too short                              not available: averaging window too short
+
+Accretion
+  accretion rate                 0.0724 +- 0.0021 Mdot_Edd                                              0.0619 +- 0.0014 Mdot_Edd
+  accretion rate, physical       0.3007 +- 0.0089 Msun/yr                                               0.2573 +- 0.0058 Msun/yr
+  luminosity                     0.0592 +- 0.0020 L_Edd                                                 0.05299 +- 0.00098 L_Edd
+  efficiency                     0.0511 +- 0.0023                                                       0.0535 +- 0.0016
+  inflow equilibrium radius      20.4 +- 5.6 r_g                                                        21.5 +- 3.2 r_g
+  viscous radius                 14.11 r_g                                                              14.11 r_g
+  alpha_eff / alpha at 10        2.30 +- 0.34                                                           2.52 +- 0.13
+  alpha_eff / alpha at 15        1.94 +- 0.11                                                           1.971 +- 0.064
+  alpha_eff / alpha at 20        1.92 +- 0.26                                                           1.241 +- 0.035
+
+Energy
+  viscous heating                0.1773 +- 0.0050 L_Edd                                                 0.1142 +- 0.0022 L_Edd
+  gas energy to radiation        0.0595 +- 0.0019 L_Edd                                                 0.05317 +- 0.00099 L_Edd
+  radiation into the hole        1.195e-04 +- 8.2e-06 L_Edd                                             1.259e-04 +- 5.4e-06 L_Edd
+  heating by density floor       -0.00421 +- 0.00028 L_Edd                                              -0.0010789 +- 0.0000059 L_Edd
+  heating by temperature floor   4.136e-10 +- 1.5e-11 L_Edd                                             1.555e-13 +- 7.9e-15 L_Edd
+
+Mass Budget
+  density floor, 0 to 10000      9.298 percent                                                          0.1526 percent
+  unexplained, 0 to 10000        -3.746e-07 percent                                                     3.445e-08 percent
+
+Structure
+  total mass                     19.62 +- 0.28 code                                                     21.52 +- 0.31 code
+  surface density at 10          0.00493 +- 0.00071 code                                                0.00385 +- 0.00018 code
+  surface density at 15          0.00779 +- 0.00036 code                                                0.00655 +- 0.00016 code
+  surface density at 20          0.0084 +- 0.0011 code                                                  0.01110 +- 0.00018 code
+  H/R at 10                      0.02972 +- 0.00023                                                     0.02763 +- 0.00075
+  cells per H at 10              1.703                                                                  3.958
+  H/R at 15                      0.0248 +- 0.0011                                                       0.02153 +- 0.00055
+  cells per H at 15              1.420                                                                  3.085
+  H/R at 20                      0.0288 +- 0.0032                                                       0.018457 +- 0.000041
+  cells per H at 20              1.653                                                                  2.644
+  gas temperature at 10          4.387e+07 +- 3.1e+06 K                                                 4.255e+07 +- 2.9e+06 K
+  gas temperature at 15          1.310e+07 +- 5.4e+05 K                                                 1.264e+07 +- 7.9e+05 K
+  gas temperature at 20          1.486e+07 +- 3.1e+06 K                                                 6.529e+06 +- 1.7e+05 K
+  radiation temperature at 10    8.957e+04 +- 3.0e+03 K                                                 8.773e+04 +- 1.5e+03 K
+  radiation temperature at 15    8.218e+04 +- 1.1e+03 K                                                 8.278e+04 +- 9.5e+02 K
+  radiation temperature at 20    7.402e+04 +- 1.7e+03 K                                                 7.544e+04 +- 2.6e+02 K
+  heating / cooling at 10        0.8543                                                                 0.8701
+  heating / cooling at 15        0.9053                                                                 0.9045
+  heating / cooling at 20        0.8660                                                                 0.9477
+
+Tracer
+  mean in disk                   0.99762 +- 0.00029                                                     0.99946 +- 0.00036
+  mean in corona                 0.0231 +- 0.0013                                                       0.00836 +- 0.00012
+  lowest in the midplane         0.9980                                                                 0.9809
+  range over the run             within 0 and 1                                                         within 0 and 1
+  disk share of the accretion    -                                                                      99.00 +- 0.26 percent
+
+Oscillation
+  period                         not available: no clear peak in the spectrum                           352 +- 68 t_g
+  period, physical               -                                                                      2.00 +- 0.39 days
+  phase speed                    -                                                                      0.02031 +- 0.00029 c
+  rms amplitude at 10            -                                                                      0.7777
+
+* setup differs between the runs
