@@ -1,1 +1,93 @@
 ## Black Hole Accretion Disks
+
+This repository follows the accretion of gas onto a supermassive black hole with radiation
+hydrodynamics in the PLUTO code. It continues my internship at CAMK, which is documented
+[here](https://github.com/fritzali/notes/tree/main/CAMK) and ends with the setup this project starts from.
+
+![mean density and gas temperature in the steady state](v1.0/plots/maps.png)
+![mean density and gas temperature in the steady state](v1.1/plots/maps.png)
+
+### Setup
+
+The runs evolve the inner part of a radiation pressure dominated disk around the black hole:
+
+- **Gravity:** Paczyński and Wiita potential, gas crossing the inner edge is lost to the black hole
+- **Disk:** thin disk that is fed from further out and accretes through viscosity
+- **Corona:** thin hot gas around the disk, kept from emptying by a density floor
+- **Radiation:** evolved together with the gas, with absorption, scattering and Compton exchange
+- **Tracer:** moves with the gas and marks the disk material, which viscosity and absorption act on
+
+Grid, boundaries and initial state depend on the version and are described below.
+
+### Versions
+
+Each version has its own directory with the setup, logs and results. A change of the setup raises
+the increment by one decimal, a fundamental change like a different symmetry or dimensionality
+starts a new major version. Every version is compared with an earlier one in the `comparison`
+directory, so the effect of each change stays visible.
+
+#### Implemented
+
+- **`v1.0`** Reference
+  - final setup of the internship, black hole of 100 million solar masses
+  - quarter plane from 2.1 to 30 gravitational radii with both symmetries
+  - 120 logarithmic cells in radius, 90 uniform cells of 1 degree in angle
+  - starts from a thin disk after Kluźniak and Kita and a corona at rest
+  - new disk material enters through a fixed profile at the outer edge
+  - steady state at about 7 percent of the Eddington rate, with disk waves
+- **`v1.1`** Resolution
+  - 30 uniform cells of 0.4 degrees in the disk, 40 widening to the axis
+  - about 4 cells per scale height of the disk instead of fewer than 2 before
+  - harmonic instead of arithmetic mean of the density in the viscous flux
+  - prevents dense gas from driving thin neighbors to runaway speeds
+  - accretion rate, luminosity and wave period within 2 percent of `v1.0`
+  - disk is 5 to 8 percent thinner, steady state is reached earlier
+
+#### Planned
+
+- **`v1.2`** Initial State
+  - disk and outer supply match the Paczyński and Wiita potential
+  - corona starts as thin Bondi inflow instead of dense gas at rest
+  - density floor falls outwards instead of being constant everywhere
+  - budget also counts the disk material that enters the black hole
+- **`v1.3`** Outer Boundary
+  - domain extends to 100 gravitational radii instead of 30 before
+  - initial disk fades out before the edge and feeds the inner part
+  - one rule for the whole boundary replaces the fixed disk supply
+  - gas leaves the domain freely, only coronal gas can flow back in
+- **`v1.4`** Viscosity
+  - viscosity follows the actual sound speed of the gas over time
+  - replaces the fixed sound speed taken from the initial disk
+- **`v2.0`** Geometry
+  - drops the equatorial symmetry to evolve both hemispheres, or
+  - drops the axial symmetry to evolve the equatorial plane instead
+
+A test with finer radial cells is planned as well. Order and details may change with the results.
+
+### Usage
+
+The makefiles expect PLUTO 4.4 Patch 4 in the main directory, for example as a link:
+
+<pre>
+ln -s <i>path</i>/PLUTO PLUTO
+</pre>
+
+Each run is built and started in the directory of its version:
+
+<pre>
+make
+mpirun --bind-to none -np <i>processes</i> ./bind.sh ./pluto
+</pre>
+
+The full outputs are not part of the repository. The analysis is started in the main directory for
+one or several versions:
+
+<pre>
+python analysis.py <i>version</i>
+python analysis.py <i>version</i> <i>version</i>
+</pre>
+
+> *The columns of the budget output files and the options of the analysis are described with the
+> [baseline](https://github.com/fritzali/notes/tree/main/CAMK/PLUTO/BASELINE) of the internship. This
+> description covers the first version and may not include later additions. The comments in
+> `modifications.h` and `analysis.py` are always up to date.*
