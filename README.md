@@ -44,14 +44,16 @@ directory, so the effect of each change stays visible.
   - prevents dense gas from driving thin neighbors to runaway speeds
   - accretion rate, luminosity and wave period within 2 percent of `v1.0`
   - disk is 5 to 8 percent thinner, steady state is reached earlier
-
-#### Planned
-
 - **`v1.2`** Initial State
   - disk and outer supply match the Paczyński and Wiita potential
   - corona starts as thin Bondi inflow instead of dense gas at rest
   - density floor falls outwards instead of being constant everywhere
   - budget also counts the disk material that enters the black hole
+  - floor adds below 2 percent of the accreted gas instead of 8 before
+  - accretion rate is 12 percent lower, wave period stays the same
+
+#### Planned
+
 - **`v1.3`** Radial Resolution
   - 180 logarithmic cells in radius instead of 120 before
   - tests whether the grid shapes the width and period of the disk waves

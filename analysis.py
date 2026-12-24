@@ -38,6 +38,7 @@ DISK_MIN = 0.5               # tracer above which gas counts as disk
 R_TABLE = (10.0, 15.0, 20.0)
 R_ANGLE = (5.0, 10.0, 20.0)   # radii of the angular profiles
 R_WAVE = (4.0, 25.0)
+R_LUM = 30.0                 # outer edge of the first versions, luminosity of larger domains is also taken here
 R_PHASE = (7.0, 15.0)
 WELCH_TSEG = 2500.0
 WELCH_SEG = 6
@@ -50,7 +51,7 @@ CACHE = 'analysis_series.npz'
 G, C, AMU, KB = 6.6726e-8, 2.99792458e10, 1.66053886e-24, 1.3806505e-16
 SIGMA, MSUN, YEAR, DAY = 5.67051e-5, 1.989e33, 3.15576e7, 86400.0
 
-BUDGET = ('M_in', 'M_out', 'R_in', 'R_out', 'M_dfloor', 'E_dfloor', 'E_tfloor', 'Q_visc', 'Q_rad', 'T_in')
+BUDGET = ('M_in', 'M_out', 'R_in', 'R_out', 'M_dfloor', 'E_dfloor', 'E_tfloor', 'Q_visc', 'Q_rad', 'T_in', 'M_src')
 BUDGET_MIN = 9               # terms of the first versions, without T_in
 
 REDUCERS, DIAGNOSTICS, FIGURES = [], [], []
@@ -685,6 +686,11 @@ def accretion_rows(run):
             yield 'efficiency', Missing('no net accretion'), None, ''
     except Missing as err:
         yield 'luminosity', err, None, ''
+    if run.re[-1] > 1.1 * R_LUM:
+        L, eL = run.mean(run.uniform('lum')[:, run.at_radius(R_LUM)])
+        yield f'luminosity through {R_LUM:g}', L * run.to_ledd, eL * run.to_ledd, 'L_Edd'
+        if m > 0:
+            yield f'efficiency within {R_LUM:g}', L / m, abs(L / m) * np.hypot(eL / L, em / m), ''
     lo, med, hi = equilibrium(run)
     yield 'inflow equilibrium radius', med, 0.5 * (hi - lo), 'r_g'
     yield 'viscous radius', (2.0 * run.parameter('BETAV') * run.parameter('EPS')**2 * run.t[-1] / 3.0)**(2.0 / 3.0), None, 'r_g'
@@ -715,8 +721,11 @@ def mass_rows(run):
         dM, span_name = M[b] - M[a], f'{t0:.0f} to {t0 + step:.0f}'
         if run.exact:
             acc, out, fl = (run.budget_sum(k, run.t[a], run.t[b]) for k in ('M_in', 'M_out', 'M_dfloor'))
+            src = run.budget_sum('M_src', run.t[a], run.t[b]) if 'M_src' in run.budget[1] else 0.0
             yield f'density floor, {span_name}', 100.0 * fl / abs(acc), None, 'percent'
-            yield f'unexplained, {span_name}', 100.0 * (dM + acc + out - fl) / abs(acc), None, 'percent'
+            if 'M_src' in run.budget[1]:
+                yield f'source, {span_name}', 100.0 * src / abs(acc), None, 'percent'
+            yield f'unexplained, {span_name}', 100.0 * (dM + acc + out - fl - src) / abs(acc), None, 'percent'
         else:
             inner, outer = cum[b] - cum[a]
             yield f'floor and flux error, {span_name}', 100.0 * (dM - inner + outer) / abs(inner), None, 'percent'
@@ -1051,7 +1060,8 @@ def plot_budget(runs, fig):
     def total(key, sign=1.0):
         return lambda r: (r.budget[0], sign * r.budget[1][key])
     panel(axs[1, 0], runs, lambda r: (r.edges, np.append(0.0, np.cumsum(r.mdot)) * r.dt), 'Accreted Mass', mass, zero=True)
-    panel(axs[1, 1], runs, total('M_out', -1.0), 'Mass Supplied at the Outer Edge', mass, zero=True)
+    supply = lambda r: (r.budget[0], r.budget[1].get('M_src', 0.0) - r.budget[1]['M_out'])
+    panel(axs[1, 1], runs, supply, 'Net Mass Supplied by Outer Edge and Source', mass, zero=True)
     panel(axs[2, 0], runs, total('M_dfloor'), 'Mass Added by the Floor', mass, zero=True)
     panel(axs[2, 1], runs, lambda r: (r.tu, 100.0 * r.uniform('floor_cells')), 'Cells at the Floor', 'percent', zero=True)
     time_axes(axs.flat, runs, label=False)
@@ -1161,11 +1171,10 @@ def dark_start(name, skip=0.0, dim=1.0):
     return ListedColormap(colors)
 
 
-def draw_maps(runs, fig, get, norms, cmaps, labels):
+def draw_maps(runs, fig, get, norms, cmaps, labels, size):
     """One row of maps in the R-z plane per run, get returns the fields of a run in the order of the labels."""
     from matplotlib.patches import Circle
     axs = fig.subplots(len(runs), len(labels), squeeze=False, sharex=True, sharey=True)
-    size = map_size(runs)
     images = [None] * len(labels)
     for row, run in zip(axs, runs):
         X, Z = run.re[:, None] * np.sin(run.the), run.re[:, None] * np.cos(run.the)
@@ -1192,7 +1201,8 @@ def plot_initial(runs, fig):
     """State of the first output."""
     from matplotlib.colors import LogNorm, Normalize, SymLogNorm
     from matplotlib.ticker import FixedLocator, NullLocator
-    size = map_size(runs)
+    size = max(r.re[-1] for r in runs)
+    size = size if size > 1.1 * R_LUM else map_size(runs)
     fields = {}
     for run in runs:
         if run.t[0] > 0.0:
@@ -1207,7 +1217,7 @@ def plot_initial(runs, fig):
     cmaps = dark_start('YlGnBu_r', dim=0.7), 'RdBu_r', 'viridis'
     bars = draw_maps(runs, fig, fields.get, norms, cmaps, (
         r'Initial Density $\rho\ /\ \rho_0$', r'Initial Radial Velocity $v_r\ /\ c$',
-        r'Initial Orbital Velocity $v_\varphi\ /\ c$'))
+        r'Initial Orbital Velocity $v_\varphi\ /\ c$'), size)
     powers = [10.0**k for k in range(-3, int(np.floor(np.log10(vr))) + 1)]
     bars[1].ax.xaxis.set_major_locator(FixedLocator([-v for v in powers[::-1]] + [0.0] + powers))
     bars[1].ax.xaxis.set_minor_locator(NullLocator())
@@ -1220,7 +1230,7 @@ def plot_maps(runs, fig):
     norms = LogNorm(min(r.floor[r.r <= size].min() or 1e-7 for r in runs), 0.2), LogNorm(1e4, 1e12)
     cmaps = dark_start('YlGnBu_r', dim=0.7), dark_start('inferno', skip=0.1)
     draw_maps(runs, fig, lambda run: run.maps, norms, cmaps,
-              (r'Mean Density $\rho\ /\ \rho_0$', r'Mean Gas Temperature $T\ /\ \mathrm{K}$'))
+              (r'Mean Density $\rho\ /\ \rho_0$', r'Mean Gas Temperature $T\ /\ \mathrm{K}$'), size)
 
 
 @figure('tracer', lambda n: (9.0, 2.6 + 2.6 * n))
