@@ -61,14 +61,16 @@ directory, so the effect of each change stays visible.
   - floor adds below 1 percent of the accreted gas instead of 2 before
   - accretion rate is 13 percent lower, as the outer supply depends on the cells
   - wave period and efficiency stay the same, so the grid does not cause the waves
+- **`v1.4`** Outer Boundary
+  - domain extends to 100 gravitational radii instead of 30 before
+  - initial disk fades out before the edge, new gas enters in a ring around 65
+  - gas leaves freely and corona flows in, so the density floor is never needed
+  - slow waves of the outer disk are gone, so they came from the old boundary
+  - inner waves remain, with a period within 5 percent of `v1.3`
+  - accretion rate is about 8 percent of the Eddington rate and still falls slowly
 
 #### Planned
 
-- **`v1.4`** Outer Boundary
-  - domain extends to 100 gravitational radii instead of 30 before
-  - initial disk fades out before the edge and feeds the inner part
-  - one rule for the whole boundary replaces the fixed disk supply
-  - gas leaves the domain freely, only coronal gas can flow back in
 - **`v1.5`** Domain Size
   - domain ends at 60 gravitational radii instead of 100 before
   - initial disk and gas source move inwards by the same factor
