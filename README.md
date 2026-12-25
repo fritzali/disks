@@ -98,6 +98,13 @@ python analysis.py <i>version</i>
 python analysis.py <i>version</i> <i>version</i>
 </pre>
 
+All versions with outputs are analyzed at once, on their own and as every combination of two:
+
+<pre>
+python analysis.py --all
+python analysis.py --pairs
+</pre>
+
 > *The columns of the budget output files and the options of the analysis are described with the
 > [baseline](https://github.com/fritzali/notes/tree/main/CAMK/PLUTO/BASELINE) of the internship. This
 > description covers the first version and may not include later additions. The comments in

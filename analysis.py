@@ -5,6 +5,10 @@ Analysis of one or several PLUTO disk runs, see README.md.
     python analysis.py RUN               summary.txt and plots/ in the run directory
     python analysis.py RUN_A RUN_B       side by side, in comparison/RUN_A_RUN_B next to the runs
     python analysis.py RUN --print       only print, nothing is written
+    python analysis.py --all             every version next to this file on its own
+    python analysis.py --pairs           every combination of two versions side by side
+
+--all and --pairs can be combined, and run directories after them restrict them to these runs.
 
 To extend it, add one function with a decorator:
 
@@ -21,6 +25,7 @@ import os
 import re
 import sys
 from functools import cached_property
+from itertools import combinations
 from pathlib import Path
 
 import numpy as np
@@ -1330,21 +1335,21 @@ def by_name(path):
     return [int(v) if k % 2 else v for k, v in enumerate(parts)], str(path)
 
 
-def main():
-    p = argparse.ArgumentParser(description='Summary and plots of one or several PLUTO disk runs.')
-    p.add_argument('runs', nargs='+', help='run directories')
-    p.add_argument('--print', dest='dry', action='store_true', help='only print the summary, write nothing')
-    p.add_argument('--tmax', type=float, help='ignore outputs after this time')
-    p.add_argument('--steady', type=float, help='start of the averages instead of the relaxation test')
-    p.add_argument('--out', type=Path, help='output directory')
-    p.add_argument('--rebuild', action='store_true', help='reduce all outputs again')
-    a = p.parse_args()
+def versions():
+    """All directories v1.0, v1.1, ... next to this file that contain outputs."""
+    paths = [p for p in Path(__file__).resolve().parent.iterdir() if p.is_dir() and re.fullmatch(r'v\d+(\.\d+)*', p.name)]
+    found = [p for p in paths if (p / 'dbl.out').exists() and any(p.glob('data.*.dbl'))]
+    for p in sorted(set(paths) - set(found), key=by_name):
+        print(f'{p.name}: no outputs, skipped', file=sys.stderr)
+    return found
 
-    paths = sorted({Path(path).resolve() for path in a.runs}, key=by_name)
+
+def analyse(paths, a, quiet=False, fresh=()):
+    """Summary and plots of one group of runs, those in fresh are not reduced again by --rebuild."""
     if len(paths) > len(COLORS):
         sys.exit(f'at most {len(COLORS)} runs at once')
     parent = Path(os.path.commonpath([path.parent for path in paths]))
-    runs = [Run(path, a.tmax, a.steady, a.rebuild, not a.dry) for path in paths]
+    runs = [Run(path, a.tmax, a.steady, a.rebuild and path not in fresh, not a.dry) for path in paths]
     if len({run.label for run in runs}) < len(runs):
         for run in runs:
             run.label = str(run.path.relative_to(parent))
@@ -1353,7 +1358,8 @@ def main():
         run.exact = exact
 
     text = summary(runs)
-    print(text, end='')
+    if a.dry or not quiet:
+        print(text, end='')
     if a.dry:
         return
     name = '_'.join(run.label.replace(os.sep, '-') for run in runs)
@@ -1361,7 +1367,45 @@ def main():
     out.mkdir(parents=True, exist_ok=True)
     (out / 'summary.txt').write_text(text)
     draw(runs, out / 'plots')
-    print(f'\nwritten to {os.path.relpath(out)}/')
+    print(f'{"" if quiet else chr(10)}written to {os.path.relpath(out)}/', flush=True)
+
+
+def main():
+    p = argparse.ArgumentParser(description='Summary and plots of one or several PLUTO disk runs.')
+    p.add_argument('runs', nargs='*', help='run directories, with --all or --pairs every version if none are given')
+    p.add_argument('--all', action='store_true', help='analyse every run on its own')
+    p.add_argument('--pairs', action='store_true', help='compare every combination of two runs')
+    p.add_argument('--print', dest='dry', action='store_true', help='only print the summary, write nothing')
+    p.add_argument('--tmax', type=float, help='ignore outputs after this time')
+    p.add_argument('--steady', type=float, help='start of the averages instead of the relaxation test')
+    p.add_argument('--out', type=Path, help='output directory')
+    p.add_argument('--rebuild', action='store_true', help='reduce all outputs again')
+    a = p.parse_args()
+
+    batch = a.all or a.pairs
+    if not batch and not a.runs:
+        p.error('give at least one run directory, --all or --pairs')
+    if batch and a.out:
+        p.error('--out only works for a single analysis')
+    paths = sorted({Path(path).resolve() for path in a.runs or versions()}, key=by_name)
+    if not batch:
+        return analyse(paths, a)
+
+    jobs = [[path] for path in paths] if a.all else []
+    jobs += [list(pair) for pair in combinations(paths, 2)] if a.pairs else []
+    if not jobs:
+        sys.exit('nothing to do')
+    failed, fresh = [], set()
+    for job in jobs:
+        try:
+            analyse(job, a, quiet=True, fresh=fresh)
+            if not a.dry and a.tmax is None:
+                fresh.update(job)
+        except (Exception, SystemExit) as err:
+            failed.append(' '.join(path.name for path in job))
+            print(f'{failed[-1]} failed: {err}', file=sys.stderr)
+    if failed:
+        sys.exit(f'{len(failed)} of {len(jobs)} failed: ' + ', '.join(failed))
 
 
 if __name__ == '__main__':
