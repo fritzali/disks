@@ -53,14 +53,16 @@ directory, so the effect of each change stays visible.
   - budget also counts the disk material that enters the black hole
   - floor adds below 2 percent of the accreted gas instead of 8 before
   - accretion rate is 12 percent lower, wave period stays the same
+- **`v1.3`** Radial Resolution
+  - 180 logarithmic cells in radius instead of 120 before
+  - density floor is a fixed fraction of the Bondi inflow at every radius
+  - adds less gas close to the black hole, where the old floor was too dense
+  - floor adds below 1 percent of the accreted gas instead of 2 before
+  - accretion rate is 13 percent lower, as the outer supply depends on the cells
+  - wave period and efficiency stay the same, so the grid does not cause the waves
 
 #### Planned
 
-- **`v1.3`** Radial Resolution
-  - 180 logarithmic cells in radius instead of 120 before
-  - tests whether the grid shapes the width and period of the disk waves
-  - density floor is a fixed fraction of the Bondi inflow at every radius
-  - adds less gas close to the black hole, where the old floor was too dense
 - **`v1.4`** Outer Boundary
   - domain extends to 100 gravitational radii instead of 30 before
   - initial disk fades out before the edge and feeds the inner part
