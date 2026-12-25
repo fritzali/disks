@@ -66,7 +66,12 @@ directory, so the effect of each change stays visible.
   - initial disk fades out before the edge and feeds the inner part
   - one rule for the whole boundary replaces the fixed disk supply
   - gas leaves the domain freely, only coronal gas can flow back in
-- **`v1.5`** Viscosity
+- **`v1.5`** Domain Size
+  - domain ends at 60 gravitational radii instead of 100 before
+  - initial disk and gas source move inwards by the same factor
+  - tests whether a smaller domain leaves the inner disk unchanged
+  - settles earlier, which makes the following versions cheaper
+- **`v1.6`** Viscosity
   - viscosity follows the actual sound speed of the gas over time
   - replaces the fixed sound speed taken from the initial disk
 - **`v2.0`** Geometry
