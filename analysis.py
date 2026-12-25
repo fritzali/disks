@@ -7,8 +7,9 @@ Analysis of one or several PLUTO disk runs, see README.md.
     python analysis.py RUN --print       only print, nothing is written
     python analysis.py --all             every version next to this file on its own
     python analysis.py --pairs           every combination of two versions side by side
+    python analysis.py --steps           every version side by side with the next one
 
---all and --pairs can be combined, and run directories after them restrict them to these runs.
+--all, --pairs and --steps can be combined, and run directories after them restrict them to these runs.
 
 To extend it, add one function with a decorator:
 
@@ -1372,9 +1373,10 @@ def analyse(paths, a, quiet=False, fresh=()):
 
 def main():
     p = argparse.ArgumentParser(description='Summary and plots of one or several PLUTO disk runs.')
-    p.add_argument('runs', nargs='*', help='run directories, with --all or --pairs every version if none are given')
+    p.add_argument('runs', nargs='*', help='run directories, with --all, --pairs or --steps every version if none are given')
     p.add_argument('--all', action='store_true', help='analyse every run on its own')
     p.add_argument('--pairs', action='store_true', help='compare every combination of two runs')
+    p.add_argument('--steps', action='store_true', help='compare every run with the next one')
     p.add_argument('--print', dest='dry', action='store_true', help='only print the summary, write nothing')
     p.add_argument('--tmax', type=float, help='ignore outputs after this time')
     p.add_argument('--steady', type=float, help='start of the averages instead of the relaxation test')
@@ -1382,9 +1384,9 @@ def main():
     p.add_argument('--rebuild', action='store_true', help='reduce all outputs again')
     a = p.parse_args()
 
-    batch = a.all or a.pairs
+    batch = a.all or a.pairs or a.steps
     if not batch and not a.runs:
-        p.error('give at least one run directory, --all or --pairs')
+        p.error('give at least one run directory, --all, --pairs or --steps')
     if batch and a.out:
         p.error('--out only works for a single analysis')
     paths = sorted({Path(path).resolve() for path in a.runs or versions()}, key=by_name)
@@ -1392,7 +1394,10 @@ def main():
         return analyse(paths, a)
 
     jobs = [[path] for path in paths] if a.all else []
-    jobs += [list(pair) for pair in combinations(paths, 2)] if a.pairs else []
+    if a.pairs:
+        jobs += [list(pair) for pair in combinations(paths, 2)]
+    elif a.steps:
+        jobs += [list(pair) for pair in zip(paths, paths[1:])]
     if not jobs:
         sys.exit('nothing to do')
     failed, fresh = [], set()

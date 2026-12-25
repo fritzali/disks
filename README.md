@@ -76,9 +76,9 @@ directory, so the effect of each change stays visible.
   - settles earlier, which makes the following versions cheaper
 - **`v1.6`** Low Viscosity
   - viscosity parameter is 0.1 instead of 0.5 before
-  - tests whether the disk waves need a strong viscosity to grow
-  - shows if the wave period depends on the viscosity
-  - initial disk already has the expected steady density and flow
+  - tests whether strength and period of the disk waves depend on the viscosity
+  - initial disk already has the expected steady density, height and flow
+  - cells of 0.2 instead of 0.4 degrees in the disk, as it becomes thinner
 - **`v1.7`** Sound Speed
   - viscosity follows the actual sound speed of the gas and radiation
   - replaces the fixed sound speed taken from the initial disk
@@ -130,11 +130,13 @@ python analysis.py <i>version</i>
 python analysis.py <i>version</i> <i>version</i>
 </pre>
 
-All versions with outputs are analyzed at once, on their own and as every combination of two:
+All versions with outputs are analyzed at once, on their own, as every combination of two, or each
+version with the next one:
 
 <pre>
 python analysis.py --all
 python analysis.py --pairs
+python analysis.py --steps
 </pre>
 
 > *The columns of the budget output files and the options of the analysis are described with the
