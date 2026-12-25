@@ -11,6 +11,7 @@ starts to iterate from.
 ![mean density and gas temperature in the steady state](v1.3/plots/maps.png)
 ![mean density and gas temperature in the steady state](v1.4/plots/maps.png)
 ![mean density and gas temperature in the steady state](v1.5/plots/maps.png)
+![mean density and gas temperature in the steady state](v1.6/plots/maps.png)
 
 ### Setup
 
