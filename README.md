@@ -81,10 +81,15 @@ directory, so the effect of each change stays visible.
   - tests whether strength and period of the disk waves depend on the viscosity
   - initial disk already has the expected steady density, height and flow
   - cells of 0.2 instead of 0.4 degrees in the disk, as it becomes thinner
-- **`v1.7`** Sound Speed
+- **`v1.7`** Thin Disk
+  - viscosity parameter is 0.5 again, but for the expected height of the thin disk
+  - tests whether the disk waves survive when the viscosity is not too strong
+  - initial disk has the matching height and density, its inner edge is drained
+  - finer cells of 0.1 degrees, but only free fall within 3 gravitational radii
+- **`v1.8`** Sound Speed
   - viscosity follows the actual sound speed of the gas and radiation
-  - replaces the fixed sound speed taken from the initial disk
-  - fixed value belongs to a disk 3 to 5 times thicker than the actual one
+  - everything else stays the same as in `v1.7`, where it is fixed in time
+  - tests whether the disk stays stable or heats up and thins out in turns
   - may turn unstable, as the pressure comes mostly from radiation
 - **`v2.0`** Both Hemispheres
   - drops the equatorial symmetry, everything else stays the same
