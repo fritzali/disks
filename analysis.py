@@ -699,7 +699,7 @@ def accretion_rows(run):
             yield f'efficiency within {R_LUM:g}', L / m, abs(L / m) * np.hypot(eL / L, em / m), ''
     lo, med, hi = equilibrium(run)
     yield 'inflow equilibrium radius', med, 0.5 * (hi - lo), 'r_g'
-    yield 'viscous radius', (2.0 * run.parameter('BETAV') * run.parameter('EPS')**2 * run.t[-1] / 3.0)**(2.0 / 3.0), None, 'r_g'
+    yield 'viscous radius', viscous_radius(run), None, 'r_g'
     ratio, err = effective_alpha(run)
     for r0 in R_TABLE:
         yield f'alpha_eff / alpha at {r0:g}', *pick(run, r0, ratio, err), ''
@@ -806,13 +806,33 @@ def equilibrium(run):
     return tuple(np.percentile(r[last], [16, 50, 84]))
 
 
+def viscosity(run):
+    """
+    Kinematic viscosity of the disk in the midplane. Fixed sound speed of the initial disk, or with
+    HFAC the height of a steady thin disk, which is then read from the first output.
+    """
+    if 'HFAC' not in run.par:
+        return 2.0 / 3.0 * run.parameter('BETAV') * run.parameter('EPS')**2 * np.sqrt(run.r)
+    F = run.frame(run.outs[0])
+    rho = F['rho'][:, -1] * np.clip(F['tr1'][:, -1], 0.0, 1.0)
+    return np.where(F['nu'][:, -1] > 0, F['nu'][:, -1] / np.maximum(rho, 1e-300), np.nan)
+
+
+def viscous_radius(run):
+    """Largest radius with r^2 / nu below the run time, nan if there is none."""
+    if 'HFAC' not in run.par:
+        return (2.0 * run.parameter('BETAV') * run.parameter('EPS')**2 * run.t[-1] / 3.0)**(2.0 / 3.0)
+    near = (run.r > R_ISCO) & (run.r**2 < viscosity(run) * run.t[-1])
+    return run.r[near].max() if near.any() else np.nan
+
+
 def effective_alpha(run):
     m, em = run.mean(run.mdot)
     s, es = run.mean(run.uniform('sigma'))
     if m <= 0:
         raise Missing('no net accretion')
     w = np.where(run.r > R_ISCO + 0.5, 1.0 - np.sqrt(R_ISCO / np.maximum(run.r, R_ISCO)), np.nan)
-    nu = 2.0 / 3.0 * run.parameter('BETAV') * run.parameter('EPS')**2 * np.sqrt(run.r)
+    nu = viscosity(run)
     ratio = m * w / (3.0 * np.pi * s * nu)
     return ratio, ratio * np.hypot(em / m, es / s)
 
@@ -1081,7 +1101,7 @@ def plot_profiles(runs, fig):
 
     def steady_sigma(run):
         m = run.mean(run.mdot)[0]
-        nu = 2.0 / 3.0 * run.parameter('BETAV') * run.parameter('EPS')**2 * np.sqrt(run.r)
+        nu = viscosity(run)
         out = np.where(run.r > R_ISCO + 0.3, 1.0 - np.sqrt(R_ISCO / np.maximum(run.r, R_ISCO)), np.nan)
         return run.r, m * out / (3.0 * np.pi * nu)
 
