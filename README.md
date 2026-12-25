@@ -71,12 +71,36 @@ directory, so the effect of each change stays visible.
   - initial disk and gas source move inwards by the same factor
   - tests whether a smaller domain leaves the inner disk unchanged
   - settles earlier, which makes the following versions cheaper
-- **`v1.6`** Viscosity
-  - viscosity follows the actual sound speed of the gas over time
+- **`v1.6`** Low Viscosity
+  - viscosity parameter is 0.1 instead of 0.5 before
+  - tests whether the disk waves need a strong viscosity to grow
+  - shows if the wave period depends on the viscosity
+  - initial disk is denser, as the gas moves inwards more slowly
+- **`v1.7`** Sound Speed
+  - viscosity follows the actual sound speed of the gas and radiation
   - replaces the fixed sound speed taken from the initial disk
-- **`v2.0`** Geometry
-  - drops the equatorial symmetry to evolve both hemispheres, or
-  - drops the axial symmetry to evolve the equatorial plane instead
+  - fixed value belongs to a disk 3 to 5 times thicker than the actual one
+  - may turn unstable, as the pressure comes mostly from radiation
+- **`v2.0`** Both Hemispheres
+  - drops the equatorial symmetry, everything else stays the same
+  - gas can cross the equatorial plane and the disk can bend
+  - tests whether the waves stay the same above and below the plane
+  - provides the vertical structure for the following versions
+- **`v3.0`** Equatorial Plane
+  - drops the axial symmetry, but has no vertical direction
+  - disk height, viscosity and cooling are taken from `v2.0`
+  - has to reproduce the ring waves before the symmetry is broken
+  - tests whether the rings survive or turn into spirals
+- **`v4.0`** Magnetic Fields
+  - both hemispheres with a weak vertical field through the disk
+  - magnetic stress takes over the role of the viscosity
+  - needs about 3 times finer cells in the disk, so runs are short
+  - turbulence fades without the third dimension, so results are limited
+- **`v5.0`** Three Dimensions
+  - coarse grid that starts from the steady state of `v2.0`
+  - leaves out the axis, where narrow cells would force tiny steps
+  - covers only a part of the circle if the spirals of `v3.0` allow it
+  - tests rings and spirals together with the vertical structure
 
 Order and details may change with the results.
 
