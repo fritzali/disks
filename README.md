@@ -78,7 +78,7 @@ directory, so the effect of each change stays visible.
   - viscosity parameter is 0.1 instead of 0.5 before
   - tests whether the disk waves need a strong viscosity to grow
   - shows if the wave period depends on the viscosity
-  - initial disk is denser, as the gas moves inwards more slowly
+  - initial disk already has the expected steady density and flow
 - **`v1.7`** Sound Speed
   - viscosity follows the actual sound speed of the gas and radiation
   - replaces the fixed sound speed taken from the initial disk
