@@ -130,7 +130,12 @@ one of the versions above and only changes what the question needs.
   - thinner disks are heated less, which makes them even thinner
   - tests how fast the disk collapses and how far the collapse spreads
   - `u1.0` runs for a tenth of the usual time, as the collapse is fast
-- **`u2`** Wave Origin
+- **`u2`** Radial Resolution
+  - starts from `v1.7`, where the rings of the waves are only about 2 cells wide
+  - `u2.0` has 302 and `u2.1` 604 logarithmic cells in radius instead of 151
+  - both run for a tenth of the usual time, as the waves appear early
+  - tests whether the rings keep their width and decides the grid of `v1.8`
+- **`u3`** Wave Origin
   - starts from `v1.7` or `v1.8`, depending on which one is continued
   - finds where the disk waves arise and what feeds them with energy
   - switches off possible causes one at a time, each in its own short run
