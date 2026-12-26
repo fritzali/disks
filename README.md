@@ -100,19 +100,23 @@ directory, so the effect of each change stays visible.
   - accretion rate is 4 percent lower and does not change any more
   - reaches a steady state, while the outer disk of `v1.4` still drains
   - smaller domain leaves the inner disk unchanged, so later versions keep it
+- **`v1.6`** Low Viscosity
+  - viscosity parameter is 0.1 instead of 0.5 before
+  - initial disk already has the expected steady density, height and flow
+  - cells of 0.2 instead of 0.4 degrees in the disk, as it becomes thinner
+  - waves stay about as strong and very regular, but their period is 22 percent shorter
+  - accretion rate agrees with `v1.5` within 2 percent, efficiency within 30 is 30 percent lower
+  - radiation energy still falls slowly at the end, so it is not completely steady
+- **`v1.7`** Thin Disk
+  - viscosity parameter is 0.5 again, but for the expected height of the thin disk
+  - initial disk has the matching height and density, its inner edge is drained
+  - finer cells of 0.1 degrees, but only free fall within 3 gravitational radii
+  - disk keeps its height and most of its mass, accretion rate is 13 percent higher
+  - waves survive and reach further out, but are irregular and have a 12 percent shorter period
+  - rings of the waves are only about 2 cells wide, so `u2` tests a finer grid
 
 #### Planned
 
-- **`v1.6`** Low Viscosity
-  - viscosity parameter is 0.1 instead of 0.5 before
-  - tests whether strength and period of the disk waves depend on the viscosity
-  - initial disk already has the expected steady density, height and flow
-  - cells of 0.2 instead of 0.4 degrees in the disk, as it becomes thinner
-- **`v1.7`** Thin Disk
-  - viscosity parameter is 0.5 again, but for the expected height of the thin disk
-  - tests whether the disk waves survive when the viscosity is not too strong
-  - initial disk has the matching height and density, its inner edge is drained
-  - finer cells of 0.1 degrees, but only free fall within 3 gravitational radii
 - **`v1.8`** Adaptive Viscosity
   - viscosity follows the actual height of the disk, but with a weaker response
   - full response makes the disk collapse in short tests, studied further in `u1`
