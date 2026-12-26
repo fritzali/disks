@@ -809,13 +809,24 @@ def equilibrium(run):
 def viscosity(run):
     """
     Kinematic viscosity of the disk in the midplane. Fixed sound speed of the initial disk, or with
-    HFAC the height of a steady thin disk, which is then read from the first output.
+    HFAC the height of a steady thin disk, which is then read from the first output. With VPOW
+    it follows the disk, so it is the mean of up to 40 outputs in the averaging window.
     """
     if 'HFAC' not in run.par:
         return 2.0 / 3.0 * run.parameter('BETAV') * run.parameter('EPS')**2 * np.sqrt(run.r)
-    F = run.frame(run.outs[0])
-    rho = F['rho'][:, -1] * np.clip(F['tr1'][:, -1], 0.0, 1.0)
-    return np.where(F['nu'][:, -1] > 0, F['nu'][:, -1] / np.maximum(rho, 1e-300), np.nan)
+    outs = run.outs[:1]
+    if 'VPOW' in run.par:
+        outs = run.outs[run.t >= run.window[0]]
+        outs = outs[::max(len(outs) // 40, 1)]
+    nu = []
+    for out in outs:
+        F = run.frame(out)
+        rho = F['rho'][:, -1] * np.clip(F['tr1'][:, -1], 0.0, 1.0)
+        nu.append(np.where(F['nu'][:, -1] > 0, F['nu'][:, -1] / np.maximum(rho, 1e-300), np.nan))
+    seen = np.isfinite(nu).any(axis=0)
+    mean = np.full(run.r.size, np.nan)
+    mean[seen] = np.nanmean(np.array(nu)[:, seen], axis=0)
+    return mean
 
 
 def viscous_radius(run):
