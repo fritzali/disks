@@ -69,14 +69,16 @@ directory, so the effect of each change stays visible.
   - slow waves of the outer disk are gone, so they came from the old boundary
   - inner waves remain, with a period within 5 percent of `v1.3`
   - accretion rate is about 8 percent of the Eddington rate and still falls slowly
-
-#### Planned
-
 - **`v1.5`** Domain Size
   - domain ends at 60 gravitational radii instead of 100 before
   - initial disk and gas source move inwards by the same factor
-  - tests whether a smaller domain leaves the inner disk unchanged
-  - settles earlier, which makes the following versions cheaper
+  - efficiency within 30 and wave period agree with `v1.4` within 1 percent
+  - accretion rate is 4 percent lower and does not change any more
+  - reaches a steady state, while the outer disk of `v1.4` still drains
+  - smaller domain leaves the inner disk unchanged, so later versions keep it
+
+#### Planned
+
 - **`v1.6`** Low Viscosity
   - viscosity parameter is 0.1 instead of 0.5 before
   - tests whether strength and period of the disk waves depend on the viscosity
@@ -87,11 +89,11 @@ directory, so the effect of each change stays visible.
   - tests whether the disk waves survive when the viscosity is not too strong
   - initial disk has the matching height and density, its inner edge is drained
   - finer cells of 0.1 degrees, but only free fall within 3 gravitational radii
-- **`v1.8`** Sound Speed
-  - viscosity follows the actual sound speed of the gas and radiation
-  - everything else stays the same as in `v1.7`, where it is fixed in time
-  - tests whether the disk stays stable or heats up and thins out in turns
-  - may turn unstable, as the pressure comes mostly from radiation
+- **`v1.8`** Adaptive Viscosity
+  - viscosity follows the actual height of the disk, but with a weaker response
+  - full response makes the disk collapse in short tests, studied further in `u1`
+  - average strength and everything else stay the same as in `v1.7`
+  - tests whether the waves change when the viscosity responds to the disk
 - **`v2.0`** Both Hemispheres
   - drops the equatorial symmetry, everything else stays the same
   - gas can cross the equatorial plane and the disk can bend
@@ -114,6 +116,25 @@ directory, so the effect of each change stays visible.
   - tests rings and spirals together with the vertical structure
 
 Order and details may change with the results.
+
+### Side Studies
+
+Some questions need their own runs, but no later version builds on them. The first number stands for
+the question and the second for a run, both in the order they are started. Each study starts from
+one of the versions above and only changes what the question needs.
+
+#### Planned
+
+- **`u1`** Thermal Collapse
+  - starts from `v1.7`, but the viscosity fully follows the height of the disk
+  - thinner disks are heated less, which makes them even thinner
+  - tests how fast the disk collapses and how far the collapse spreads
+  - `u1.0` runs for a tenth of the usual time, as the collapse is fast
+- **`u2`** Wave Origin
+  - starts from `v1.7` or `v1.8`, depending on which one is continued
+  - finds where the disk waves arise and what feeds them with energy
+  - switches off possible causes one at a time, each in its own short run
+  - candidates are viscosity, inner edge, trapped waves, radiation and grid
 
 ### Usage
 
