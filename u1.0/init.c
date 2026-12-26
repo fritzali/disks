@@ -171,7 +171,7 @@ void BudgetWrite (void)
 double DiskCoeff (double r, double rcyl)
 /* cfa--rho^(2/3) of the KK disc in the PW potential, 0 outside of it.
    1/(rcyl-2) changes sign at rcyl = 2, so the axis region is cut out.
-   Only sets the region with viscosity, its strength is set in visc_nu.c. */
+   Only sets the region with viscosity, its strength follows DiskHeight. */
 {
   double eps2 = g_inputParam[EPS] * g_inputParam[EPS];
 
@@ -404,103 +404,6 @@ static void PassiveZone (const Data *d, Grid *grid)
     RBoxDefine(i, i, 0, NX2_TOT-1, 0, NX3_TOT-1, CENTER, &box);
     PrimToCons3D(d->Vc, d->Uc, &box, grid);
   }
-}
-
-/* ************************************************************** */
-static double *g_vf = NULL, *g_vr;   // viscosity factor and its radii
-static int     g_nvf = 0;
-
-static void ReferenceHeight (double *h, int nr)
-/* cfa--h/r at which the viscosity has the strength of v1.7, from the file
-   height.dat with the columns r and h/r. Without the file it is DiskHeight. */
-{
-  double r0 = 0.0, h0 = 0.0, r, x;
-  FILE  *fp = fopen("height.dat", "r");
-  int    n = 0;
-
-  print ("> Reference height for the viscosity: %s\n", fp == NULL ? "steady disc" : "height.dat");
-  if (fp != NULL) {
-    while (fscanf(fp, "%lf %lf", &r, &x) == 2) {
-      for (; n < nr && g_vr[n] <= r; n++)
-        h[n] = (r0 > 0.0) ? h0 + (x - h0) * (g_vr[n] - r0) / (r - r0) : x;
-      r0 = r;
-      h0 = x;
-    }
-    fclose(fp);
-    for (; n < nr; n++) h[n] = h0;
-  } else {
-    for (n = 0; n < nr; n++) h[n] = DiskHeight(g_vr[n]) / g_vr[n];
-  }
-}
-
-static void ViscFactorUpdate (const Data *d, Grid *grid)
-/* cfa--the viscosity follows the height h of the disc, once per step,
-     nu = nu(v1.7) (h/h0)^VPOW,  h^2 = int (p + E/3) dz / int rho dz / Omega^2,
-   disc gas only, weighted by the tracer, h0 from ReferenceHeight. Cooling
-   goes with h, so the disc is thermally stable for VPOW < 1. VPOW = 0 is
-   v1.7, VPOW = 2 without height.dat is alpha times the total pressure.
-   The height in nu stays below EPS * r. Inside of r = 6 only hot thin gas
-   falls in, no disc in balance, so the factor stays constant there. */
-{
-  static double t_last = -1.0;
-  static double *sum, *href;
-  int    i, j, k, n;
-  double *r = grid->x[IDIR], q, om, x, p, h;
-
-  if (g_time <= t_last) return;
-  t_last = g_time;
-
-  if (g_vf == NULL) {
-    g_nvf = grid->np_int_glob[IDIR];
-    g_vr  = ARRAY_1D(g_nvf, double);
-    href  = ARRAY_1D(g_nvf, double);
-    sum   = ARRAY_1D(2*g_nvf, double);
-    for (n = 0; n < g_nvf; n++) g_vr[n] = grid->x_glob[IDIR][n + grid->gbeg[IDIR]];
-    ReferenceHeight(href, g_nvf);
-    g_vf  = ARRAY_1D(g_nvf, double);
-  }
-
-  for (n = 0; n < 2*g_nvf; n++) sum[n] = 0.0;
-  DOM_LOOP(k, j, i) {
-    if (r[i] < 6.0) continue;
-    n = i - IBEG + grid->beg[IDIR] - grid->gbeg[IDIR];
-    q = MIN(MAX(d->Vc[TRC][k][j][i], 0.0), 1.0) * grid->dV[k][j][i];
-    p = d->Vc[PRS][k][j][i];
-#if RADIATION
-    p += d->Vc[ENR][k][j][i] / 3.0;
-#endif
-    sum[n]         += p * q;
-    sum[n + g_nvf] += d->Vc[RHO][k][j][i] * q;
-  }
-#ifdef PARALLEL
-  MPI_Allreduce(MPI_IN_PLACE, sum, 2*g_nvf, MPI_DOUBLE, MPI_SUM, MPI_COMM_WORLD);
-#endif
-
-  for (n = g_nvf - 1; n >= 0; n--) {
-    if (g_vr[n] < 6.0) {
-      g_vf[n] = g_vf[n+1];
-      continue;
-    }
-    om = 1.0 / (sqrt(g_vr[n]) * (g_vr[n] - 2.0));
-    x  = (sum[n + g_nvf] > 0.0) ? sqrt(sum[n] / sum[n + g_nvf]) / (om * g_vr[n]) : 0.0;
-    h  = DiskHeight(g_vr[n]) / g_vr[n];
-    g_vf[n] = MIN(pow(x / href[n], g_inputParam[VPOW]), pow(g_inputParam[EPS] / h, 2.0));
-  }
-}
-
-double ViscFactor (double rcyl)
-/* cfa--linear between the cells */
-{
-  int    a = 0, b = g_nvf - 1, m;
-
-  if (g_vf == NULL) return 1.0;   // before the first step
-  if (rcyl <= g_vr[a]) return g_vf[a];
-  if (rcyl >= g_vr[b]) return g_vf[b];
-  while (b - a > 1) {
-    m = (a + b) / 2;
-    if (g_vr[m] > rcyl) b = m; else a = m;
-  }
-  return g_vf[a] + (rcyl - g_vr[a]) / (g_vr[b] - g_vr[a]) * (g_vf[b] - g_vf[a]);
 }
 
 /* ************************************************************** */
@@ -844,7 +747,6 @@ to PrimToCons3D() --see bottom of page 51 Userguide */
 
     if (g_intStage == 1) DiskSource(d, grid);
     PassiveZone(d, grid);
-    if (g_intStage == 1) ViscFactorUpdate(d, grid);
   }
 
   if (side == X1_BEG) {  /* -- X1_BEG boundary -- */

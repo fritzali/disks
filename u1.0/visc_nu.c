@@ -26,11 +26,10 @@ void Visc_nu(double *v, double x1, double x2, double x3,
   if (DiskCoeff(x1, rcyl) <= 0.0) return;   //cfa--0 around the axis, R <= 2
   if (x1 < R_PASSIVE) return;               //cfa--would limit the time step
 
-//cfa--nu = 2/3 alpha h^2 Omega, height of the steady disc as in v1.7,
-// times the response to the actual height of the disc
+//cfa--nu = 2/3 alpha h^2 Omega, height of the steady disc, fixed in time
   h  = DiskHeight(rcyl);
   om = 1.0/(sqrt(rcyl)*(rcyl - 2.0));
-  nu = 2./3.*g_inputParam[BETAV]*h*h*om*ViscFactor(rcyl);
+  nu = 2./3.*g_inputParam[BETAV]*h*h*om;
 
 #if PHYSICS == MHD
   #if (BACKGROUND_FIELD == YES)

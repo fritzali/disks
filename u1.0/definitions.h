@@ -7,7 +7,7 @@
 #define  TIME_STEPPING                  RK2
 #define  NTRACER                        1
 #define  PARTICLES                      NO
-#define  USER_DEF_PARAMETERS            18
+#define  USER_DEF_PARAMETERS            17
 
 /* -- physics dependent declarations -- */
 
@@ -39,7 +39,6 @@
 #define  MDOTS                          14
 #define  RING1                          15
 #define  RING2                          16
-#define  VPOW                           17
 
 /* [Beg] user-defined constants (do not change this line) */
 

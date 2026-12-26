@@ -31,11 +31,9 @@ Grid *BudgetGrid (void);
 /* cfa--cells inside of this radius are passive, see init.c */
 #define R_PASSIVE  3.0
 
-/* cfa--region and disc height for the viscosity, see init.c. DiskHeight is
-   the steady disc of the start, ViscFactor the response to the actual one */
+/* cfa--region and disc height for the viscosity, see init.c */
 double DiskCoeff (double r, double rcyl);
 double DiskHeight (double rcyl);
-double ViscFactor (double rcyl);
 
 #if RADIATION_VAR_OPACITIES
 void UserDefOpacitiesAt(double *v, double x1, double x2, double *abs, double *scat);
