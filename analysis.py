@@ -5,11 +5,13 @@ Analysis of one or several PLUTO disk runs, see README.md.
     python analysis.py RUN               summary.txt and plots/ in the run directory
     python analysis.py RUN_A RUN_B       side by side, in comparison/RUN_A_RUN_B next to the runs
     python analysis.py RUN --print       only print, nothing is written
-    python analysis.py --all             every version next to this file on its own
-    python analysis.py --pairs           every combination of two versions side by side
-    python analysis.py --steps           every version side by side with the next one
+    python analysis.py --all             every run next to this file on its own
+    python analysis.py --pairs           every combination of two runs of a family side by side
+    python analysis.py --steps           every run side by side with the next one of its family
 
---all, --pairs and --steps can be combined, and run directories after them restrict them to these runs.
+A family are all runs with the same name before the dot, such as v1 or u2, and its name stands for all of
+them. --all, --pairs and --steps can be combined, and runs or families after them restrict them to these.
+Runs of different families are only compared if they are given without these options.
 
 To extend it, add one function with a decorator:
 
@@ -18,9 +20,13 @@ To extend it, add one function with a decorator:
     @figure        runs -> one image, drawn with the helpers below
 
 Data that a run does not have raises Missing, which only affects that entry.
+
+Figures for a single family are defined the same way in a file with its name next to this one, such as
+u1.py, which takes the decorator and the helpers from here. They are drawn after the figures below.
 """
 import argparse
 import hashlib
+import importlib.util
 import inspect
 import os
 import re
@@ -1229,6 +1235,22 @@ def draw_maps(runs, fig, get, norms, cmaps, labels, size):
             for k, label in enumerate(labels)]
 
 
+def draw_history(runs, fig, get, label, lo, hi, **kw):
+    """One map over radius and time per run, side by side, get returns the field of a run as [t, r]."""
+    axs = fig.subplots(1, len(runs), squeeze=False, sharex=True, sharey=True)[0]
+    for ax, run in zip(axs, runs):
+        edges = np.append(run.t[0], np.append(0.5 * (run.t[1:] + run.t[:-1]), run.t[-1]))
+        im = ax.pcolormesh(run.re, edges, get(run), rasterized=True, **kw)
+        image_axes(ax, run, runs)
+    radius_axes(axs, runs)
+    for ax in axs:
+        ax.set_xlim(lo, hi)
+        log_axis(ax.xaxis, lo, hi)
+    axs[0].set_ylim(0.0, max(run.t[-1] for run in runs))
+    axs[0].set_ylabel(r'$t\ /\ t_g$')
+    fig.colorbar(im, ax=axs, label=label, pad=0.02, aspect=30, extend='max')
+
+
 def map_size(runs):
     return min(20.0, max(r.re[-1] for r in runs))
 
@@ -1341,11 +1363,29 @@ def plot_oscillation(runs, fig):
         fig.colorbar(im, ax=ax, label=r'$\Sigma/\langle\Sigma\rangle - 1$', pad=0.01, extend='both')
 
 
+def family_figures(runs):
+    """Figures from the file of the family, such as u1.py, if all runs belong to it."""
+    names = {family(run.path.resolve()) for run in runs}
+    file = Path(__file__).resolve().with_name(f'{min(names)}.py')
+    if len(names) > 1 or not min(names) or not file.exists():
+        return []
+    sys.modules.setdefault('analysis', sys.modules[__name__])
+    spec, n = importlib.util.spec_from_file_location(file.stem, file), len(FIGURES)
+    try:
+        spec.loader.exec_module(importlib.util.module_from_spec(spec))
+        return FIGURES[n:]
+    except Exception as err:
+        print(f'{file.name} failed: {type(err).__name__}: {err}', file=sys.stderr)
+        return []
+    finally:
+        del FIGURES[n:]
+
+
 def draw(runs, folder):
     style()
     import matplotlib.pyplot as plt
     folder.mkdir(parents=True, exist_ok=True)
-    for name, size, func in FIGURES:
+    for name, size, func in FIGURES + family_figures(runs):
         fig = plt.figure(figsize=size(len(runs)), layout='constrained')
         fig.get_layout_engine().set(h_pad=0.06, w_pad=0.06)
         try:
@@ -1367,13 +1407,32 @@ def by_name(path):
     return [int(v) if k % 2 else v for k, v in enumerate(parts)], str(path)
 
 
-def versions():
-    """All directories v1.0, v1.1, ... next to this file that contain outputs."""
-    paths = [p for p in Path(__file__).resolve().parent.iterdir() if p.is_dir() and re.fullmatch(r'v\d+(\.\d+)*', p.name)]
+def family(path):
+    """Name before the dot, v1 for v1.0 and u2 for u2.1, empty for all other names."""
+    return path.name.partition('.')[0] if re.fullmatch(r'[a-z]\d+(\.\d+)+', path.name) else ''
+
+
+def versions(name=None):
+    """All directories v1.0, v1.1, u1.0, ... next to this file that contain outputs, or only those of one family."""
+    paths = [p for p in Path(__file__).resolve().parent.iterdir() if p.is_dir() and family(p) and name in (None, family(p))]
     found = [p for p in paths if (p / 'dbl.out').exists() and any(p.glob('data.*.dbl'))]
     for p in sorted(set(paths) - set(found), key=by_name):
         print(f'{p.name}: no outputs, skipped', file=sys.stderr)
     return found
+
+
+def select(names):
+    """Run directories from the arguments, a family stands for all of its runs and other files are left out."""
+    paths = []
+    for name in names:
+        path = Path(name)
+        if path.is_file():
+            print(f'{name}: no directory, skipped', file=sys.stderr)
+        elif not path.exists() and re.fullmatch(r'[a-z]\d+', name):
+            paths += versions(name)
+        else:
+            paths.append(path)
+    return paths
 
 
 def analyse(paths, a, quiet=False, fresh=()):
@@ -1404,10 +1463,10 @@ def analyse(paths, a, quiet=False, fresh=()):
 
 def main():
     p = argparse.ArgumentParser(description='Summary and plots of one or several PLUTO disk runs.')
-    p.add_argument('runs', nargs='*', help='run directories, with --all, --pairs or --steps every version if none are given')
+    p.add_argument('runs', nargs='*', help='run directories or families, with --all, --pairs or --steps every run if none are given')
     p.add_argument('--all', action='store_true', help='analyse every run on its own')
-    p.add_argument('--pairs', action='store_true', help='compare every combination of two runs')
-    p.add_argument('--steps', action='store_true', help='compare every run with the next one')
+    p.add_argument('--pairs', action='store_true', help='compare every combination of two runs of a family')
+    p.add_argument('--steps', action='store_true', help='compare every run with the next one of its family')
     p.add_argument('--print', dest='dry', action='store_true', help='only print the summary, write nothing')
     p.add_argument('--tmax', type=float, help='ignore outputs after this time')
     p.add_argument('--steady', type=float, help='start of the averages instead of the relaxation test')
@@ -1420,17 +1479,21 @@ def main():
         p.error('give at least one run directory, --all, --pairs or --steps')
     if batch and a.out:
         p.error('--out only works for a single analysis')
-    paths = sorted({Path(path).resolve() for path in a.runs or versions()}, key=by_name)
+    paths = sorted({Path(path).resolve() for path in (select(a.runs) if a.runs else versions())}, key=by_name)
     if not batch:
+        if not paths:
+            sys.exit('no runs found')
         return analyse(paths, a)
 
     jobs = [[path] for path in paths] if a.all else []
-    if a.pairs:
-        jobs += [list(pair) for pair in combinations(paths, 2)]
-    elif a.steps:
-        jobs += [list(pair) for pair in zip(paths, paths[1:])]
+    for name in dict.fromkeys(map(family, paths)):
+        group = [path for path in paths if family(path) == name]
+        if a.pairs:
+            jobs += [list(pair) for pair in combinations(group, 2)]
+        elif a.steps:
+            jobs += [list(pair) for pair in zip(group, group[1:])]
     if not jobs:
-        sys.exit('nothing to do')
+        sys.exit('nothing to do, comparisons need two runs of the same family')
     failed, fresh = [], set()
     for job in jobs:
         try:
