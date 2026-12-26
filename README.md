@@ -5,13 +5,37 @@ hydrodynamics in the PLUTO code. It continues my internship work at CAMK, which 
 [here](https://github.com/fritzali/notes/tree/main/CAMK) and ends with the setup this project
 starts to iterate from.
 
+**`v1.0`** Reference
+
 ![mean density and gas temperature in the steady state](v1.0/plots/maps.png)
+
+**`v1.1`** Resolution
+
 ![mean density and gas temperature in the steady state](v1.1/plots/maps.png)
+
+**`v1.2`** Initial State
+
 ![mean density and gas temperature in the steady state](v1.2/plots/maps.png)
+
+**`v1.3`** Radial Resolution
+
 ![mean density and gas temperature in the steady state](v1.3/plots/maps.png)
+
+**`v1.4`** Outer Boundary
+
 ![mean density and gas temperature in the steady state](v1.4/plots/maps.png)
+
+**`v1.5`** Domain Size
+
 ![mean density and gas temperature in the steady state](v1.5/plots/maps.png)
+
+**`v1.6`** Low Viscosity
+
 ![mean density and gas temperature in the steady state](v1.6/plots/maps.png)
+
+**`v1.7`** Thin Disk
+
+![mean density and gas temperature in the steady state](v1.7/plots/maps.png)
 
 ### Setup
 
