@@ -157,11 +157,11 @@ one of the versions above and only changes what the question needs.
   - starts from `v1.7`, but the viscosity fully follows the height of the disk
   - thinner disks are heated less, which makes them even thinner
   - tests how fast the disk collapses and how far the collapse spreads
-  - `u1.0` runs for a tenth of the usual time, as the collapse is fast
+  - `u1.0` is the first tenth of `v1.7`, `u1.1` has the full response for the same time
 - **`u2`** Radial Resolution
   - starts from `v1.7`, where the rings of the waves are only about 2 cells wide
-  - `u2.0` has 302 and `u2.1` 604 logarithmic cells in radius instead of 151
-  - both run for a tenth of the usual time, as the waves appear early
+  - `u2.0` is the first tenth of `v1.7` with its 151 logarithmic cells in radius
+  - `u2.1` has 302 and `u2.2` 604 cells for the same time, as the waves appear early
   - tests whether the rings keep their width and decides the grid of `v1.8`
 - **`u3`** Wave Origin
   - starts from `v1.7` or `v1.8`, depending on which one is continued
@@ -192,14 +192,23 @@ python analysis.py <i>version</i>
 python analysis.py <i>version</i> <i>version</i>
 </pre>
 
-All versions with outputs are analyzed at once, on their own, as every combination of two, or each
-version with the next one:
+All runs with outputs are analyzed at once, on their own, as every combination of two, or each run
+with the next one. The last two only combine runs of the same group, such as `v1` or `u2`:
 
 <pre>
 python analysis.py --all
 python analysis.py --pairs
 python analysis.py --steps
 </pre>
+
+The options can be limited to one or several groups of runs, such as a single side study:
+
+<pre>
+python analysis.py --all --steps <i>study</i>
+</pre>
+
+Plots that only make sense for one side study are defined in a file with its name, such as `u1.py`,
+and are added to the plots of its runs and comparisons.
 
 > *The columns of the budget output files and the options of the analysis are described with the
 > [baseline](https://github.com/fritzali/notes/tree/main/CAMK/PLUTO/BASELINE) of the internship. This
