@@ -117,13 +117,8 @@ directory, so the effect of each change stays visible.
 
 #### Planned
 
-- **`v1.8`** Adaptive Viscosity
-  - viscosity follows the actual height of the disk, but with a weaker response
-  - full response makes the disk collapse in short tests, studied further in `u1`
-  - average strength and everything else stay the same as in `v1.7`
-  - tests whether the waves change when the viscosity responds to the disk
 - **`v2.0`** Both Hemispheres
-  - drops the equatorial symmetry, everything else stays the same
+  - drops the equatorial symmetry of `v1.7` and uses the finer cells of `u2.1`
   - gas can cross the equatorial plane and the disk can bend
   - tests whether the waves stay the same above and below the plane
   - provides the vertical structure for the following versions
@@ -147,9 +142,11 @@ Order and details may change with the results.
 
 ### Side Studies
 
-Some questions need their own runs, but no later version builds on them. The first number stands for
-the question and the second for a run, both in the order they are started. Each study starts from
-one of the versions above and only changes what the question needs.
+Some questions need their own short runs, which are not versions themselves, but can decide the
+setup of later ones. The first number stands for the question and the second for a run, both in the
+order they are started. Each study starts from a run of the versions above or of another study and
+only changes what the question needs. Its first run, such as `u1.0`, repeats this starting point
+over the same time as a reference.
 
 #### Planned
 
@@ -162,9 +159,19 @@ one of the versions above and only changes what the question needs.
   - starts from `v1.7`, where the rings of the waves are only about 2 cells wide
   - `u2.0` is the first tenth of `v1.7` with its 151 logarithmic cells in radius
   - `u2.1` has 302 and `u2.2` 604 cells for the same time, as the waves appear early
-  - tests whether the rings keep their width and decides the grid of `v1.8`
-- **`u3`** Wave Origin
-  - starts from `v1.7` or `v1.8`, depending on which one is continued
+  - tests whether the rings keep their width and decides the grid of later runs
+- **`u3`** Adaptive Viscosity
+  - starts from `u2.1`, but the viscosity follows the actual height of the disk
+  - response to the height is weakened, as the full one makes the disk collapse in `u1`
+  - `u3.0` is the same as `u2.1`, `u3.1` has the adaptive viscosity for the same time
+  - tests whether the waves change when the viscosity responds to the disk
+- **`u4`** Weaker Viscosity
+  - starts from `u2.1`, but the viscosity parameter is 0.1 instead of 0.5
+  - `u4.0` is the same as `u2.1`, `u4.1` has the weaker viscosity for the same time
+  - waves may develop more slowly, so the runs become longer if they still grow
+  - tests whether the waves survive and whether their rings need even finer cells
+- **`u5`** Wave Origin
+  - starts from `u2.1`, unless `u3` shows that the viscosity has to respond to the disk
   - finds where the disk waves arise and what feeds them with energy
   - switches off possible causes one at a time, each in its own short run
   - candidates are viscosity, inner edge, trapped waves, radiation and grid
