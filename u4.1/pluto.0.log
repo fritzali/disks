@@ -1,0 +1,3891 @@
+
+   ___  __   __  ____________   
+  / _ \/ /  / / / /_  __/ __ \ 
+ / ___/ /__/ /_/ / / / / /_/ /  
+/_/  /____/\____/ /_/  \____/   
+=============================    v. 4.4-patch4 (Jun 2026)  
+
+> System:
+
+  sysconf.out file not found... 
+
+  - Basic data type size (Bytes):
+    o sizeof (char)     = 1
+    o sizeof (uchar)    = 1
+    o sizeof (uint16_t) = 2
+    o sizeof (short)    = 2
+    o sizeof (ushort)   = 2
+    o sizeof (int)      = 4
+    o sizeof (long)     = 8
+    o sizeof (*int)     = 8
+    o sizeof (float)    = 4
+    o sizeof (double)   = 8
+    o sizeof (*double)  = 8
+
+  - Structure data type (Bytes):
+    o sizeof (cmdLine)    = 64
+    o sizeof (Data)       = 272
+    o sizeof (Grid)       = 1024
+    o sizeof (Float_Vect) = 12
+    o sizeof (Image)      = 856
+    o sizeof (Output)     = 1768
+    o sizeof (RGB)        = 3
+    o sizeof (Runtime)    = 47008
+    o sizeof (Restart)    = 128
+    o sizeof (timeStep)   = 144
+    o sizeof (RBox)       = 112
+    o sizeof (State)      = 128
+    o sizeof (Sweep)      = 584
+
+> Local time:       Sun Dec 27 04:19:28 2026
+
+> Cmd line args:    
+
+> Header configuration:
+
+  PHYSICS:          HD
+  DIMENSIONS:       2
+  GEOMETRY:         Spherical
+  BODY_FORCE:       EXPLICIT
+  RECONSTRUCTION:   Linear  (Primitive lim)
+  TIME STEPPING:    Runge-Kutta II
+  TRACERS:          1
+  VARIABLES:        10
+  ENTROPY_SWITCH:   NO
+  LOADED MODULES:
+
+  ROTATION:         NO
+  EOS:              Ideal
+  DIFFUSION TERMS:  Viscosity [EXPLICIT]
+  RADIATION:        YES
+    - IMEX scheme:  IMEX1
+    - Impl. method: NEWTON_NR_RAD
+
+> Runtime configuration (pluto.ini):
+
+  +----------------------------------------------------------
+  | [Grid]
+  | 
+  | X1-grid    1     2.1    302     l+    60.0
+  | X2-grid    2     0.0     60     s      1.535889742     20     u      1.570796327
+  | X3-grid    1     0.0      1     u      1.0
+  | 
+  | [Chombo Refinement]
+  | 
+  | Levels            4
+  | Ref_ratio         2 2 2 2 2
+  | Regrid_interval   2 2 2 2
+  | Refine_thresh     0.3
+  | Tag_buffer_size   3
+  | Block_factor      8
+  | Max_grid_size     64
+  | Fill_ratio        0.75
+  | 
+  | [Time]
+  | 
+  | CFL               0.4
+  | CFL_max_var       1.2
+  | tstop             5.0e3
+  | first_dt          1.0e-6
+  | 
+  | [Solver]
+  | 
+  | Solver         hll
+  | RadSolver      hll
+  | 
+  | [Boundary]
+  | 
+  | X1-beg         userdef
+  | X1-end         userdef
+  | X2-beg         axisymmetric
+  | X2-end         eqtsymmetric
+  | X3-beg         outflow
+  | X3-end         outflow
+  | 
+  | [Static Grid Output]
+  | 
+  | uservar       5 nu num Te kappa_abs kappa_scat
+  | dbl           5.0  -1   single_file
+  | flt          -1.0  -1   single_file
+  | vtk          -1.0  -1   single_file
+  | tab          -1.0  -1
+  | dbl.h5       -5.0  -1
+  | ppm          -1.0  -1
+  | png          -1.0  -1
+  | log        1000
+  | analysis     -1.0   1
+  | 
+  | [Chombo HDF5 output]
+  | 
+  | Checkpoint_interval  -1
+  | Plot_interval       1.0
+  | 
+  | [Parameters]
+  | 
+  | BETAM                       0.4  
+  | MU                          0.1  
+  | TEMPF                       300.0  
+  | MDOTC                       5.0e-4  
+  | RD                          6.0  
+  | EPS                         0.1  
+  | OMG                         0.1  
+  | BETAV                       0.1  
+  | DFRAC                       0.04  
+  | REDUCED_C                   1.0  
+  | EC                          0.01  
+  | HFAC                        0.55  
+  | TIN                         0.131  
+  | TOUT                        1.15  
+  | MDOTS                       1.27e-2  
+  | RING1                       33.0  
+  | RING2                       45.0
+  | 
+  +---------------------------------------------------------
+
+> Generating grid...
+
+     - Stretched grid on dim 1 (ratio: 1.070249)
+  Global grid:
+  X1: [   2.1000,  60.0000],    302 point(s), 3 ghosts
+  X2: [   0.0000,   1.5708],     80 point(s), 3 ghosts
+
+  Local grid:
+  X1: [   2.1000,   4.1333],     61 point(s); 3 ghosts; Active zones = [3, 63]
+  X2: [   0.0000,   1.3126],     27 point(s); 3 ghosts; Active zones = [3, 29]
+
+> Memory allocation
+> Assigning initial conditions (Startup) ...
+> Normalization Units:
+
+  [Density]:      5.800e-10 (gr/cm^3), 3.468e+14 (1/cm^3)
+  [Pressure]:     5.213e+11 (dyne/cm^2)
+  [Velocity]:     2.998e+10 (cm/s)
+  [Length]:       1.477e+13 (cm)
+  [Temperature]:  1.081e+13 X (p/rho*mu) (K)
+  [Time]:         4.926e+02 (sec), 1.562e-05 (yrs) 
+ 
+> Number of processors: 15
+> Proc size:            61 X 27
+> Parallel Directions:  X1/X2
+> Writing file #0 (dbl) to disk...
+  [ 1.00 sec ]
+> Starting computation... 
+
+step:0; t = 0.0000e+00; dt = 1.0000e-06; 0.0 %
+        [Mach = 31.701321]
+> Writing file #1 (dbl) to disk...
+  [ 0.00 sec ]
+step:1000; t = 6.6682e+00; dt = 6.2800e-03; 0.1 %
+           [Mach = 40.215481]
+> Writing file #2 (dbl) to disk...
+  [ 0.00 sec ]
+step:2000; t = 1.2879e+01; dt = 6.1944e-03; 0.3 %
+           [Mach = 32.381733]
+> Writing file #3 (dbl) to disk...
+  [ 0.00 sec ]
+step:3000; t = 1.9135e+01; dt = 6.3233e-03; 0.4 %
+           [Mach = 51.600927]
+> Writing file #4 (dbl) to disk...
+  [ 1.00 sec ]
+> Writing file #5 (dbl) to disk...
+  [ 1.00 sec ]
+step:4000; t = 2.5496e+01; dt = 6.3851e-03; 0.5 %
+           [Mach = 89.886613]
+> Writing file #6 (dbl) to disk...
+  [ 1.00 sec ]
+step:5000; t = 3.1903e+01; dt = 6.4459e-03; 0.6 %
+           [Mach = 106.367275]
+> Writing file #7 (dbl) to disk...
+  [ 1.00 sec ]
+step:6000; t = 3.8366e+01; dt = 6.4751e-03; 0.8 %
+           [Mach = 113.500577]
+> Writing file #8 (dbl) to disk...
+  [ 1.00 sec ]
+step:7000; t = 4.4820e+01; dt = 6.4389e-03; 0.9 %
+           [Mach = 110.276568]
+> Writing file #9 (dbl) to disk...
+  [ 1.00 sec ]
+> Writing file #10 (dbl) to disk...
+  [ 0.00 sec ]
+step:8000; t = 5.1226e+01; dt = 6.3542e-03; 1.0 %
+           [Mach = 104.415422]
+> Writing file #11 (dbl) to disk...
+  [ 0.00 sec ]
+step:9000; t = 5.7497e+01; dt = 6.1663e-03; 1.1 %
+           [Mach = 97.415024]
+> Writing file #12 (dbl) to disk...
+  [ 1.00 sec ]
+step:10000; t = 6.3514e+01; dt = 5.8654e-03; 1.3 %
+            [Mach = 339.812313]
+> Writing file #13 (dbl) to disk...
+  [ 0.00 sec ]
+step:11000; t = 6.9332e+01; dt = 5.7829e-03; 1.4 %
+            [Mach = 1164.906724]
+> Writing file #14 (dbl) to disk...
+  [ 1.00 sec ]
+> Writing file #15 (dbl) to disk...
+  [ 0.00 sec ]
+step:12000; t = 7.5092e+01; dt = 5.7477e-03; 1.5 %
+            [Mach = 107784.037230]
+> Writing file #16 (dbl) to disk...
+  [ 0.00 sec ]
+step:13000; t = 8.0838e+01; dt = 5.7450e-03; 1.6 %
+            [Mach = 107847.462489]
+> Writing file #17 (dbl) to disk...
+  [ 1.00 sec ]
+step:14000; t = 8.6579e+01; dt = 5.7397e-03; 1.7 %
+            [Mach = 107889.777343]
+> Writing file #18 (dbl) to disk...
+  [ 0.00 sec ]
+step:15000; t = 9.2320e+01; dt = 5.7399e-03; 1.8 %
+            [Mach = 107918.247832]
+> Writing file #19 (dbl) to disk...
+  [ 0.00 sec ]
+step:16000; t = 9.8057e+01; dt = 5.7348e-03; 2.0 %
+            [Mach = 107937.106550]
+> Writing file #20 (dbl) to disk...
+  [ 0.00 sec ]
+step:17000; t = 1.0379e+02; dt = 5.7343e-03; 2.1 %
+            [Mach = 107949.033080]
+> Writing file #21 (dbl) to disk...
+  [ 0.00 sec ]
+step:18000; t = 1.0952e+02; dt = 5.7329e-03; 2.2 %
+            [Mach = 107955.830026]
+> Writing file #22 (dbl) to disk...
+  [ 1.00 sec ]
+> Writing file #23 (dbl) to disk...
+  [ 0.00 sec ]
+step:19000; t = 1.1526e+02; dt = 5.7308e-03; 2.3 %
+            [Mach = 107958.723440]
+> Writing file #24 (dbl) to disk...
+  [ 0.00 sec ]
+step:20000; t = 1.2099e+02; dt = 5.7327e-03; 2.4 %
+            [Mach = 107958.813645]
+> Writing file #25 (dbl) to disk...
+  [ 1.00 sec ]
+step:21000; t = 1.2672e+02; dt = 5.7309e-03; 2.5 %
+            [Mach = 107956.959700]
+> Writing file #26 (dbl) to disk...
+  [ 0.00 sec ]
+step:22000; t = 1.3245e+02; dt = 5.7332e-03; 2.6 %
+            [Mach = 107953.974177]
+> Writing file #27 (dbl) to disk...
+  [ 0.00 sec ]
+step:23000; t = 1.3819e+02; dt = 5.7355e-03; 2.8 %
+            [Mach = 107950.513580]
+> Writing file #28 (dbl) to disk...
+  [ 1.00 sec ]
+step:24000; t = 1.4392e+02; dt = 5.7367e-03; 2.9 %
+            [Mach = 107947.027453]
+> Writing file #29 (dbl) to disk...
+  [ 0.00 sec ]
+step:25000; t = 1.4966e+02; dt = 5.7402e-03; 3.0 %
+            [Mach = 107943.712649]
+> Writing file #30 (dbl) to disk...
+  [ 1.00 sec ]
+> Writing file #31 (dbl) to disk...
+  [ 0.00 sec ]
+step:26000; t = 1.5540e+02; dt = 5.7436e-03; 3.1 %
+            [Mach = 107940.563068]
+> Writing file #32 (dbl) to disk...
+  [ 0.00 sec ]
+step:27000; t = 1.6115e+02; dt = 5.7468e-03; 3.2 %
+            [Mach = 107937.441474]
+> Writing file #33 (dbl) to disk...
+  [ 1.00 sec ]
+step:28000; t = 1.6690e+02; dt = 5.7481e-03; 3.3 %
+            [Mach = 107934.186852]
+> Writing file #34 (dbl) to disk...
+  [ 0.00 sec ]
+step:29000; t = 1.7264e+02; dt = 5.7480e-03; 3.5 %
+            [Mach = 107930.752592]
+> Writing file #35 (dbl) to disk...
+  [ 0.00 sec ]
+step:30000; t = 1.7839e+02; dt = 5.7482e-03; 3.6 %
+            [Mach = 107927.297921]
+> Writing file #36 (dbl) to disk...
+  [ 0.00 sec ]
+step:31000; t = 1.8414e+02; dt = 5.7496e-03; 3.7 %
+            [Mach = 107924.215843]
+> Writing file #37 (dbl) to disk...
+  [ 0.00 sec ]
+step:32000; t = 1.8989e+02; dt = 5.7506e-03; 3.8 %
+            [Mach = 107922.017126]
+> Writing file #38 (dbl) to disk...
+  [ 1.00 sec ]
+> Writing file #39 (dbl) to disk...
+  [ 0.00 sec ]
+step:33000; t = 1.9564e+02; dt = 5.7560e-03; 3.9 %
+            [Mach = 107921.163427]
+> Writing file #40 (dbl) to disk...
+  [ 0.00 sec ]
+step:34000; t = 2.0140e+02; dt = 5.7654e-03; 4.0 %
+            [Mach = 107921.870554]
+> Writing file #41 (dbl) to disk...
+  [ 1.00 sec ]
+step:35000; t = 2.0717e+02; dt = 5.7650e-03; 4.1 %
+            [Mach = 107924.041527]
+> Writing file #42 (dbl) to disk...
+  [ 0.00 sec ]
+step:36000; t = 2.1294e+02; dt = 5.7676e-03; 4.3 %
+            [Mach = 107927.384814]
+> Writing file #43 (dbl) to disk...
+  [ 0.00 sec ]
+step:37000; t = 2.1870e+02; dt = 5.7706e-03; 4.4 %
+            [Mach = 107931.557790]
+> Writing file #44 (dbl) to disk...
+  [ 0.00 sec ]
+step:38000; t = 2.2448e+02; dt = 5.7742e-03; 4.5 %
+            [Mach = 107936.293900]
+> Writing file #45 (dbl) to disk...
+  [ 0.00 sec ]
+> Writing file #46 (dbl) to disk...
+  [ 1.00 sec ]
+step:39000; t = 2.3025e+02; dt = 5.7803e-03; 4.6 %
+            [Mach = 107941.359809]
+> Writing file #47 (dbl) to disk...
+  [ 0.00 sec ]
+step:40000; t = 2.3604e+02; dt = 5.7876e-03; 4.7 %
+            [Mach = 107946.638851]
+> Writing file #48 (dbl) to disk...
+  [ 0.00 sec ]
+step:41000; t = 2.4183e+02; dt = 5.7937e-03; 4.8 %
+            [Mach = 107952.063805]
+> Writing file #49 (dbl) to disk...
+  [ 0.00 sec ]
+step:42000; t = 2.4763e+02; dt = 5.8010e-03; 5.0 %
+            [Mach = 107957.549377]
+> Writing file #50 (dbl) to disk...
+  [ 0.00 sec ]
+step:43000; t = 2.5343e+02; dt = 5.8064e-03; 5.1 %
+            [Mach = 107963.010922]
+> Writing file #51 (dbl) to disk...
+  [ 1.00 sec ]
+step:44000; t = 2.5924e+02; dt = 5.8118e-03; 5.2 %
+            [Mach = 107968.347202]
+> Writing file #52 (dbl) to disk...
+  [ 0.00 sec ]
+> Writing file #53 (dbl) to disk...
+  [ 1.00 sec ]
+step:45000; t = 2.6505e+02; dt = 5.8162e-03; 5.3 %
+            [Mach = 107973.442744]
+> Writing file #54 (dbl) to disk...
+  [ 0.00 sec ]
+step:46000; t = 2.7087e+02; dt = 5.8185e-03; 5.4 %
+            [Mach = 107978.178814]
+> Writing file #55 (dbl) to disk...
+  [ 0.00 sec ]
+step:47000; t = 2.7669e+02; dt = 5.8218e-03; 5.5 %
+            [Mach = 107982.447884]
+> Writing file #56 (dbl) to disk...
+  [ 0.00 sec ]
+step:48000; t = 2.8251e+02; dt = 5.8259e-03; 5.7 %
+            [Mach = 107986.164084]
+> Writing file #57 (dbl) to disk...
+  [ 0.00 sec ]
+step:49000; t = 2.8834e+02; dt = 5.8272e-03; 5.8 %
+            [Mach = 107989.261345]
+> Writing file #58 (dbl) to disk...
+  [ 0.00 sec ]
+step:50000; t = 2.9417e+02; dt = 5.8301e-03; 5.9 %
+            [Mach = 107991.697244]
+> Writing file #59 (dbl) to disk...
+  [ 1.00 sec ]
+> Writing file #60 (dbl) to disk...
+  [ 1.00 sec ]
+step:51000; t = 3.0000e+02; dt = 5.8319e-03; 6.0 %
+            [Mach = 107993.451988]
+> Writing file #61 (dbl) to disk...
+  [ 0.00 sec ]
+step:52000; t = 3.0583e+02; dt = 5.8338e-03; 6.1 %
+            [Mach = 107994.526433]
+> Writing file #62 (dbl) to disk...
+  [ 0.00 sec ]
+step:53000; t = 3.1167e+02; dt = 5.8346e-03; 6.2 %
+            [Mach = 107994.940499]
+> Writing file #63 (dbl) to disk...
+  [ 0.00 sec ]
+step:54000; t = 3.1750e+02; dt = 5.8342e-03; 6.4 %
+            [Mach = 107994.733552]
+> Writing file #64 (dbl) to disk...
+  [ 0.00 sec ]
+step:55000; t = 3.2334e+02; dt = 5.8344e-03; 6.5 %
+            [Mach = 107993.955081]
+> Writing file #65 (dbl) to disk...
+  [ 0.00 sec ]
+step:56000; t = 3.2917e+02; dt = 5.8339e-03; 6.6 %
+            [Mach = 107992.685508]
+> Writing file #66 (dbl) to disk...
+  [ 0.00 sec ]
+> Writing file #67 (dbl) to disk...
+  [ 1.00 sec ]
+step:57000; t = 3.3500e+02; dt = 5.8327e-03; 6.7 %
+            [Mach = 107991.014246]
+> Writing file #68 (dbl) to disk...
+  [ 1.00 sec ]
+step:58000; t = 3.4084e+02; dt = 5.8307e-03; 6.8 %
+            [Mach = 107989.035785]
+> Writing file #69 (dbl) to disk...
+  [ 0.00 sec ]
+step:59000; t = 3.4667e+02; dt = 5.8295e-03; 6.9 %
+            [Mach = 107986.868078]
+> Writing file #70 (dbl) to disk...
+  [ 1.00 sec ]
+step:60000; t = 3.5249e+02; dt = 5.8290e-03; 7.0 %
+            [Mach = 107984.609996]
+> Writing file #71 (dbl) to disk...
+  [ 0.00 sec ]
+step:61000; t = 3.5832e+02; dt = 5.8287e-03; 7.2 %
+            [Mach = 107982.352216]
+> Writing file #72 (dbl) to disk...
+  [ 0.00 sec ]
+step:62000; t = 3.6415e+02; dt = 5.8293e-03; 7.3 %
+            [Mach = 107980.171368]
+> Writing file #73 (dbl) to disk...
+  [ 1.00 sec ]
+step:63000; t = 3.6998e+02; dt = 5.8296e-03; 7.4 %
+            [Mach = 107978.114825]
+> Writing file #74 (dbl) to disk...
+  [ 0.00 sec ]
+> Writing file #75 (dbl) to disk...
+  [ 1.00 sec ]
+step:64000; t = 3.7581e+02; dt = 5.8304e-03; 7.5 %
+            [Mach = 107976.197931]
+> Writing file #76 (dbl) to disk...
+  [ 0.00 sec ]
+step:65000; t = 3.8164e+02; dt = 5.8309e-03; 7.6 %
+            [Mach = 107974.403487]
+> Writing file #77 (dbl) to disk...
+  [ 1.00 sec ]
+step:66000; t = 3.8747e+02; dt = 5.8297e-03; 7.7 %
+            [Mach = 107972.688585]
+> Writing file #78 (dbl) to disk...
+  [ 0.00 sec ]
+step:67000; t = 3.9330e+02; dt = 5.8257e-03; 7.9 %
+            [Mach = 107970.992799]
+> Writing file #79 (dbl) to disk...
+  [ 0.00 sec ]
+step:68000; t = 3.9913e+02; dt = 5.8221e-03; 8.0 %
+            [Mach = 107969.246595]
+> Writing file #80 (dbl) to disk...
+  [ 0.00 sec ]
+step:69000; t = 4.0495e+02; dt = 5.8177e-03; 8.1 %
+            [Mach = 107967.375386]
+> Writing file #81 (dbl) to disk...
+  [ 0.00 sec ]
+> Writing file #82 (dbl) to disk...
+  [ 1.00 sec ]
+step:70000; t = 4.1076e+02; dt = 5.8114e-03; 8.2 %
+            [Mach = 107965.305270]
+> Writing file #83 (dbl) to disk...
+  [ 0.00 sec ]
+step:71000; t = 4.1657e+02; dt = 5.8052e-03; 8.3 %
+            [Mach = 107962.964389]
+> Writing file #84 (dbl) to disk...
+  [ 1.00 sec ]
+step:72000; t = 4.2237e+02; dt = 5.7984e-03; 8.4 %
+            [Mach = 107960.290824]
+> Writing file #85 (dbl) to disk...
+  [ 0.00 sec ]
+step:73000; t = 4.2817e+02; dt = 5.7918e-03; 8.6 %
+            [Mach = 107957.232202]
+> Writing file #86 (dbl) to disk...
+  [ 0.00 sec ]
+step:74000; t = 4.3395e+02; dt = 5.7855e-03; 8.7 %
+            [Mach = 107953.774994]
+> Writing file #87 (dbl) to disk...
+  [ 0.00 sec ]
+step:75000; t = 4.3974e+02; dt = 5.7791e-03; 8.8 %
+            [Mach = 107949.970393]
+> Writing file #88 (dbl) to disk...
+  [ 0.00 sec ]
+> Writing file #89 (dbl) to disk...
+  [ 1.00 sec ]
+step:76000; t = 4.4551e+02; dt = 5.7736e-03; 8.9 %
+            [Mach = 107946.208070]
+> Writing file #90 (dbl) to disk...
+  [ 0.00 sec ]
+step:77000; t = 4.5128e+02; dt = 5.7726e-03; 9.0 %
+            [Mach = 11406.525973]
+> Writing file #91 (dbl) to disk...
+  [ 0.00 sec ]
+step:78000; t = 4.5706e+02; dt = 5.7710e-03; 9.1 %
+            [Mach = 11409.784700]
+> Writing file #92 (dbl) to disk...
+  [ 1.00 sec ]
+step:79000; t = 4.6283e+02; dt = 5.7702e-03; 9.3 %
+            [Mach = 11408.673668]
+> Writing file #93 (dbl) to disk...
+  [ 0.00 sec ]
+step:80000; t = 4.6860e+02; dt = 5.7705e-03; 9.4 %
+            [Mach = 11404.994650]
+> Writing file #94 (dbl) to disk...
+  [ 0.00 sec ]
+step:81000; t = 4.7437e+02; dt = 5.7710e-03; 9.5 %
+            [Mach = 11400.248997]
+> Writing file #95 (dbl) to disk...
+  [ 1.00 sec ]
+> Writing file #96 (dbl) to disk...
+  [ 0.00 sec ]
+step:82000; t = 4.8014e+02; dt = 5.7710e-03; 9.6 %
+            [Mach = 11395.540410]
+> Writing file #97 (dbl) to disk...
+  [ 0.00 sec ]
+step:83000; t = 4.8591e+02; dt = 5.7716e-03; 9.7 %
+            [Mach = 11391.136820]
+> Writing file #98 (dbl) to disk...
+  [ 1.00 sec ]
+step:84000; t = 4.9168e+02; dt = 5.7742e-03; 9.8 %
+            [Mach = 11387.290084]
+> Writing file #99 (dbl) to disk...
+  [ 0.00 sec ]
+step:85000; t = 4.9746e+02; dt = 5.7767e-03; 9.9 %
+            [Mach = 11384.096086]
+> Writing file #100 (dbl) to disk...
+  [ 1.00 sec ]
+step:86000; t = 5.0324e+02; dt = 5.7806e-03; 10.1 %
+            [Mach = 11381.603858]
+> Writing file #101 (dbl) to disk...
+  [ 0.00 sec ]
+step:87000; t = 5.0902e+02; dt = 5.7839e-03; 10.2 %
+            [Mach = 11380.141906]
+> Writing file #102 (dbl) to disk...
+  [ 0.00 sec ]
+step:88000; t = 5.1480e+02; dt = 5.7863e-03; 10.3 %
+            [Mach = 13075.400245]
+> Writing file #103 (dbl) to disk...
+  [ 1.00 sec ]
+> Writing file #104 (dbl) to disk...
+  [ 0.00 sec ]
+step:89000; t = 5.2059e+02; dt = 5.7870e-03; 10.4 %
+            [Mach = 11379.041423]
+> Writing file #105 (dbl) to disk...
+  [ 1.00 sec ]
+step:90000; t = 5.2638e+02; dt = 5.7906e-03; 10.5 %
+            [Mach = 11377.916032]
+> Writing file #106 (dbl) to disk...
+  [ 0.00 sec ]
+step:91000; t = 5.3217e+02; dt = 5.7940e-03; 10.6 %
+            [Mach = 11376.774005]
+> Writing file #107 (dbl) to disk...
+  [ 0.00 sec ]
+step:92000; t = 5.3797e+02; dt = 5.7974e-03; 10.8 %
+            [Mach = 41953.496745]
+> Writing file #108 (dbl) to disk...
+  [ 1.00 sec ]
+step:93000; t = 5.4377e+02; dt = 5.8009e-03; 10.9 %
+            [Mach = 108001.365125]
+> Writing file #109 (dbl) to disk...
+  [ 0.00 sec ]
+step:94000; t = 5.4957e+02; dt = 5.8043e-03; 11.0 %
+            [Mach = 108003.094982]
+> Writing file #110 (dbl) to disk...
+  [ 0.00 sec ]
+> Writing file #111 (dbl) to disk...
+  [ 0.00 sec ]
+step:95000; t = 5.5537e+02; dt = 5.8057e-03; 11.1 %
+            [Mach = 108004.627242]
+> Writing file #112 (dbl) to disk...
+  [ 0.00 sec ]
+step:96000; t = 5.6118e+02; dt = 5.8074e-03; 11.2 %
+            [Mach = 108005.683218]
+> Writing file #113 (dbl) to disk...
+  [ 1.00 sec ]
+step:97000; t = 5.6699e+02; dt = 5.8077e-03; 11.3 %
+            [Mach = 108006.033271]
+> Writing file #114 (dbl) to disk...
+  [ 0.00 sec ]
+step:98000; t = 5.7280e+02; dt = 5.8067e-03; 11.5 %
+            [Mach = 108005.600928]
+> Writing file #115 (dbl) to disk...
+  [ 1.00 sec ]
+step:99000; t = 5.7860e+02; dt = 5.8061e-03; 11.6 %
+            [Mach = 108004.233947]
+> Writing file #116 (dbl) to disk...
+  [ 0.00 sec ]
+step:100000; t = 5.8441e+02; dt = 5.8066e-03; 11.7 %
+             [Mach = 108001.777017]
+> Writing file #117 (dbl) to disk...
+  [ 1.00 sec ]
+> Writing file #118 (dbl) to disk...
+  [ 0.00 sec ]
+step:101000; t = 5.9021e+02; dt = 5.8077e-03; 11.8 %
+             [Mach = 11374.639711]
+> Writing file #119 (dbl) to disk...
+  [ 0.00 sec ]
+step:102000; t = 5.9602e+02; dt = 5.8090e-03; 11.9 %
+             [Mach = 11378.613885]
+> Writing file #120 (dbl) to disk...
+  [ 0.00 sec ]
+step:103000; t = 6.0183e+02; dt = 5.8083e-03; 12.0 %
+             [Mach = 11384.216969]
+> Writing file #121 (dbl) to disk...
+  [ 0.00 sec ]
+step:104000; t = 6.0764e+02; dt = 5.8041e-03; 12.2 %
+             [Mach = 11390.869166]
+> Writing file #122 (dbl) to disk...
+  [ 1.00 sec ]
+step:105000; t = 6.1344e+02; dt = 5.7994e-03; 12.3 %
+             [Mach = 11398.135481]
+> Writing file #123 (dbl) to disk...
+  [ 0.00 sec ]
+step:106000; t = 6.1924e+02; dt = 5.7956e-03; 12.4 %
+             [Mach = 11407.006117]
+> Writing file #124 (dbl) to disk...
+  [ 1.00 sec ]
+> Writing file #125 (dbl) to disk...
+  [ 1.00 sec ]
+step:107000; t = 6.2503e+02; dt = 5.7925e-03; 12.5 %
+             [Mach = 11411.584513]
+> Writing file #126 (dbl) to disk...
+  [ 0.00 sec ]
+step:108000; t = 6.3083e+02; dt = 5.7943e-03; 12.6 %
+             [Mach = 11413.085423]
+> Writing file #127 (dbl) to disk...
+  [ 1.00 sec ]
+step:109000; t = 6.3662e+02; dt = 5.7904e-03; 12.7 %
+             [Mach = 11411.390832]
+> Writing file #128 (dbl) to disk...
+  [ 0.00 sec ]
+step:110000; t = 6.4241e+02; dt = 5.7898e-03; 12.8 %
+             [Mach = 11405.897685]
+> Writing file #129 (dbl) to disk...
+  [ 0.00 sec ]
+step:111000; t = 6.4820e+02; dt = 5.7868e-03; 13.0 %
+             [Mach = 11400.440560]
+> Writing file #130 (dbl) to disk...
+  [ 1.00 sec ]
+step:112000; t = 6.5398e+02; dt = 5.7893e-03; 13.1 %
+             [Mach = 11394.290842]
+> Writing file #131 (dbl) to disk...
+  [ 0.00 sec ]
+step:113000; t = 6.5977e+02; dt = 5.7905e-03; 13.2 %
+             [Mach = 11389.284047]
+> Writing file #132 (dbl) to disk...
+  [ 1.00 sec ]
+> Writing file #133 (dbl) to disk...
+  [ 0.00 sec ]
+step:114000; t = 6.6557e+02; dt = 5.7995e-03; 13.3 %
+             [Mach = 107977.242287]
+> Writing file #134 (dbl) to disk...
+  [ 0.00 sec ]
+step:115000; t = 6.7137e+02; dt = 5.8059e-03; 13.4 %
+             [Mach = 107984.135394]
+> Writing file #135 (dbl) to disk...
+  [ 0.00 sec ]
+step:116000; t = 6.7718e+02; dt = 5.8102e-03; 13.5 %
+             [Mach = 107989.923540]
+> Writing file #136 (dbl) to disk...
+  [ 0.00 sec ]
+step:117000; t = 6.8299e+02; dt = 5.8126e-03; 13.7 %
+             [Mach = 107995.793611]
+> Writing file #137 (dbl) to disk...
+  [ 1.00 sec ]
+step:118000; t = 6.8881e+02; dt = 5.8146e-03; 13.8 %
+             [Mach = 107999.302758]
+> Writing file #138 (dbl) to disk...
+  [ 0.00 sec ]
+step:119000; t = 6.9462e+02; dt = 5.8212e-03; 13.9 %
+             [Mach = 108001.665130]
+> Writing file #139 (dbl) to disk...
+  [ 1.00 sec ]
+> Writing file #140 (dbl) to disk...
+  [ 0.00 sec ]
+step:120000; t = 7.0045e+02; dt = 5.8244e-03; 14.0 %
+             [Mach = 108002.924928]
+> Writing file #141 (dbl) to disk...
+  [ 1.00 sec ]
+step:121000; t = 7.0627e+02; dt = 5.8309e-03; 14.1 %
+             [Mach = 108003.152792]
+> Writing file #142 (dbl) to disk...
+  [ 0.00 sec ]
+step:122000; t = 7.1211e+02; dt = 5.8390e-03; 14.2 %
+             [Mach = 108002.358577]
+> Writing file #143 (dbl) to disk...
+  [ 1.00 sec ]
+step:123000; t = 7.1795e+02; dt = 5.8368e-03; 14.4 %
+             [Mach = 108000.443936]
+> Writing file #144 (dbl) to disk...
+  [ 0.00 sec ]
+step:124000; t = 7.2378e+02; dt = 5.8342e-03; 14.5 %
+             [Mach = 107997.425893]
+> Writing file #145 (dbl) to disk...
+  [ 1.00 sec ]
+step:125000; t = 7.2962e+02; dt = 5.8357e-03; 14.6 %
+             [Mach = 107995.251233]
+> Writing file #146 (dbl) to disk...
+  [ 0.00 sec ]
+> Writing file #147 (dbl) to disk...
+  [ 0.00 sec ]
+step:126000; t = 7.3546e+02; dt = 5.8447e-03; 14.7 %
+             [Mach = 107999.658080]
+> Writing file #148 (dbl) to disk...
+  [ 1.00 sec ]
+step:127000; t = 7.4130e+02; dt = 5.8134e-03; 14.8 %
+             [Mach = 108011.715425]
+> Writing file #149 (dbl) to disk...
+  [ 0.00 sec ]
+step:128000; t = 7.4711e+02; dt = 5.9191e-03; 14.9 %
+             [Mach = 107811.131827]
+> Writing file #150 (dbl) to disk...
+  [ 1.00 sec ]
+step:129000; t = 7.5272e+02; dt = 5.7065e-03; 15.1 %
+             [Mach = 107770.911756]
+> Writing file #151 (dbl) to disk...
+  [ 0.00 sec ]
+step:130000; t = 7.5840e+02; dt = 5.6988e-03; 15.2 %
+             [Mach = 107864.366489]
+> Writing file #152 (dbl) to disk...
+  [ 0.00 sec ]
+step:131000; t = 7.6410e+02; dt = 5.7050e-03; 15.3 %
+             [Mach = 107934.012516]
+> Writing file #153 (dbl) to disk...
+  [ 0.00 sec ]
+step:132000; t = 7.6982e+02; dt = 5.7389e-03; 15.4 %
+             [Mach = 107980.073941]
+> Writing file #154 (dbl) to disk...
+  [ 0.00 sec ]
+> Writing file #155 (dbl) to disk...
+  [ 0.00 sec ]
+step:133000; t = 7.7557e+02; dt = 5.7637e-03; 15.5 %
+             [Mach = 108014.346160]
+> Writing file #156 (dbl) to disk...
+  [ 0.00 sec ]
+step:134000; t = 7.8134e+02; dt = 5.7726e-03; 15.6 %
+             [Mach = 108039.898392]
+> Writing file #157 (dbl) to disk...
+  [ 0.00 sec ]
+step:135000; t = 7.8712e+02; dt = 5.7893e-03; 15.7 %
+             [Mach = 108059.042428]
+> Writing file #158 (dbl) to disk...
+  [ 0.00 sec ]
+step:136000; t = 7.9291e+02; dt = 5.8081e-03; 15.9 %
+             [Mach = 108073.206043]
+> Writing file #159 (dbl) to disk...
+  [ 0.00 sec ]
+step:137000; t = 7.9873e+02; dt = 5.8245e-03; 16.0 %
+             [Mach = 108083.222385]
+> Writing file #160 (dbl) to disk...
+  [ 1.00 sec ]
+step:138000; t = 8.0456e+02; dt = 5.8336e-03; 16.1 %
+             [Mach = 108090.132352]
+> Writing file #161 (dbl) to disk...
+  [ 0.00 sec ]
+> Writing file #162 (dbl) to disk...
+  [ 1.00 sec ]
+step:139000; t = 8.1040e+02; dt = 5.8476e-03; 16.2 %
+             [Mach = 108094.509413]
+> Writing file #163 (dbl) to disk...
+  [ 0.00 sec ]
+step:140000; t = 8.1625e+02; dt = 5.8534e-03; 16.3 %
+             [Mach = 108096.774600]
+> Writing file #164 (dbl) to disk...
+  [ 1.00 sec ]
+step:141000; t = 8.2211e+02; dt = 5.8568e-03; 16.4 %
+             [Mach = 108097.215753]
+> Writing file #165 (dbl) to disk...
+  [ 0.00 sec ]
+step:142000; t = 8.2797e+02; dt = 5.8676e-03; 16.6 %
+             [Mach = 108096.016740]
+> Writing file #166 (dbl) to disk...
+  [ 1.00 sec ]
+step:143000; t = 8.3384e+02; dt = 5.8707e-03; 16.7 %
+             [Mach = 108093.327054]
+> Writing file #167 (dbl) to disk...
+  [ 0.00 sec ]
+step:144000; t = 8.3971e+02; dt = 5.8754e-03; 16.8 %
+             [Mach = 2702.106786]
+> Writing file #168 (dbl) to disk...
+  [ 0.00 sec ]
+> Writing file #169 (dbl) to disk...
+  [ 0.00 sec ]
+step:145000; t = 8.4558e+02; dt = 5.8697e-03; 16.9 %
+             [Mach = 1740.432781]
+> Writing file #170 (dbl) to disk...
+  [ 0.00 sec ]
+step:146000; t = 8.5148e+02; dt = 5.9624e-03; 17.0 %
+             [Mach = 1857.943624]
+> Writing file #171 (dbl) to disk...
+  [ 0.00 sec ]
+step:147000; t = 8.5748e+02; dt = 5.9286e-03; 17.1 %
+             [Mach = 107389.755581]
+> Writing file #172 (dbl) to disk...
+  [ 1.00 sec ]
+step:148000; t = 8.6307e+02; dt = 5.7034e-03; 17.3 %
+             [Mach = 107715.150705]
+> Writing file #173 (dbl) to disk...
+  [ 0.00 sec ]
+step:149000; t = 8.6877e+02; dt = 5.6612e-03; 17.4 %
+             [Mach = 107848.376184]
+> Writing file #174 (dbl) to disk...
+  [ 0.00 sec ]
+step:150000; t = 8.7446e+02; dt = 5.6915e-03; 17.5 %
+             [Mach = 107919.330734]
+> Writing file #175 (dbl) to disk...
+  [ 1.00 sec ]
+> Writing file #176 (dbl) to disk...
+  [ 1.00 sec ]
+step:151000; t = 8.8018e+02; dt = 5.7413e-03; 17.6 %
+             [Mach = 107986.185070]
+> Writing file #177 (dbl) to disk...
+  [ 1.00 sec ]
+step:152000; t = 8.8595e+02; dt = 5.7799e-03; 17.7 %
+             [Mach = 108023.508183]
+> Writing file #178 (dbl) to disk...
+  [ 1.00 sec ]
+step:153000; t = 8.9173e+02; dt = 5.7674e-03; 17.8 %
+             [Mach = 108049.825993]
+> Writing file #179 (dbl) to disk...
+  [ 1.00 sec ]
+step:154000; t = 8.9750e+02; dt = 5.7721e-03; 17.9 %
+             [Mach = 108069.219601]
+> Writing file #180 (dbl) to disk...
+  [ 1.00 sec ]
+step:155000; t = 9.0328e+02; dt = 5.7819e-03; 18.1 %
+             [Mach = 108083.621129]
+> Writing file #181 (dbl) to disk...
+  [ 1.00 sec ]
+step:156000; t = 9.0907e+02; dt = 5.7991e-03; 18.2 %
+             [Mach = 108094.227406]
+> Writing file #182 (dbl) to disk...
+  [ 1.00 sec ]
+step:157000; t = 9.1488e+02; dt = 5.8327e-03; 18.3 %
+             [Mach = 108101.544154]
+> Writing file #183 (dbl) to disk...
+  [ 1.00 sec ]
+> Writing file #184 (dbl) to disk...
+  [ 1.00 sec ]
+step:158000; t = 9.2073e+02; dt = 5.8543e-03; 18.4 %
+             [Mach = 108106.432703]
+> Writing file #185 (dbl) to disk...
+  [ 1.00 sec ]
+step:159000; t = 9.2658e+02; dt = 5.8554e-03; 18.5 %
+             [Mach = 108109.211727]
+> Writing file #186 (dbl) to disk...
+  [ 0.00 sec ]
+step:160000; t = 9.3243e+02; dt = 5.8499e-03; 18.6 %
+             [Mach = 108110.292071]
+> Writing file #187 (dbl) to disk...
+  [ 0.00 sec ]
+step:161000; t = 9.3829e+02; dt = 5.8536e-03; 18.8 %
+             [Mach = 108109.880862]
+> Writing file #188 (dbl) to disk...
+  [ 0.00 sec ]
+step:162000; t = 9.4414e+02; dt = 5.8623e-03; 18.9 %
+             [Mach = 108108.004690]
+> Writing file #189 (dbl) to disk...
+  [ 0.00 sec ]
+> Writing file #190 (dbl) to disk...
+  [ 0.00 sec ]
+step:163000; t = 9.5001e+02; dt = 5.8662e-03; 19.0 %
+             [Mach = 5755.916815]
+> Writing file #191 (dbl) to disk...
+  [ 1.00 sec ]
+step:164000; t = 9.5588e+02; dt = 5.8785e-03; 19.1 %
+             [Mach = 1969.357040]
+> Writing file #192 (dbl) to disk...
+  [ 0.00 sec ]
+step:165000; t = 9.6176e+02; dt = 5.8890e-03; 19.2 %
+             [Mach = 1375.114007]
+> Writing file #193 (dbl) to disk...
+  [ 0.00 sec ]
+step:166000; t = 9.6765e+02; dt = 5.8911e-03; 19.4 %
+             [Mach = 1081.713594]
+> Writing file #194 (dbl) to disk...
+  [ 0.00 sec ]
+step:167000; t = 9.7355e+02; dt = 5.8995e-03; 19.5 %
+             [Mach = 899.813941]
+> Writing file #195 (dbl) to disk...
+  [ 1.00 sec ]
+step:168000; t = 9.7945e+02; dt = 5.9166e-03; 19.6 %
+             [Mach = 769.142083]
+> Writing file #196 (dbl) to disk...
+  [ 0.00 sec ]
+> Writing file #197 (dbl) to disk...
+  [ 1.00 sec ]
+step:169000; t = 9.8538e+02; dt = 5.9315e-03; 19.7 %
+             [Mach = 671.002721]
+> Writing file #198 (dbl) to disk...
+  [ 0.00 sec ]
+step:170000; t = 9.9132e+02; dt = 5.9497e-03; 19.8 %
+             [Mach = 592.453939]
+> Writing file #199 (dbl) to disk...
+  [ 0.00 sec ]
+step:171000; t = 9.9728e+02; dt = 5.9789e-03; 19.9 %
+             [Mach = 532.622200]
+> Writing file #200 (dbl) to disk...
+  [ 1.00 sec ]
+step:172000; t = 1.0033e+03; dt = 6.0344e-03; 20.1 %
+             [Mach = 2919.229062]
+> Writing file #201 (dbl) to disk...
+  [ 0.00 sec ]
+step:173000; t = 1.0092e+03; dt = 5.3223e-03; 20.2 %
+             [Mach = 107216.784720]
+> Writing file #202 (dbl) to disk...
+  [ 0.00 sec ]
+step:174000; t = 1.0148e+03; dt = 5.6946e-03; 20.3 %
+             [Mach = 107753.369143]
+> Writing file #203 (dbl) to disk...
+  [ 0.00 sec ]
+> Writing file #204 (dbl) to disk...
+  [ 0.00 sec ]
+step:175000; t = 1.0204e+03; dt = 5.6588e-03; 20.4 %
+             [Mach = 107889.784232]
+> Writing file #205 (dbl) to disk...
+  [ 0.00 sec ]
+step:176000; t = 1.0261e+03; dt = 5.6514e-03; 20.5 %
+             [Mach = 107964.630553]
+> Writing file #206 (dbl) to disk...
+  [ 0.00 sec ]
+step:177000; t = 1.0317e+03; dt = 5.6676e-03; 20.6 %
+             [Mach = 108032.269370]
+> Writing file #207 (dbl) to disk...
+  [ 0.00 sec ]
+step:178000; t = 1.0374e+03; dt = 5.7039e-03; 20.7 %
+             [Mach = 108075.234038]
+> Writing file #208 (dbl) to disk...
+  [ 1.00 sec ]
+step:179000; t = 1.0432e+03; dt = 5.7321e-03; 20.9 %
+             [Mach = 108106.383609]
+> Writing file #209 (dbl) to disk...
+  [ 0.00 sec ]
+step:180000; t = 1.0489e+03; dt = 5.7424e-03; 21.0 %
+             [Mach = 108128.894293]
+> Writing file #210 (dbl) to disk...
+  [ 0.00 sec ]
+step:181000; t = 1.0546e+03; dt = 5.7391e-03; 21.1 %
+             [Mach = 108145.563142]
+> Writing file #211 (dbl) to disk...
+  [ 0.00 sec ]
+> Writing file #212 (dbl) to disk...
+  [ 1.00 sec ]
+step:182000; t = 1.0604e+03; dt = 5.7569e-03; 21.2 %
+             [Mach = 108157.333566]
+> Writing file #213 (dbl) to disk...
+  [ 0.00 sec ]
+step:183000; t = 1.0662e+03; dt = 5.7744e-03; 21.3 %
+             [Mach = 108165.111635]
+> Writing file #214 (dbl) to disk...
+  [ 0.00 sec ]
+step:184000; t = 1.0719e+03; dt = 5.7922e-03; 21.4 %
+             [Mach = 108169.887189]
+> Writing file #215 (dbl) to disk...
+  [ 1.00 sec ]
+step:185000; t = 1.0777e+03; dt = 5.8041e-03; 21.6 %
+             [Mach = 108172.278305]
+> Writing file #216 (dbl) to disk...
+  [ 0.00 sec ]
+step:186000; t = 1.0835e+03; dt = 5.8073e-03; 21.7 %
+             [Mach = 108172.662789]
+> Writing file #217 (dbl) to disk...
+  [ 1.00 sec ]
+step:187000; t = 1.0894e+03; dt = 5.8136e-03; 21.8 %
+             [Mach = 108171.246313]
+> Writing file #218 (dbl) to disk...
+  [ 0.00 sec ]
+> Writing file #219 (dbl) to disk...
+  [ 0.00 sec ]
+step:188000; t = 1.0952e+03; dt = 5.8114e-03; 21.9 %
+             [Mach = 8556.506487]
+> Writing file #220 (dbl) to disk...
+  [ 0.00 sec ]
+step:189000; t = 1.1010e+03; dt = 5.8235e-03; 22.0 %
+             [Mach = 1872.343461]
+> Writing file #221 (dbl) to disk...
+  [ 0.00 sec ]
+step:190000; t = 1.1068e+03; dt = 5.8311e-03; 22.1 %
+             [Mach = 1263.625424]
+> Writing file #222 (dbl) to disk...
+  [ 0.00 sec ]
+step:191000; t = 1.1127e+03; dt = 5.8606e-03; 22.3 %
+             [Mach = 975.241638]
+> Writing file #223 (dbl) to disk...
+  [ 1.00 sec ]
+step:192000; t = 1.1185e+03; dt = 5.8798e-03; 22.4 %
+             [Mach = 793.214453]
+> Writing file #224 (dbl) to disk...
+  [ 0.00 sec ]
+step:193000; t = 1.1244e+03; dt = 5.9423e-03; 22.5 %
+             [Mach = 664.781734]
+> Writing file #225 (dbl) to disk...
+  [ 0.00 sec ]
+> Writing file #226 (dbl) to disk...
+  [ 1.00 sec ]
+step:194000; t = 1.1304e+03; dt = 5.9617e-03; 22.6 %
+             [Mach = 569.613041]
+> Writing file #227 (dbl) to disk...
+  [ 0.00 sec ]
+step:195000; t = 1.1364e+03; dt = 5.9561e-03; 22.7 %
+             [Mach = 494.253771]
+> Writing file #228 (dbl) to disk...
+  [ 0.00 sec ]
+step:196000; t = 1.1423e+03; dt = 5.9821e-03; 22.8 %
+             [Mach = 433.253382]
+> Writing file #229 (dbl) to disk...
+  [ 0.00 sec ]
+step:197000; t = 1.1483e+03; dt = 6.0092e-03; 23.0 %
+             [Mach = 382.416424]
+> Writing file #230 (dbl) to disk...
+  [ 1.00 sec ]
+step:198000; t = 1.1543e+03; dt = 6.0317e-03; 23.1 %
+             [Mach = 339.976041]
+> Writing file #231 (dbl) to disk...
+  [ 0.00 sec ]
+> Writing file #232 (dbl) to disk...
+  [ 0.00 sec ]
+step:199000; t = 1.1604e+03; dt = 6.0592e-03; 23.2 %
+             [Mach = 499.614388]
+> Writing file #233 (dbl) to disk...
+  [ 1.00 sec ]
+step:200000; t = 1.1664e+03; dt = 6.0104e-03; 23.3 %
+             [Mach = 5225.534838]
+> Writing file #234 (dbl) to disk...
+  [ 0.00 sec ]
+step:201000; t = 1.1721e+03; dt = 5.6987e-03; 23.4 %
+             [Mach = 107631.038957]
+> Writing file #235 (dbl) to disk...
+  [ 0.00 sec ]
+step:202000; t = 1.1777e+03; dt = 5.6731e-03; 23.6 %
+             [Mach = 107794.875517]
+> Writing file #236 (dbl) to disk...
+  [ 0.00 sec ]
+step:203000; t = 1.1834e+03; dt = 5.6984e-03; 23.7 %
+             [Mach = 107892.184953]
+> Writing file #237 (dbl) to disk...
+  [ 0.00 sec ]
+step:204000; t = 1.1891e+03; dt = 5.7527e-03; 23.8 %
+             [Mach = 107961.347400]
+> Writing file #238 (dbl) to disk...
+  [ 1.00 sec ]
+step:205000; t = 1.1949e+03; dt = 5.7641e-03; 23.9 %
+             [Mach = 108005.485034]
+> Writing file #239 (dbl) to disk...
+  [ 0.00 sec ]
+> Writing file #240 (dbl) to disk...
+  [ 0.00 sec ]
+step:206000; t = 1.2006e+03; dt = 5.7791e-03; 24.0 %
+             [Mach = 108033.308402]
+> Writing file #241 (dbl) to disk...
+  [ 1.00 sec ]
+step:207000; t = 1.2064e+03; dt = 5.7949e-03; 24.1 %
+             [Mach = 108050.124703]
+> Writing file #242 (dbl) to disk...
+  [ 0.00 sec ]
+step:208000; t = 1.2122e+03; dt = 5.8084e-03; 24.2 %
+             [Mach = 108059.871789]
+> Writing file #243 (dbl) to disk...
+  [ 1.00 sec ]
+step:209000; t = 1.2180e+03; dt = 5.8141e-03; 24.4 %
+             [Mach = 108065.033713]
+> Writing file #244 (dbl) to disk...
+  [ 0.00 sec ]
+step:210000; t = 1.2239e+03; dt = 5.8123e-03; 24.5 %
+             [Mach = 108067.454466]
+> Writing file #245 (dbl) to disk...
+  [ 0.00 sec ]
+step:211000; t = 1.2297e+03; dt = 5.8156e-03; 24.6 %
+             [Mach = 108068.876121]
+> Writing file #246 (dbl) to disk...
+  [ 1.00 sec ]
+> Writing file #247 (dbl) to disk...
+  [ 0.00 sec ]
+step:212000; t = 1.2355e+03; dt = 5.7607e-03; 24.7 %
+             [Mach = 108060.221451]
+> Writing file #248 (dbl) to disk...
+  [ 1.00 sec ]
+step:213000; t = 1.2412e+03; dt = 5.6250e-03; 24.8 %
+             [Mach = 107790.156484]
+> Writing file #249 (dbl) to disk...
+  [ 1.00 sec ]
+step:214000; t = 1.2469e+03; dt = 5.6856e-03; 24.9 %
+             [Mach = 107820.881893]
+> Writing file #250 (dbl) to disk...
+  [ 0.00 sec ]
+step:215000; t = 1.2526e+03; dt = 5.6650e-03; 25.1 %
+             [Mach = 107886.397913]
+> Writing file #251 (dbl) to disk...
+  [ 0.00 sec ]
+step:216000; t = 1.2582e+03; dt = 5.6819e-03; 25.2 %
+             [Mach = 107935.680839]
+> Writing file #252 (dbl) to disk...
+  [ 0.00 sec ]
+step:217000; t = 1.2639e+03; dt = 5.7031e-03; 25.3 %
+             [Mach = 107970.124179]
+> Writing file #253 (dbl) to disk...
+  [ 0.00 sec ]
+step:218000; t = 1.2696e+03; dt = 5.7211e-03; 25.4 %
+             [Mach = 107996.882748]
+> Writing file #254 (dbl) to disk...
+  [ 0.00 sec ]
+> Writing file #255 (dbl) to disk...
+  [ 0.00 sec ]
+step:219000; t = 1.2754e+03; dt = 5.7305e-03; 25.5 %
+             [Mach = 108017.653327]
+> Writing file #256 (dbl) to disk...
+  [ 0.00 sec ]
+step:220000; t = 1.2811e+03; dt = 5.7317e-03; 25.6 %
+             [Mach = 11364.036526]
+> Writing file #257 (dbl) to disk...
+  [ 0.00 sec ]
+step:221000; t = 1.2868e+03; dt = 5.7375e-03; 25.7 %
+             [Mach = 11358.030953]
+> Writing file #258 (dbl) to disk...
+  [ 1.00 sec ]
+step:222000; t = 1.2926e+03; dt = 5.7441e-03; 25.9 %
+             [Mach = 11352.679269]
+> Writing file #259 (dbl) to disk...
+  [ 1.00 sec ]
+step:223000; t = 1.2983e+03; dt = 5.7461e-03; 26.0 %
+             [Mach = 11349.240124]
+> Writing file #260 (dbl) to disk...
+  [ 0.00 sec ]
+step:224000; t = 1.3041e+03; dt = 5.7567e-03; 26.1 %
+             [Mach = 11346.040244]
+> Writing file #261 (dbl) to disk...
+  [ 0.00 sec ]
+step:225000; t = 1.3098e+03; dt = 5.7646e-03; 26.2 %
+             [Mach = 108068.410702]
+> Writing file #262 (dbl) to disk...
+  [ 1.00 sec ]
+> Writing file #263 (dbl) to disk...
+  [ 0.00 sec ]
+step:226000; t = 1.3156e+03; dt = 5.7773e-03; 26.3 %
+             [Mach = 108070.003130]
+> Writing file #264 (dbl) to disk...
+  [ 0.00 sec ]
+step:227000; t = 1.3214e+03; dt = 5.7849e-03; 26.4 %
+             [Mach = 108072.610362]
+> Writing file #265 (dbl) to disk...
+  [ 1.00 sec ]
+step:228000; t = 1.3272e+03; dt = 5.7927e-03; 26.5 %
+             [Mach = 108073.732305]
+> Writing file #266 (dbl) to disk...
+  [ 0.00 sec ]
+step:229000; t = 1.3330e+03; dt = 5.8122e-03; 26.7 %
+             [Mach = 108073.740307]
+> Writing file #267 (dbl) to disk...
+  [ 0.00 sec ]
+step:230000; t = 1.3388e+03; dt = 5.8200e-03; 26.8 %
+             [Mach = 108072.947374]
+> Writing file #268 (dbl) to disk...
+  [ 1.00 sec ]
+step:231000; t = 1.3446e+03; dt = 5.8747e-03; 26.9 %
+             [Mach = 108071.331202]
+> Writing file #269 (dbl) to disk...
+  [ 0.00 sec ]
+> Writing file #270 (dbl) to disk...
+  [ 0.00 sec ]
+step:232000; t = 1.3505e+03; dt = 5.9022e-03; 27.0 %
+             [Mach = 108068.808842]
+> Writing file #271 (dbl) to disk...
+  [ 0.00 sec ]
+step:233000; t = 1.3564e+03; dt = 5.8469e-03; 27.1 %
+             [Mach = 108065.434238]
+> Writing file #272 (dbl) to disk...
+  [ 0.00 sec ]
+step:234000; t = 1.3623e+03; dt = 5.8442e-03; 27.2 %
+             [Mach = 108061.327160]
+> Writing file #273 (dbl) to disk...
+  [ 0.00 sec ]
+step:235000; t = 1.3681e+03; dt = 5.8446e-03; 27.4 %
+             [Mach = 108056.519070]
+> Writing file #274 (dbl) to disk...
+  [ 1.00 sec ]
+step:236000; t = 1.3739e+03; dt = 5.8465e-03; 27.5 %
+             [Mach = 108051.168117]
+> Writing file #275 (dbl) to disk...
+  [ 1.00 sec ]
+step:237000; t = 1.3798e+03; dt = 5.8454e-03; 27.6 %
+             [Mach = 3161.172363]
+> Writing file #276 (dbl) to disk...
+  [ 1.00 sec ]
+> Writing file #277 (dbl) to disk...
+  [ 1.00 sec ]
+step:238000; t = 1.3856e+03; dt = 5.8532e-03; 27.7 %
+             [Mach = 1950.787690]
+> Writing file #278 (dbl) to disk...
+  [ 1.00 sec ]
+step:239000; t = 1.3915e+03; dt = 5.8682e-03; 27.8 %
+             [Mach = 1499.549597]
+> Writing file #279 (dbl) to disk...
+  [ 1.00 sec ]
+step:240000; t = 1.3974e+03; dt = 5.8637e-03; 27.9 %
+             [Mach = 1242.085775]
+> Writing file #280 (dbl) to disk...
+  [ 1.00 sec ]
+step:241000; t = 1.4032e+03; dt = 5.8615e-03; 28.1 %
+             [Mach = 1067.274695]
+> Writing file #281 (dbl) to disk...
+  [ 1.00 sec ]
+step:242000; t = 1.4091e+03; dt = 5.8737e-03; 28.2 %
+             [Mach = 947.513402]
+> Writing file #282 (dbl) to disk...
+  [ 1.00 sec ]
+step:243000; t = 1.4150e+03; dt = 5.8878e-03; 28.3 %
+             [Mach = 852.878905]
+> Writing file #283 (dbl) to disk...
+  [ 0.00 sec ]
+> Writing file #284 (dbl) to disk...
+  [ 0.00 sec ]
+step:244000; t = 1.4209e+03; dt = 5.8951e-03; 28.4 %
+             [Mach = 778.173278]
+> Writing file #285 (dbl) to disk...
+  [ 0.00 sec ]
+step:245000; t = 1.4268e+03; dt = 5.9045e-03; 28.5 %
+             [Mach = 715.507288]
+> Writing file #286 (dbl) to disk...
+  [ 0.00 sec ]
+step:246000; t = 1.4327e+03; dt = 5.9693e-03; 28.7 %
+             [Mach = 1334.229493]
+> Writing file #287 (dbl) to disk...
+  [ 0.00 sec ]
+step:247000; t = 1.4387e+03; dt = 5.9734e-03; 28.8 %
+             [Mach = 11149.211342]
+> Writing file #288 (dbl) to disk...
+  [ 1.00 sec ]
+step:248000; t = 1.4443e+03; dt = 5.6761e-03; 28.9 %
+             [Mach = 107658.684877]
+> Writing file #289 (dbl) to disk...
+  [ 1.00 sec ]
+step:249000; t = 1.4499e+03; dt = 5.5943e-03; 29.0 %
+             [Mach = 107849.390327]
+> Writing file #290 (dbl) to disk...
+  [ 1.00 sec ]
+> Writing file #291 (dbl) to disk...
+  [ 1.00 sec ]
+step:250000; t = 1.4555e+03; dt = 5.6280e-03; 29.1 %
+             [Mach = 107960.338076]
+> Writing file #292 (dbl) to disk...
+  [ 1.00 sec ]
+step:251000; t = 1.4612e+03; dt = 5.6372e-03; 29.2 %
+             [Mach = 108033.523010]
+> Writing file #293 (dbl) to disk...
+  [ 0.00 sec ]
+step:252000; t = 1.4668e+03; dt = 5.6703e-03; 29.3 %
+             [Mach = 108081.551824]
+> Writing file #294 (dbl) to disk...
+  [ 0.00 sec ]
+step:253000; t = 1.4725e+03; dt = 5.6690e-03; 29.5 %
+             [Mach = 108111.228785]
+> Writing file #295 (dbl) to disk...
+  [ 0.00 sec ]
+step:254000; t = 1.4782e+03; dt = 5.6894e-03; 29.6 %
+             [Mach = 108125.130126]
+> Writing file #296 (dbl) to disk...
+  [ 0.00 sec ]
+step:255000; t = 1.4839e+03; dt = 5.6959e-03; 29.7 %
+             [Mach = 108134.577040]
+> Writing file #297 (dbl) to disk...
+  [ 0.00 sec ]
+step:256000; t = 1.4896e+03; dt = 5.6986e-03; 29.8 %
+             [Mach = 108146.022038]
+> Writing file #298 (dbl) to disk...
+  [ 1.00 sec ]
+> Writing file #299 (dbl) to disk...
+  [ 1.00 sec ]
+step:257000; t = 1.4953e+03; dt = 5.7032e-03; 29.9 %
+             [Mach = 108160.412459]
+> Writing file #300 (dbl) to disk...
+  [ 0.00 sec ]
+step:258000; t = 1.5010e+03; dt = 5.7099e-03; 30.0 %
+             [Mach = 11298.855773]
+> Writing file #301 (dbl) to disk...
+  [ 0.00 sec ]
+step:259000; t = 1.5067e+03; dt = 5.7258e-03; 30.1 %
+             [Mach = 11291.526261]
+> Writing file #302 (dbl) to disk...
+  [ 0.00 sec ]
+step:260000; t = 1.5124e+03; dt = 5.7317e-03; 30.2 %
+             [Mach = 108194.889407]
+> Writing file #303 (dbl) to disk...
+  [ 1.00 sec ]
+step:261000; t = 1.5182e+03; dt = 5.7419e-03; 30.4 %
+             [Mach = 108200.832858]
+> Writing file #304 (dbl) to disk...
+  [ 1.00 sec ]
+step:262000; t = 1.5239e+03; dt = 5.7532e-03; 30.5 %
+             [Mach = 108204.897389]
+> Writing file #305 (dbl) to disk...
+  [ 1.00 sec ]
+step:263000; t = 1.5297e+03; dt = 5.7730e-03; 30.6 %
+             [Mach = 108207.646250]
+> Writing file #306 (dbl) to disk...
+  [ 1.00 sec ]
+> Writing file #307 (dbl) to disk...
+  [ 1.00 sec ]
+step:264000; t = 1.5355e+03; dt = 5.7949e-03; 30.7 %
+             [Mach = 108208.656163]
+> Writing file #308 (dbl) to disk...
+  [ 1.00 sec ]
+step:265000; t = 1.5413e+03; dt = 5.8084e-03; 30.8 %
+             [Mach = 108208.239229]
+> Writing file #309 (dbl) to disk...
+  [ 0.00 sec ]
+step:266000; t = 1.5471e+03; dt = 5.8432e-03; 30.9 %
+             [Mach = 108206.611988]
+> Writing file #310 (dbl) to disk...
+  [ 0.00 sec ]
+step:267000; t = 1.5529e+03; dt = 5.8549e-03; 31.1 %
+             [Mach = 108203.919430]
+> Writing file #311 (dbl) to disk...
+  [ 0.00 sec ]
+step:268000; t = 1.5588e+03; dt = 5.8745e-03; 31.2 %
+             [Mach = 108200.204747]
+> Writing file #312 (dbl) to disk...
+  [ 1.00 sec ]
+step:269000; t = 1.5647e+03; dt = 5.8889e-03; 31.3 %
+             [Mach = 108195.385973]
+> Writing file #313 (dbl) to disk...
+  [ 0.00 sec ]
+> Writing file #314 (dbl) to disk...
+  [ 0.00 sec ]
+step:270000; t = 1.5706e+03; dt = 5.8813e-03; 31.4 %
+             [Mach = 2649.078455]
+> Writing file #315 (dbl) to disk...
+  [ 0.00 sec ]
+step:271000; t = 1.5765e+03; dt = 5.8953e-03; 31.5 %
+             [Mach = 1490.783899]
+> Writing file #316 (dbl) to disk...
+  [ 0.00 sec ]
+step:272000; t = 1.5824e+03; dt = 5.8937e-03; 31.6 %
+             [Mach = 1090.311817]
+> Writing file #317 (dbl) to disk...
+  [ 1.00 sec ]
+step:273000; t = 1.5883e+03; dt = 5.9177e-03; 31.8 %
+             [Mach = 861.848284]
+> Writing file #318 (dbl) to disk...
+  [ 0.00 sec ]
+step:274000; t = 1.5942e+03; dt = 5.9361e-03; 31.9 %
+             [Mach = 709.033445]
+> Writing file #319 (dbl) to disk...
+  [ 0.00 sec ]
+> Writing file #320 (dbl) to disk...
+  [ 1.00 sec ]
+step:275000; t = 1.6001e+03; dt = 5.9618e-03; 32.0 %
+             [Mach = 596.294264]
+> Writing file #321 (dbl) to disk...
+  [ 0.00 sec ]
+step:276000; t = 1.6061e+03; dt = 5.9731e-03; 32.1 %
+             [Mach = 510.353940]
+> Writing file #322 (dbl) to disk...
+  [ 0.00 sec ]
+step:277000; t = 1.6121e+03; dt = 5.9904e-03; 32.2 %
+             [Mach = 441.767701]
+> Writing file #323 (dbl) to disk...
+  [ 0.00 sec ]
+step:278000; t = 1.6181e+03; dt = 6.0148e-03; 32.4 %
+             [Mach = 385.835417]
+> Writing file #324 (dbl) to disk...
+  [ 1.00 sec ]
+step:279000; t = 1.6241e+03; dt = 6.0435e-03; 32.5 %
+             [Mach = 339.816965]
+> Writing file #325 (dbl) to disk...
+  [ 1.00 sec ]
+> Writing file #326 (dbl) to disk...
+  [ 0.00 sec ]
+step:280000; t = 1.6302e+03; dt = 6.0762e-03; 32.6 %
+             [Mach = 301.398150]
+> Writing file #327 (dbl) to disk...
+  [ 0.00 sec ]
+step:281000; t = 1.6363e+03; dt = 6.1022e-03; 32.7 %
+             [Mach = 269.338610]
+> Writing file #328 (dbl) to disk...
+  [ 0.00 sec ]
+step:282000; t = 1.6424e+03; dt = 6.1243e-03; 32.8 %
+             [Mach = 241.748198]
+> Writing file #329 (dbl) to disk...
+  [ 0.00 sec ]
+step:283000; t = 1.6485e+03; dt = 6.1331e-03; 33.0 %
+             [Mach = 279.542118]
+> Writing file #330 (dbl) to disk...
+  [ 0.00 sec ]
+step:284000; t = 1.6546e+03; dt = 6.1317e-03; 33.1 %
+             [Mach = 451.064927]
+> Writing file #331 (dbl) to disk...
+  [ 0.00 sec ]
+> Writing file #332 (dbl) to disk...
+  [ 0.00 sec ]
+step:285000; t = 1.6608e+03; dt = 6.1080e-03; 33.2 %
+             [Mach = 1999.600686]
+> Writing file #333 (dbl) to disk...
+  [ 0.00 sec ]
+step:286000; t = 1.6666e+03; dt = 5.3977e-03; 33.3 %
+             [Mach = 106709.502764]
+> Writing file #334 (dbl) to disk...
+  [ 0.00 sec ]
+step:287000; t = 1.6722e+03; dt = 5.6558e-03; 33.4 %
+             [Mach = 107759.312899]
+> Writing file #335 (dbl) to disk...
+  [ 1.00 sec ]
+step:288000; t = 1.6779e+03; dt = 5.6535e-03; 33.6 %
+             [Mach = 107879.815118]
+> Writing file #336 (dbl) to disk...
+  [ 1.00 sec ]
+step:289000; t = 1.6835e+03; dt = 5.6532e-03; 33.7 %
+             [Mach = 107964.152041]
+> Writing file #337 (dbl) to disk...
+  [ 0.00 sec ]
+step:290000; t = 1.6892e+03; dt = 5.6623e-03; 33.8 %
+             [Mach = 108003.576639]
+> Writing file #338 (dbl) to disk...
+  [ 0.00 sec ]
+step:291000; t = 1.6949e+03; dt = 5.6860e-03; 33.9 %
+             [Mach = 108050.106076]
+> Writing file #339 (dbl) to disk...
+  [ 0.00 sec ]
+> Writing file #340 (dbl) to disk...
+  [ 0.00 sec ]
+step:292000; t = 1.7005e+03; dt = 5.7024e-03; 34.0 %
+             [Mach = 108077.391535]
+> Writing file #341 (dbl) to disk...
+  [ 1.00 sec ]
+step:293000; t = 1.7063e+03; dt = 5.7350e-03; 34.1 %
+             [Mach = 11321.835410]
+> Writing file #342 (dbl) to disk...
+  [ 1.00 sec ]
+step:294000; t = 1.7120e+03; dt = 5.7297e-03; 34.2 %
+             [Mach = 108132.860768]
+> Writing file #343 (dbl) to disk...
+  [ 0.00 sec ]
+step:295000; t = 1.7177e+03; dt = 5.7324e-03; 34.4 %
+             [Mach = 108144.038188]
+> Writing file #344 (dbl) to disk...
+  [ 0.00 sec ]
+step:296000; t = 1.7235e+03; dt = 5.7422e-03; 34.5 %
+             [Mach = 108152.227146]
+> Writing file #345 (dbl) to disk...
+  [ 1.00 sec ]
+step:297000; t = 1.7292e+03; dt = 5.7574e-03; 34.6 %
+             [Mach = 108157.757947]
+> Writing file #346 (dbl) to disk...
+  [ 0.00 sec ]
+step:298000; t = 1.7350e+03; dt = 5.7764e-03; 34.7 %
+             [Mach = 108160.730658]
+> Writing file #347 (dbl) to disk...
+  [ 0.00 sec ]
+> Writing file #348 (dbl) to disk...
+  [ 1.00 sec ]
+step:299000; t = 1.7408e+03; dt = 5.7934e-03; 34.8 %
+             [Mach = 108161.864093]
+> Writing file #349 (dbl) to disk...
+  [ 0.00 sec ]
+step:300000; t = 1.7466e+03; dt = 5.8047e-03; 34.9 %
+             [Mach = 108161.470726]
+> Writing file #350 (dbl) to disk...
+  [ 1.00 sec ]
+step:301000; t = 1.7524e+03; dt = 5.8161e-03; 35.0 %
+             [Mach = 108159.773639]
+> Writing file #351 (dbl) to disk...
+  [ 0.00 sec ]
+step:302000; t = 1.7582e+03; dt = 5.8221e-03; 35.2 %
+             [Mach = 108156.904874]
+> Writing file #352 (dbl) to disk...
+  [ 0.00 sec ]
+step:303000; t = 1.7640e+03; dt = 5.8331e-03; 35.3 %
+             [Mach = 108152.890861]
+> Writing file #353 (dbl) to disk...
+  [ 0.00 sec ]
+step:304000; t = 1.7699e+03; dt = 5.8439e-03; 35.4 %
+             [Mach = 3799.010291]
+> Writing file #354 (dbl) to disk...
+  [ 1.00 sec ]
+> Writing file #355 (dbl) to disk...
+  [ 0.00 sec ]
+step:305000; t = 1.7757e+03; dt = 5.8529e-03; 35.5 %
+             [Mach = 1781.314371]
+> Writing file #356 (dbl) to disk...
+  [ 1.00 sec ]
+step:306000; t = 1.7816e+03; dt = 5.8732e-03; 35.6 %
+             [Mach = 1272.176677]
+> Writing file #357 (dbl) to disk...
+  [ 0.00 sec ]
+step:307000; t = 1.7875e+03; dt = 5.9140e-03; 35.7 %
+             [Mach = 1007.775685]
+> Writing file #358 (dbl) to disk...
+  [ 0.00 sec ]
+step:308000; t = 1.7934e+03; dt = 5.9423e-03; 35.9 %
+             [Mach = 835.684038]
+> Writing file #359 (dbl) to disk...
+  [ 1.00 sec ]
+step:309000; t = 1.7993e+03; dt = 5.9268e-03; 36.0 %
+             [Mach = 712.257773]
+> Writing file #360 (dbl) to disk...
+  [ 0.00 sec ]
+> Writing file #361 (dbl) to disk...
+  [ 0.00 sec ]
+step:310000; t = 1.8053e+03; dt = 5.9499e-03; 36.1 %
+             [Mach = 618.085617]
+> Writing file #362 (dbl) to disk...
+  [ 0.00 sec ]
+step:311000; t = 1.8112e+03; dt = 5.9698e-03; 36.2 %
+             [Mach = 543.361958]
+> Writing file #363 (dbl) to disk...
+  [ 1.00 sec ]
+step:312000; t = 1.8172e+03; dt = 5.9887e-03; 36.3 %
+             [Mach = 482.534192]
+> Writing file #364 (dbl) to disk...
+  [ 0.00 sec ]
+step:313000; t = 1.8232e+03; dt = 6.0100e-03; 36.5 %
+             [Mach = 431.917650]
+> Writing file #365 (dbl) to disk...
+  [ 0.00 sec ]
+step:314000; t = 1.8292e+03; dt = 6.0307e-03; 36.6 %
+             [Mach = 389.554923]
+> Writing file #366 (dbl) to disk...
+  [ 0.00 sec ]
+> Writing file #367 (dbl) to disk...
+  [ 0.00 sec ]
+step:315000; t = 1.8353e+03; dt = 6.0497e-03; 36.7 %
+             [Mach = 353.910379]
+> Writing file #368 (dbl) to disk...
+  [ 1.00 sec ]
+step:316000; t = 1.8413e+03; dt = 6.0737e-03; 36.8 %
+             [Mach = 323.280865]
+> Writing file #369 (dbl) to disk...
+  [ 1.00 sec ]
+step:317000; t = 1.8474e+03; dt = 6.0792e-03; 36.9 %
+             [Mach = 297.117320]
+> Writing file #370 (dbl) to disk...
+  [ 1.00 sec ]
+step:318000; t = 1.8535e+03; dt = 6.0840e-03; 37.1 %
+             [Mach = 357.224770]
+> Writing file #371 (dbl) to disk...
+  [ 0.00 sec ]
+step:319000; t = 1.8596e+03; dt = 6.1023e-03; 37.2 %
+             [Mach = 689.350961]
+> Writing file #372 (dbl) to disk...
+  [ 0.00 sec ]
+> Writing file #373 (dbl) to disk...
+  [ 0.00 sec ]
+step:320000; t = 1.8657e+03; dt = 6.0119e-03; 37.3 %
+             [Mach = 3988.836228]
+> Writing file #374 (dbl) to disk...
+  [ 1.00 sec ]
+step:321000; t = 1.8713e+03; dt = 5.7161e-03; 37.4 %
+             [Mach = 107615.862158]
+> Writing file #375 (dbl) to disk...
+  [ 0.00 sec ]
+step:322000; t = 1.8770e+03; dt = 5.6819e-03; 37.5 %
+             [Mach = 107791.664289]
+> Writing file #376 (dbl) to disk...
+  [ 0.00 sec ]
+step:323000; t = 1.8827e+03; dt = 5.6888e-03; 37.7 %
+             [Mach = 107888.581581]
+> Writing file #377 (dbl) to disk...
+  [ 0.00 sec ]
+step:324000; t = 1.8884e+03; dt = 5.6942e-03; 37.8 %
+             [Mach = 107943.751764]
+> Writing file #378 (dbl) to disk...
+  [ 0.00 sec ]
+step:325000; t = 1.8941e+03; dt = 5.7060e-03; 37.9 %
+             [Mach = 107979.033653]
+> Writing file #379 (dbl) to disk...
+  [ 0.00 sec ]
+step:326000; t = 1.8998e+03; dt = 5.7166e-03; 38.0 %
+             [Mach = 108005.420028]
+> Writing file #380 (dbl) to disk...
+  [ 0.00 sec ]
+> Writing file #381 (dbl) to disk...
+  [ 0.00 sec ]
+step:327000; t = 1.9055e+03; dt = 5.7188e-03; 38.1 %
+             [Mach = 108029.138797]
+> Writing file #382 (dbl) to disk...
+  [ 0.00 sec ]
+step:328000; t = 1.9112e+03; dt = 5.7246e-03; 38.2 %
+             [Mach = 108052.150385]
+> Writing file #383 (dbl) to disk...
+  [ 1.00 sec ]
+step:329000; t = 1.9169e+03; dt = 5.7389e-03; 38.3 %
+             [Mach = 108073.878584]
+> Writing file #384 (dbl) to disk...
+  [ 1.00 sec ]
+step:330000; t = 1.9227e+03; dt = 5.7626e-03; 38.5 %
+             [Mach = 11335.259845]
+> Writing file #385 (dbl) to disk...
+  [ 1.00 sec ]
+step:331000; t = 1.9284e+03; dt = 5.7593e-03; 38.6 %
+             [Mach = 11327.585898]
+> Writing file #386 (dbl) to disk...
+  [ 1.00 sec ]
+step:332000; t = 1.9342e+03; dt = 5.7574e-03; 38.7 %
+             [Mach = 108118.997039]
+> Writing file #387 (dbl) to disk...
+  [ 1.00 sec ]
+step:333000; t = 1.9400e+03; dt = 5.7673e-03; 38.8 %
+             [Mach = 108127.529978]
+> Writing file #388 (dbl) to disk...
+  [ 1.00 sec ]
+> Writing file #389 (dbl) to disk...
+  [ 1.00 sec ]
+step:334000; t = 1.9457e+03; dt = 5.7736e-03; 38.9 %
+             [Mach = 108134.356550]
+> Writing file #390 (dbl) to disk...
+  [ 0.00 sec ]
+step:335000; t = 1.9515e+03; dt = 5.7898e-03; 39.0 %
+             [Mach = 108139.349032]
+> Writing file #391 (dbl) to disk...
+  [ 0.00 sec ]
+step:336000; t = 1.9573e+03; dt = 5.8332e-03; 39.1 %
+             [Mach = 108142.574288]
+> Writing file #392 (dbl) to disk...
+  [ 0.00 sec ]
+step:337000; t = 1.9632e+03; dt = 5.8345e-03; 39.3 %
+             [Mach = 108144.093449]
+> Writing file #393 (dbl) to disk...
+  [ 0.00 sec ]
+step:338000; t = 1.9690e+03; dt = 5.8665e-03; 39.4 %
+             [Mach = 108144.158119]
+> Writing file #394 (dbl) to disk...
+  [ 1.00 sec ]
+step:339000; t = 1.9749e+03; dt = 5.9414e-03; 39.5 %
+             [Mach = 108143.069034]
+> Writing file #395 (dbl) to disk...
+  [ 0.00 sec ]
+> Writing file #396 (dbl) to disk...
+  [ 0.00 sec ]
+step:340000; t = 1.9808e+03; dt = 5.9111e-03; 39.6 %
+             [Mach = 108140.734890]
+> Writing file #397 (dbl) to disk...
+  [ 0.00 sec ]
+step:341000; t = 1.9867e+03; dt = 5.8876e-03; 39.7 %
+             [Mach = 108137.244440]
+> Writing file #398 (dbl) to disk...
+  [ 0.00 sec ]
+step:342000; t = 1.9926e+03; dt = 5.8754e-03; 39.9 %
+             [Mach = 3276.088849]
+> Writing file #399 (dbl) to disk...
+  [ 0.00 sec ]
+step:343000; t = 1.9985e+03; dt = 5.8798e-03; 40.0 %
+             [Mach = 1661.169645]
+> Writing file #400 (dbl) to disk...
+  [ 0.00 sec ]
+step:344000; t = 2.0044e+03; dt = 5.8796e-03; 40.1 %
+             [Mach = 1198.301974]
+> Writing file #401 (dbl) to disk...
+  [ 1.00 sec ]
+> Writing file #402 (dbl) to disk...
+  [ 0.00 sec ]
+step:345000; t = 2.0103e+03; dt = 5.8881e-03; 40.2 %
+             [Mach = 948.673408]
+> Writing file #403 (dbl) to disk...
+  [ 1.00 sec ]
+step:346000; t = 2.0162e+03; dt = 5.8963e-03; 40.3 %
+             [Mach = 785.303065]
+> Writing file #404 (dbl) to disk...
+  [ 0.00 sec ]
+step:347000; t = 2.0221e+03; dt = 5.9089e-03; 40.4 %
+             [Mach = 667.346340]
+> Writing file #405 (dbl) to disk...
+  [ 0.00 sec ]
+step:348000; t = 2.0280e+03; dt = 5.9269e-03; 40.6 %
+             [Mach = 578.162883]
+> Writing file #406 (dbl) to disk...
+  [ 1.00 sec ]
+step:349000; t = 2.0339e+03; dt = 5.9420e-03; 40.7 %
+             [Mach = 507.405735]
+> Writing file #407 (dbl) to disk...
+  [ 0.00 sec ]
+step:350000; t = 2.0399e+03; dt = 5.9600e-03; 40.8 %
+             [Mach = 449.897473]
+> Writing file #408 (dbl) to disk...
+  [ 0.00 sec ]
+> Writing file #409 (dbl) to disk...
+  [ 0.00 sec ]
+step:351000; t = 2.0458e+03; dt = 5.9870e-03; 40.9 %
+             [Mach = 402.876494]
+> Writing file #410 (dbl) to disk...
+  [ 1.00 sec ]
+step:352000; t = 2.0518e+03; dt = 6.0131e-03; 41.0 %
+             [Mach = 363.546853]
+> Writing file #411 (dbl) to disk...
+  [ 0.00 sec ]
+step:353000; t = 2.0579e+03; dt = 6.0384e-03; 41.2 %
+             [Mach = 815.077858]
+> Writing file #412 (dbl) to disk...
+  [ 0.00 sec ]
+step:354000; t = 2.0639e+03; dt = 6.0538e-03; 41.3 %
+             [Mach = 599.970649]
+> Writing file #413 (dbl) to disk...
+  [ 0.00 sec ]
+step:355000; t = 2.0699e+03; dt = 5.9135e-03; 41.4 %
+             [Mach = 5803.786209]
+> Writing file #414 (dbl) to disk...
+  [ 0.00 sec ]
+> Writing file #415 (dbl) to disk...
+  [ 0.00 sec ]
+step:356000; t = 2.0755e+03; dt = 5.6523e-03; 41.5 %
+             [Mach = 107657.272880]
+> Writing file #416 (dbl) to disk...
+  [ 0.00 sec ]
+step:357000; t = 2.0811e+03; dt = 5.6191e-03; 41.6 %
+             [Mach = 107850.809010]
+> Writing file #417 (dbl) to disk...
+  [ 0.00 sec ]
+step:358000; t = 2.0867e+03; dt = 5.6409e-03; 41.7 %
+             [Mach = 107935.682148]
+> Writing file #418 (dbl) to disk...
+  [ 0.00 sec ]
+step:359000; t = 2.0924e+03; dt = 5.6831e-03; 41.8 %
+             [Mach = 108026.205455]
+> Writing file #419 (dbl) to disk...
+  [ 0.00 sec ]
+step:360000; t = 2.0980e+03; dt = 5.6611e-03; 42.0 %
+             [Mach = 108100.632465]
+> Writing file #420 (dbl) to disk...
+  [ 0.00 sec ]
+step:361000; t = 2.1037e+03; dt = 5.7047e-03; 42.1 %
+             [Mach = 108144.317495]
+> Writing file #421 (dbl) to disk...
+  [ 0.00 sec ]
+step:362000; t = 2.1094e+03; dt = 5.7224e-03; 42.2 %
+             [Mach = 108174.076624]
+> Writing file #422 (dbl) to disk...
+  [ 1.00 sec ]
+> Writing file #423 (dbl) to disk...
+  [ 0.00 sec ]
+step:363000; t = 2.1152e+03; dt = 5.7455e-03; 42.3 %
+             [Mach = 108194.564898]
+> Writing file #424 (dbl) to disk...
+  [ 0.00 sec ]
+step:364000; t = 2.1209e+03; dt = 5.7497e-03; 42.4 %
+             [Mach = 108208.336488]
+> Writing file #425 (dbl) to disk...
+  [ 1.00 sec ]
+step:365000; t = 2.1267e+03; dt = 5.7641e-03; 42.5 %
+             [Mach = 108218.703034]
+> Writing file #426 (dbl) to disk...
+  [ 0.00 sec ]
+step:366000; t = 2.1325e+03; dt = 5.7814e-03; 42.6 %
+             [Mach = 108224.432051]
+> Writing file #427 (dbl) to disk...
+  [ 0.00 sec ]
+step:367000; t = 2.1382e+03; dt = 5.7977e-03; 42.8 %
+             [Mach = 108227.145052]
+> Writing file #428 (dbl) to disk...
+  [ 1.00 sec ]
+step:368000; t = 2.1440e+03; dt = 5.8179e-03; 42.9 %
+             [Mach = 108227.464142]
+> Writing file #429 (dbl) to disk...
+  [ 0.00 sec ]
+step:369000; t = 2.1499e+03; dt = 5.8345e-03; 43.0 %
+             [Mach = 108225.834203]
+> Writing file #430 (dbl) to disk...
+  [ 1.00 sec ]
+> Writing file #431 (dbl) to disk...
+  [ 0.00 sec ]
+step:370000; t = 2.1557e+03; dt = 5.8413e-03; 43.1 %
+             [Mach = 108222.611701]
+> Writing file #432 (dbl) to disk...
+  [ 1.00 sec ]
+step:371000; t = 2.1616e+03; dt = 5.8534e-03; 43.2 %
+             [Mach = 108217.858289]
+> Writing file #433 (dbl) to disk...
+  [ 0.00 sec ]
+step:372000; t = 2.1674e+03; dt = 5.8483e-03; 43.3 %
+             [Mach = 2555.581285]
+> Writing file #434 (dbl) to disk...
+  [ 1.00 sec ]
+step:373000; t = 2.1733e+03; dt = 5.8537e-03; 43.5 %
+             [Mach = 1453.598920]
+> Writing file #435 (dbl) to disk...
+  [ 0.00 sec ]
+step:374000; t = 2.1791e+03; dt = 5.8934e-03; 43.6 %
+             [Mach = 1061.862834]
+> Writing file #436 (dbl) to disk...
+  [ 1.00 sec ]
+> Writing file #437 (dbl) to disk...
+  [ 0.00 sec ]
+step:375000; t = 2.1851e+03; dt = 5.9522e-03; 43.7 %
+             [Mach = 835.765228]
+> Writing file #438 (dbl) to disk...
+  [ 0.00 sec ]
+step:376000; t = 2.1910e+03; dt = 5.9160e-03; 43.8 %
+             [Mach = 685.933146]
+> Writing file #439 (dbl) to disk...
+  [ 0.00 sec ]
+step:377000; t = 2.1969e+03; dt = 5.9441e-03; 43.9 %
+             [Mach = 576.220294]
+> Writing file #440 (dbl) to disk...
+  [ 1.00 sec ]
+step:378000; t = 2.2029e+03; dt = 5.9696e-03; 44.1 %
+             [Mach = 492.066647]
+> Writing file #441 (dbl) to disk...
+  [ 0.00 sec ]
+step:379000; t = 2.2089e+03; dt = 6.0003e-03; 44.2 %
+             [Mach = 425.495294]
+> Writing file #442 (dbl) to disk...
+  [ 0.00 sec ]
+step:380000; t = 2.2149e+03; dt = 6.0258e-03; 44.3 %
+             [Mach = 371.395571]
+> Writing file #443 (dbl) to disk...
+  [ 0.00 sec ]
+> Writing file #444 (dbl) to disk...
+  [ 1.00 sec ]
+step:381000; t = 2.2209e+03; dt = 6.0509e-03; 44.4 %
+             [Mach = 326.951805]
+> Writing file #445 (dbl) to disk...
+  [ 1.00 sec ]
+step:382000; t = 2.2270e+03; dt = 6.0865e-03; 44.5 %
+             [Mach = 289.704619]
+> Writing file #446 (dbl) to disk...
+  [ 0.00 sec ]
+step:383000; t = 2.2331e+03; dt = 6.1092e-03; 44.7 %
+             [Mach = 258.491653]
+> Writing file #447 (dbl) to disk...
+  [ 0.00 sec ]
+step:384000; t = 2.2392e+03; dt = 6.1280e-03; 44.8 %
+             [Mach = 232.001597]
+> Writing file #448 (dbl) to disk...
+  [ 0.00 sec ]
+> Writing file #449 (dbl) to disk...
+  [ 0.00 sec ]
+step:385000; t = 2.2453e+03; dt = 6.1520e-03; 44.9 %
+             [Mach = 209.259715]
+> Writing file #450 (dbl) to disk...
+  [ 0.00 sec ]
+step:386000; t = 2.2515e+03; dt = 6.1615e-03; 45.0 %
+             [Mach = 189.384497]
+> Writing file #451 (dbl) to disk...
+  [ 0.00 sec ]
+step:387000; t = 2.2577e+03; dt = 6.1616e-03; 45.2 %
+             [Mach = 249.786468]
+> Writing file #452 (dbl) to disk...
+  [ 0.00 sec ]
+step:388000; t = 2.2638e+03; dt = 6.1602e-03; 45.3 %
+             [Mach = 381.238091]
+> Writing file #453 (dbl) to disk...
+  [ 0.00 sec ]
+step:389000; t = 2.2700e+03; dt = 6.1394e-03; 45.4 %
+             [Mach = 1281.843940]
+> Writing file #454 (dbl) to disk...
+  [ 0.00 sec ]
+> Writing file #455 (dbl) to disk...
+  [ 0.00 sec ]
+step:390000; t = 2.2760e+03; dt = 6.0092e-03; 45.5 %
+             [Mach = 55847.166786]
+> Writing file #456 (dbl) to disk...
+  [ 1.00 sec ]
+step:391000; t = 2.2816e+03; dt = 5.6859e-03; 45.6 %
+             [Mach = 107652.369486]
+> Writing file #457 (dbl) to disk...
+  [ 1.00 sec ]
+step:392000; t = 2.2873e+03; dt = 5.6405e-03; 45.7 %
+             [Mach = 107826.011275]
+> Writing file #458 (dbl) to disk...
+  [ 1.00 sec ]
+step:393000; t = 2.2929e+03; dt = 5.6781e-03; 45.9 %
+             [Mach = 107934.658599]
+> Writing file #459 (dbl) to disk...
+  [ 0.00 sec ]
+step:394000; t = 2.2986e+03; dt = 5.6482e-03; 46.0 %
+             [Mach = 108008.990634]
+> Writing file #460 (dbl) to disk...
+  [ 0.00 sec ]
+step:395000; t = 2.3043e+03; dt = 5.6740e-03; 46.1 %
+             [Mach = 108045.852590]
+> Writing file #461 (dbl) to disk...
+  [ 0.00 sec ]
+step:396000; t = 2.3100e+03; dt = 5.6990e-03; 46.2 %
+             [Mach = 108094.431233]
+> Writing file #462 (dbl) to disk...
+  [ 0.00 sec ]
+> Writing file #463 (dbl) to disk...
+  [ 1.00 sec ]
+step:397000; t = 2.3157e+03; dt = 5.7240e-03; 46.3 %
+             [Mach = 108138.039241]
+> Writing file #464 (dbl) to disk...
+  [ 0.00 sec ]
+step:398000; t = 2.3214e+03; dt = 5.7653e-03; 46.4 %
+             [Mach = 108161.650789]
+> Writing file #465 (dbl) to disk...
+  [ 0.00 sec ]
+step:399000; t = 2.3272e+03; dt = 5.7680e-03; 46.5 %
+             [Mach = 108179.422691]
+> Writing file #466 (dbl) to disk...
+  [ 0.00 sec ]
+step:400000; t = 2.3329e+03; dt = 5.7759e-03; 46.7 %
+             [Mach = 108193.377896]
+> Writing file #467 (dbl) to disk...
+  [ 1.00 sec ]
+step:401000; t = 2.3387e+03; dt = 5.7908e-03; 46.8 %
+             [Mach = 108203.134323]
+> Writing file #468 (dbl) to disk...
+  [ 0.00 sec ]
+step:402000; t = 2.3445e+03; dt = 5.8063e-03; 46.9 %
+             [Mach = 108209.397946]
+> Writing file #469 (dbl) to disk...
+  [ 1.00 sec ]
+> Writing file #470 (dbl) to disk...
+  [ 0.00 sec ]
+step:403000; t = 2.3503e+03; dt = 5.8302e-03; 47.0 %
+             [Mach = 108213.035422]
+> Writing file #471 (dbl) to disk...
+  [ 1.00 sec ]
+step:404000; t = 2.3562e+03; dt = 5.8513e-03; 47.1 %
+             [Mach = 108214.423710]
+> Writing file #472 (dbl) to disk...
+  [ 0.00 sec ]
+step:405000; t = 2.3620e+03; dt = 5.8655e-03; 47.2 %
+             [Mach = 108213.901385]
+> Writing file #473 (dbl) to disk...
+  [ 1.00 sec ]
+step:406000; t = 2.3679e+03; dt = 5.8775e-03; 47.4 %
+             [Mach = 108211.490853]
+> Writing file #474 (dbl) to disk...
+  [ 0.00 sec ]
+step:407000; t = 2.3738e+03; dt = 5.8838e-03; 47.5 %
+             [Mach = 2233.291300]
+> Writing file #475 (dbl) to disk...
+  [ 0.00 sec ]
+step:408000; t = 2.3797e+03; dt = 5.8993e-03; 47.6 %
+             [Mach = 1341.006336]
+> Writing file #476 (dbl) to disk...
+  [ 1.00 sec ]
+> Writing file #477 (dbl) to disk...
+  [ 0.00 sec ]
+step:409000; t = 2.3856e+03; dt = 5.9155e-03; 47.7 %
+             [Mach = 994.139487]
+> Writing file #478 (dbl) to disk...
+  [ 0.00 sec ]
+step:410000; t = 2.3915e+03; dt = 5.9328e-03; 47.8 %
+             [Mach = 786.654395]
+> Writing file #479 (dbl) to disk...
+  [ 1.00 sec ]
+step:411000; t = 2.3975e+03; dt = 5.9543e-03; 47.9 %
+             [Mach = 644.692180]
+> Writing file #480 (dbl) to disk...
+  [ 0.00 sec ]
+step:412000; t = 2.4034e+03; dt = 5.9768e-03; 48.1 %
+             [Mach = 541.022440]
+> Writing file #481 (dbl) to disk...
+  [ 0.00 sec ]
+step:413000; t = 2.4094e+03; dt = 6.0047e-03; 48.2 %
+             [Mach = 459.461984]
+> Writing file #482 (dbl) to disk...
+  [ 0.00 sec ]
+> Writing file #483 (dbl) to disk...
+  [ 1.00 sec ]
+step:414000; t = 2.4154e+03; dt = 6.0353e-03; 48.3 %
+             [Mach = 395.231309]
+> Writing file #484 (dbl) to disk...
+  [ 1.00 sec ]
+step:415000; t = 2.4215e+03; dt = 6.0655e-03; 48.4 %
+             [Mach = 343.468223]
+> Writing file #485 (dbl) to disk...
+  [ 0.00 sec ]
+step:416000; t = 2.4276e+03; dt = 6.0862e-03; 48.6 %
+             [Mach = 300.692750]
+> Writing file #486 (dbl) to disk...
+  [ 0.00 sec ]
+step:417000; t = 2.4337e+03; dt = 6.1134e-03; 48.7 %
+             [Mach = 264.874495]
+> Writing file #487 (dbl) to disk...
+  [ 0.00 sec ]
+step:418000; t = 2.4398e+03; dt = 6.1469e-03; 48.8 %
+             [Mach = 234.854569]
+> Writing file #488 (dbl) to disk...
+  [ 0.00 sec ]
+> Writing file #489 (dbl) to disk...
+  [ 0.00 sec ]
+step:419000; t = 2.4459e+03; dt = 6.1668e-03; 48.9 %
+             [Mach = 209.202596]
+> Writing file #490 (dbl) to disk...
+  [ 0.00 sec ]
+step:420000; t = 2.4521e+03; dt = 6.1785e-03; 49.0 %
+             [Mach = 257.801108]
+> Writing file #491 (dbl) to disk...
+  [ 1.00 sec ]
+step:421000; t = 2.4583e+03; dt = 6.1757e-03; 49.2 %
+             [Mach = 752.811735]
+> Writing file #492 (dbl) to disk...
+  [ 1.00 sec ]
+step:422000; t = 2.4645e+03; dt = 6.1473e-03; 49.3 %
+             [Mach = 1259.797670]
+> Writing file #493 (dbl) to disk...
+  [ 0.00 sec ]
+> Writing file #494 (dbl) to disk...
+  [ 0.00 sec ]
+step:423000; t = 2.4705e+03; dt = 6.0029e-03; 49.4 %
+             [Mach = 9536.231602]
+> Writing file #495 (dbl) to disk...
+  [ 1.00 sec ]
+step:424000; t = 2.4761e+03; dt = 5.6944e-03; 49.5 %
+             [Mach = 107643.982148]
+> Writing file #496 (dbl) to disk...
+  [ 0.00 sec ]
+step:425000; t = 2.4818e+03; dt = 5.6930e-03; 49.6 %
+             [Mach = 107786.242773]
+> Writing file #497 (dbl) to disk...
+  [ 0.00 sec ]
+step:426000; t = 2.4875e+03; dt = 5.6773e-03; 49.8 %
+             [Mach = 107929.588948]
+> Writing file #498 (dbl) to disk...
+  [ 0.00 sec ]
+step:427000; t = 2.4932e+03; dt = 5.6867e-03; 49.9 %
+             [Mach = 107990.306953]
+> Writing file #499 (dbl) to disk...
+  [ 0.00 sec ]
+step:428000; t = 2.4989e+03; dt = 5.7123e-03; 50.0 %
+             [Mach = 108056.555367]
+> Writing file #500 (dbl) to disk...
+  [ 0.00 sec ]
+step:429000; t = 2.5046e+03; dt = 5.7376e-03; 50.1 %
+             [Mach = 108096.855611]
+> Writing file #501 (dbl) to disk...
+  [ 1.00 sec ]
+> Writing file #502 (dbl) to disk...
+  [ 0.00 sec ]
+step:430000; t = 2.5104e+03; dt = 5.7584e-03; 50.2 %
+             [Mach = 108126.407681]
+> Writing file #503 (dbl) to disk...
+  [ 0.00 sec ]
+step:431000; t = 2.5161e+03; dt = 5.7586e-03; 50.3 %
+             [Mach = 108147.072725]
+> Writing file #504 (dbl) to disk...
+  [ 0.00 sec ]
+step:432000; t = 2.5219e+03; dt = 5.7667e-03; 50.4 %
+             [Mach = 108161.792216]
+> Writing file #505 (dbl) to disk...
+  [ 1.00 sec ]
+step:433000; t = 2.5277e+03; dt = 5.7839e-03; 50.6 %
+             [Mach = 108171.346171]
+> Writing file #506 (dbl) to disk...
+  [ 1.00 sec ]
+step:434000; t = 2.5334e+03; dt = 5.8046e-03; 50.7 %
+             [Mach = 108176.890847]
+> Writing file #507 (dbl) to disk...
+  [ 0.00 sec ]
+step:435000; t = 2.5393e+03; dt = 5.8254e-03; 50.8 %
+             [Mach = 108179.647319]
+> Writing file #508 (dbl) to disk...
+  [ 0.00 sec ]
+> Writing file #509 (dbl) to disk...
+  [ 0.00 sec ]
+step:436000; t = 2.5451e+03; dt = 5.8418e-03; 50.9 %
+             [Mach = 108180.169193]
+> Writing file #510 (dbl) to disk...
+  [ 1.00 sec ]
+step:437000; t = 2.5509e+03; dt = 5.8428e-03; 51.0 %
+             [Mach = 108178.891941]
+> Writing file #511 (dbl) to disk...
+  [ 1.00 sec ]
+step:438000; t = 2.5568e+03; dt = 5.8511e-03; 51.1 %
+             [Mach = 108176.067590]
+> Writing file #512 (dbl) to disk...
+  [ 0.00 sec ]
+step:439000; t = 2.5626e+03; dt = 5.8604e-03; 51.3 %
+             [Mach = 108171.831648]
+> Writing file #513 (dbl) to disk...
+  [ 1.00 sec ]
+step:440000; t = 2.5685e+03; dt = 5.8623e-03; 51.4 %
+             [Mach = 4302.013559]
+> Writing file #514 (dbl) to disk...
+  [ 0.00 sec ]
+step:441000; t = 2.5744e+03; dt = 5.8712e-03; 51.5 %
+             [Mach = 1848.344087]
+> Writing file #515 (dbl) to disk...
+  [ 0.00 sec ]
+> Writing file #516 (dbl) to disk...
+  [ 0.00 sec ]
+step:442000; t = 2.5802e+03; dt = 5.8809e-03; 51.6 %
+             [Mach = 1308.705590]
+> Writing file #517 (dbl) to disk...
+  [ 0.00 sec ]
+step:443000; t = 2.5861e+03; dt = 5.8944e-03; 51.7 %
+             [Mach = 1029.860691]
+> Writing file #518 (dbl) to disk...
+  [ 1.00 sec ]
+step:444000; t = 2.5920e+03; dt = 5.9113e-03; 51.8 %
+             [Mach = 855.027433]
+> Writing file #519 (dbl) to disk...
+  [ 0.00 sec ]
+step:445000; t = 2.5979e+03; dt = 5.9247e-03; 52.0 %
+             [Mach = 725.675974]
+> Writing file #520 (dbl) to disk...
+  [ 0.00 sec ]
+step:446000; t = 2.6039e+03; dt = 5.9388e-03; 52.1 %
+             [Mach = 628.670322]
+> Writing file #521 (dbl) to disk...
+  [ 1.00 sec ]
+step:447000; t = 2.6098e+03; dt = 5.9564e-03; 52.2 %
+             [Mach = 552.024965]
+> Writing file #522 (dbl) to disk...
+  [ 0.00 sec ]
+> Writing file #523 (dbl) to disk...
+  [ 0.00 sec ]
+step:448000; t = 2.6158e+03; dt = 5.9796e-03; 52.3 %
+             [Mach = 489.502213]
+> Writing file #524 (dbl) to disk...
+  [ 0.00 sec ]
+step:449000; t = 2.6218e+03; dt = 6.0001e-03; 52.4 %
+             [Mach = 437.881601]
+> Writing file #525 (dbl) to disk...
+  [ 1.00 sec ]
+step:450000; t = 2.6278e+03; dt = 6.0256e-03; 52.6 %
+             [Mach = 395.095648]
+> Writing file #526 (dbl) to disk...
+  [ 1.00 sec ]
+step:451000; t = 2.6338e+03; dt = 6.0530e-03; 52.7 %
+             [Mach = 358.605280]
+> Writing file #527 (dbl) to disk...
+  [ 0.00 sec ]
+step:452000; t = 2.6399e+03; dt = 6.0681e-03; 52.8 %
+             [Mach = 325.508373]
+> Writing file #528 (dbl) to disk...
+  [ 0.00 sec ]
+> Writing file #529 (dbl) to disk...
+  [ 0.00 sec ]
+step:453000; t = 2.6460e+03; dt = 6.0789e-03; 52.9 %
+             [Mach = 300.705300]
+> Writing file #530 (dbl) to disk...
+  [ 0.00 sec ]
+step:454000; t = 2.6521e+03; dt = 6.0920e-03; 53.0 %
+             [Mach = 277.111294]
+> Writing file #531 (dbl) to disk...
+  [ 0.00 sec ]
+step:455000; t = 2.6582e+03; dt = 6.1013e-03; 53.2 %
+             [Mach = 291.128011]
+> Writing file #532 (dbl) to disk...
+  [ 0.00 sec ]
+step:456000; t = 2.6643e+03; dt = 6.1076e-03; 53.3 %
+             [Mach = 451.473953]
+> Writing file #533 (dbl) to disk...
+  [ 1.00 sec ]
+> Writing file #534 (dbl) to disk...
+  [ 0.00 sec ]
+step:457000; t = 2.6704e+03; dt = 6.0989e-03; 53.4 %
+             [Mach = 2979.596178]
+> Writing file #535 (dbl) to disk...
+  [ 0.00 sec ]
+step:458000; t = 2.6763e+03; dt = 5.2249e-03; 53.5 %
+             [Mach = 106941.895818]
+> Writing file #536 (dbl) to disk...
+  [ 0.00 sec ]
+step:459000; t = 2.6819e+03; dt = 5.7103e-03; 53.6 %
+             [Mach = 107713.639547]
+> Writing file #537 (dbl) to disk...
+  [ 0.00 sec ]
+step:460000; t = 2.6876e+03; dt = 5.6894e-03; 53.8 %
+             [Mach = 11446.573911]
+> Writing file #538 (dbl) to disk...
+  [ 0.00 sec ]
+step:461000; t = 2.6933e+03; dt = 5.7071e-03; 53.9 %
+             [Mach = 107910.986015]
+> Writing file #539 (dbl) to disk...
+  [ 0.00 sec ]
+step:462000; t = 2.6990e+03; dt = 5.7383e-03; 54.0 %
+             [Mach = 107981.309621]
+> Writing file #540 (dbl) to disk...
+  [ 0.00 sec ]
+step:463000; t = 2.7047e+03; dt = 5.7543e-03; 54.1 %
+             [Mach = 108022.304438]
+> Writing file #541 (dbl) to disk...
+  [ 0.00 sec ]
+> Writing file #542 (dbl) to disk...
+  [ 1.00 sec ]
+step:464000; t = 2.7105e+03; dt = 5.7629e-03; 54.2 %
+             [Mach = 108053.174677]
+> Writing file #543 (dbl) to disk...
+  [ 0.00 sec ]
+step:465000; t = 2.7163e+03; dt = 5.7750e-03; 54.3 %
+             [Mach = 108076.566883]
+> Writing file #544 (dbl) to disk...
+  [ 0.00 sec ]
+step:466000; t = 2.7220e+03; dt = 5.7906e-03; 54.4 %
+             [Mach = 108093.464634]
+> Writing file #545 (dbl) to disk...
+  [ 1.00 sec ]
+step:467000; t = 2.7278e+03; dt = 5.7984e-03; 54.6 %
+             [Mach = 108104.934698]
+> Writing file #546 (dbl) to disk...
+  [ 0.00 sec ]
+step:468000; t = 2.7336e+03; dt = 5.8119e-03; 54.7 %
+             [Mach = 108112.414329]
+> Writing file #547 (dbl) to disk...
+  [ 1.00 sec ]
+step:469000; t = 2.7395e+03; dt = 5.8283e-03; 54.8 %
+             [Mach = 108116.749506]
+> Writing file #548 (dbl) to disk...
+  [ 0.00 sec ]
+> Writing file #549 (dbl) to disk...
+  [ 0.00 sec ]
+step:470000; t = 2.7453e+03; dt = 5.8329e-03; 54.9 %
+             [Mach = 108118.537126]
+> Writing file #550 (dbl) to disk...
+  [ 0.00 sec ]
+step:471000; t = 2.7511e+03; dt = 5.8354e-03; 55.0 %
+             [Mach = 108118.227705]
+> Writing file #551 (dbl) to disk...
+  [ 0.00 sec ]
+step:472000; t = 2.7570e+03; dt = 5.8402e-03; 55.1 %
+             [Mach = 108116.082770]
+> Writing file #552 (dbl) to disk...
+  [ 0.00 sec ]
+step:473000; t = 2.7628e+03; dt = 5.8370e-03; 55.3 %
+             [Mach = 108112.313145]
+> Writing file #553 (dbl) to disk...
+  [ 1.00 sec ]
+step:474000; t = 2.7686e+03; dt = 5.8378e-03; 55.4 %
+             [Mach = 2809.976351]
+> Writing file #554 (dbl) to disk...
+  [ 0.00 sec ]
+step:475000; t = 2.7745e+03; dt = 5.8453e-03; 55.5 %
+             [Mach = 1756.754181]
+> Writing file #555 (dbl) to disk...
+  [ 1.00 sec ]
+> Writing file #556 (dbl) to disk...
+  [ 0.00 sec ]
+step:476000; t = 2.7803e+03; dt = 5.8534e-03; 55.6 %
+             [Mach = 1351.688817]
+> Writing file #557 (dbl) to disk...
+  [ 0.00 sec ]
+step:477000; t = 2.7862e+03; dt = 5.8640e-03; 55.7 %
+             [Mach = 1123.632963]
+> Writing file #558 (dbl) to disk...
+  [ 0.00 sec ]
+step:478000; t = 2.7921e+03; dt = 5.8760e-03; 55.8 %
+             [Mach = 973.301855]
+> Writing file #559 (dbl) to disk...
+  [ 0.00 sec ]
+step:479000; t = 2.7979e+03; dt = 5.8821e-03; 56.0 %
+             [Mach = 871.224937]
+> Writing file #560 (dbl) to disk...
+  [ 0.00 sec ]
+step:480000; t = 2.8038e+03; dt = 5.9016e-03; 56.1 %
+             [Mach = 805.769755]
+> Writing file #561 (dbl) to disk...
+  [ 0.00 sec ]
+step:481000; t = 2.8098e+03; dt = 6.0174e-03; 56.2 %
+             [Mach = 1096.211456]
+> Writing file #562 (dbl) to disk...
+  [ 1.00 sec ]
+> Writing file #563 (dbl) to disk...
+  [ 0.00 sec ]
+step:482000; t = 2.8157e+03; dt = 5.0519e-03; 56.3 %
+             [Mach = 107589.851533]
+> Writing file #564 (dbl) to disk...
+  [ 1.00 sec ]
+step:483000; t = 2.8212e+03; dt = 5.7257e-03; 56.4 %
+             [Mach = 107761.890119]
+> Writing file #565 (dbl) to disk...
+  [ 0.00 sec ]
+step:484000; t = 2.8269e+03; dt = 5.7007e-03; 56.5 %
+             [Mach = 107879.707299]
+> Writing file #566 (dbl) to disk...
+  [ 0.00 sec ]
+step:485000; t = 2.8326e+03; dt = 5.7427e-03; 56.7 %
+             [Mach = 107945.107672]
+> Writing file #567 (dbl) to disk...
+  [ 0.00 sec ]
+step:486000; t = 2.8384e+03; dt = 5.7710e-03; 56.8 %
+             [Mach = 107985.581901]
+> Writing file #568 (dbl) to disk...
+  [ 0.00 sec ]
+step:487000; t = 2.8441e+03; dt = 5.7744e-03; 56.9 %
+             [Mach = 108011.717041]
+> Writing file #569 (dbl) to disk...
+  [ 0.00 sec ]
+step:488000; t = 2.8499e+03; dt = 5.7886e-03; 57.0 %
+             [Mach = 108028.648541]
+> Writing file #570 (dbl) to disk...
+  [ 1.00 sec ]
+> Writing file #571 (dbl) to disk...
+  [ 1.00 sec ]
+step:489000; t = 2.8557e+03; dt = 5.8038e-03; 57.1 %
+             [Mach = 108039.688308]
+> Writing file #572 (dbl) to disk...
+  [ 1.00 sec ]
+step:490000; t = 2.8615e+03; dt = 5.8208e-03; 57.2 %
+             [Mach = 108046.783499]
+> Writing file #573 (dbl) to disk...
+  [ 1.00 sec ]
+step:491000; t = 2.8674e+03; dt = 5.8334e-03; 57.3 %
+             [Mach = 108051.010469]
+> Writing file #574 (dbl) to disk...
+  [ 1.00 sec ]
+step:492000; t = 2.8732e+03; dt = 5.8378e-03; 57.5 %
+             [Mach = 108053.095944]
+> Writing file #575 (dbl) to disk...
+  [ 0.00 sec ]
+step:493000; t = 2.8790e+03; dt = 5.8398e-03; 57.6 %
+             [Mach = 108053.437353]
+> Writing file #576 (dbl) to disk...
+  [ 1.00 sec ]
+step:494000; t = 2.8849e+03; dt = 5.8428e-03; 57.7 %
+             [Mach = 108052.377497]
+> Writing file #577 (dbl) to disk...
+  [ 0.00 sec ]
+> Writing file #578 (dbl) to disk...
+  [ 1.00 sec ]
+step:495000; t = 2.8907e+03; dt = 5.8519e-03; 57.8 %
+             [Mach = 108050.114485]
+> Writing file #579 (dbl) to disk...
+  [ 0.00 sec ]
+step:496000; t = 2.8966e+03; dt = 5.8594e-03; 57.9 %
+             [Mach = 108046.797211]
+> Writing file #580 (dbl) to disk...
+  [ 0.00 sec ]
+step:497000; t = 2.9024e+03; dt = 5.8687e-03; 58.0 %
+             [Mach = 108042.568229]
+> Writing file #581 (dbl) to disk...
+  [ 0.00 sec ]
+step:498000; t = 2.9083e+03; dt = 5.8676e-03; 58.2 %
+             [Mach = 3365.403996]
+> Writing file #582 (dbl) to disk...
+  [ 0.00 sec ]
+step:499000; t = 2.9142e+03; dt = 5.8715e-03; 58.3 %
+             [Mach = 2179.631284]
+> Writing file #583 (dbl) to disk...
+  [ 1.00 sec ]
+> Writing file #584 (dbl) to disk...
+  [ 0.00 sec ]
+step:500000; t = 2.9200e+03; dt = 5.8719e-03; 58.4 %
+             [Mach = 1730.993644]
+> Writing file #585 (dbl) to disk...
+  [ 1.00 sec ]
+step:501000; t = 2.9259e+03; dt = 5.8747e-03; 58.5 %
+             [Mach = 1478.781651]
+> Writing file #586 (dbl) to disk...
+  [ 0.00 sec ]
+step:502000; t = 2.9318e+03; dt = 5.8658e-03; 58.6 %
+             [Mach = 1355.993161]
+> Writing file #587 (dbl) to disk...
+  [ 0.00 sec ]
+step:503000; t = 2.9377e+03; dt = 5.9290e-03; 58.8 %
+             [Mach = 2009.944700]
+> Writing file #588 (dbl) to disk...
+  [ 0.00 sec ]
+step:504000; t = 2.9437e+03; dt = 5.9561e-03; 58.9 %
+             [Mach = 7521.099439]
+> Writing file #589 (dbl) to disk...
+  [ 1.00 sec ]
+step:505000; t = 2.9492e+03; dt = 5.7099e-03; 59.0 %
+             [Mach = 107718.202009]
+> Writing file #590 (dbl) to disk...
+  [ 0.00 sec ]
+step:506000; t = 2.9549e+03; dt = 5.6799e-03; 59.1 %
+             [Mach = 107862.044449]
+> Writing file #591 (dbl) to disk...
+  [ 0.00 sec ]
+> Writing file #592 (dbl) to disk...
+  [ 1.00 sec ]
+step:507000; t = 2.9606e+03; dt = 5.6822e-03; 59.2 %
+             [Mach = 107941.916256]
+> Writing file #593 (dbl) to disk...
+  [ 1.00 sec ]
+step:508000; t = 2.9663e+03; dt = 5.6993e-03; 59.3 %
+             [Mach = 108000.113528]
+> Writing file #594 (dbl) to disk...
+  [ 0.00 sec ]
+step:509000; t = 2.9720e+03; dt = 5.7194e-03; 59.4 %
+             [Mach = 108025.742804]
+> Writing file #595 (dbl) to disk...
+  [ 0.00 sec ]
+step:510000; t = 2.9777e+03; dt = 5.7453e-03; 59.6 %
+             [Mach = 108052.051271]
+> Writing file #596 (dbl) to disk...
+  [ 0.00 sec ]
+step:511000; t = 2.9835e+03; dt = 5.7708e-03; 59.7 %
+             [Mach = 108088.846072]
+> Writing file #597 (dbl) to disk...
+  [ 1.00 sec ]
+step:512000; t = 2.9893e+03; dt = 5.7888e-03; 59.8 %
+             [Mach = 108104.379900]
+> Writing file #598 (dbl) to disk...
+  [ 0.00 sec ]
+> Writing file #599 (dbl) to disk...
+  [ 0.00 sec ]
+step:513000; t = 2.9951e+03; dt = 5.7995e-03; 59.9 %
+             [Mach = 108115.855448]
+> Writing file #600 (dbl) to disk...
+  [ 0.00 sec ]
+step:514000; t = 3.0009e+03; dt = 5.8197e-03; 60.0 %
+             [Mach = 108124.439046]
+> Writing file #601 (dbl) to disk...
+  [ 1.00 sec ]
+step:515000; t = 3.0067e+03; dt = 5.8399e-03; 60.1 %
+             [Mach = 108130.650754]
+> Writing file #602 (dbl) to disk...
+  [ 0.00 sec ]
+step:516000; t = 3.0125e+03; dt = 5.8792e-03; 60.3 %
+             [Mach = 108134.441403]
+> Writing file #603 (dbl) to disk...
+  [ 0.00 sec ]
+step:517000; t = 3.0185e+03; dt = 5.9453e-03; 60.4 %
+             [Mach = 108136.430357]
+> Writing file #604 (dbl) to disk...
+  [ 0.00 sec ]
+step:518000; t = 3.0244e+03; dt = 6.0182e-03; 60.5 %
+             [Mach = 108136.798738]
+> Writing file #605 (dbl) to disk...
+  [ 1.00 sec ]
+> Writing file #606 (dbl) to disk...
+  [ 1.00 sec ]
+step:519000; t = 3.0305e+03; dt = 6.0513e-03; 60.6 %
+             [Mach = 108135.768069]
+> Writing file #607 (dbl) to disk...
+  [ 1.00 sec ]
+step:520000; t = 3.0365e+03; dt = 6.0834e-03; 60.7 %
+             [Mach = 108133.419976]
+> Writing file #608 (dbl) to disk...
+  [ 0.00 sec ]
+step:521000; t = 3.0426e+03; dt = 6.0547e-03; 60.9 %
+             [Mach = 108129.871971]
+> Writing file #609 (dbl) to disk...
+  [ 0.00 sec ]
+step:522000; t = 3.0486e+03; dt = 6.0047e-03; 61.0 %
+             [Mach = 3400.099322]
+> Writing file #610 (dbl) to disk...
+  [ 0.00 sec ]
+step:523000; t = 3.0546e+03; dt = 6.0092e-03; 61.1 %
+             [Mach = 1705.909112]
+> Writing file #611 (dbl) to disk...
+  [ 0.00 sec ]
+> Writing file #612 (dbl) to disk...
+  [ 1.00 sec ]
+step:524000; t = 3.0606e+03; dt = 5.9451e-03; 61.2 %
+             [Mach = 1227.744156]
+> Writing file #613 (dbl) to disk...
+  [ 0.00 sec ]
+step:525000; t = 3.0665e+03; dt = 5.9086e-03; 61.3 %
+             [Mach = 975.514995]
+> Writing file #614 (dbl) to disk...
+  [ 0.00 sec ]
+step:526000; t = 3.0724e+03; dt = 5.9132e-03; 61.4 %
+             [Mach = 809.081646]
+> Writing file #615 (dbl) to disk...
+  [ 1.00 sec ]
+step:527000; t = 3.0784e+03; dt = 5.9399e-03; 61.6 %
+             [Mach = 689.636548]
+> Writing file #616 (dbl) to disk...
+  [ 0.00 sec ]
+step:528000; t = 3.0843e+03; dt = 5.9385e-03; 61.7 %
+             [Mach = 597.814614]
+> Writing file #617 (dbl) to disk...
+  [ 0.00 sec ]
+> Writing file #618 (dbl) to disk...
+  [ 1.00 sec ]
+step:529000; t = 3.0903e+03; dt = 5.9528e-03; 61.8 %
+             [Mach = 524.189079]
+> Writing file #619 (dbl) to disk...
+  [ 1.00 sec ]
+step:530000; t = 3.0962e+03; dt = 5.9743e-03; 61.9 %
+             [Mach = 464.776339]
+> Writing file #620 (dbl) to disk...
+  [ 0.00 sec ]
+step:531000; t = 3.1022e+03; dt = 5.9851e-03; 62.0 %
+             [Mach = 415.437667]
+> Writing file #621 (dbl) to disk...
+  [ 0.00 sec ]
+step:532000; t = 3.1082e+03; dt = 5.9954e-03; 62.2 %
+             [Mach = 373.906442]
+> Writing file #622 (dbl) to disk...
+  [ 1.00 sec ]
+step:533000; t = 3.1142e+03; dt = 6.0176e-03; 62.3 %
+             [Mach = 1219.590268]
+> Writing file #623 (dbl) to disk...
+  [ 0.00 sec ]
+> Writing file #624 (dbl) to disk...
+  [ 0.00 sec ]
+step:534000; t = 3.1202e+03; dt = 5.9825e-03; 62.4 %
+             [Mach = 3289.502007]
+> Writing file #625 (dbl) to disk...
+  [ 0.00 sec ]
+step:535000; t = 3.1259e+03; dt = 5.4369e-03; 62.5 %
+             [Mach = 107397.781898]
+> Writing file #626 (dbl) to disk...
+  [ 0.00 sec ]
+step:536000; t = 3.1315e+03; dt = 5.6612e-03; 62.6 %
+             [Mach = 107807.723000]
+> Writing file #627 (dbl) to disk...
+  [ 0.00 sec ]
+step:537000; t = 3.1372e+03; dt = 5.6346e-03; 62.7 %
+             [Mach = 107917.464913]
+> Writing file #628 (dbl) to disk...
+  [ 0.00 sec ]
+step:538000; t = 3.1428e+03; dt = 5.6698e-03; 62.9 %
+             [Mach = 107986.446174]
+> Writing file #629 (dbl) to disk...
+  [ 0.00 sec ]
+step:539000; t = 3.1485e+03; dt = 5.6748e-03; 63.0 %
+             [Mach = 108034.954055]
+> Writing file #630 (dbl) to disk...
+  [ 0.00 sec ]
+step:540000; t = 3.1542e+03; dt = 5.6913e-03; 63.1 %
+             [Mach = 108055.246034]
+> Writing file #631 (dbl) to disk...
+  [ 0.00 sec ]
+step:541000; t = 3.1599e+03; dt = 5.7219e-03; 63.2 %
+             [Mach = 108096.802117]
+> Writing file #632 (dbl) to disk...
+  [ 0.00 sec ]
+> Writing file #633 (dbl) to disk...
+  [ 1.00 sec ]
+step:542000; t = 3.1656e+03; dt = 5.7473e-03; 63.3 %
+             [Mach = 108115.564753]
+> Writing file #634 (dbl) to disk...
+  [ 0.00 sec ]
+step:543000; t = 3.1714e+03; dt = 5.7575e-03; 63.4 %
+             [Mach = 108129.484391]
+> Writing file #635 (dbl) to disk...
+  [ 0.00 sec ]
+step:544000; t = 3.1772e+03; dt = 5.7691e-03; 63.5 %
+             [Mach = 108139.383819]
+> Writing file #636 (dbl) to disk...
+  [ 1.00 sec ]
+step:545000; t = 3.1829e+03; dt = 5.7926e-03; 63.7 %
+             [Mach = 108147.336787]
+> Writing file #637 (dbl) to disk...
+  [ 0.00 sec ]
+step:546000; t = 3.1887e+03; dt = 5.8405e-03; 63.8 %
+             [Mach = 108152.653398]
+> Writing file #638 (dbl) to disk...
+  [ 1.00 sec ]
+step:547000; t = 3.1946e+03; dt = 5.9016e-03; 63.9 %
+             [Mach = 108155.567019]
+> Writing file #639 (dbl) to disk...
+  [ 0.00 sec ]
+> Writing file #640 (dbl) to disk...
+  [ 1.00 sec ]
+step:548000; t = 3.2006e+03; dt = 5.9648e-03; 64.0 %
+             [Mach = 108156.757915]
+> Writing file #641 (dbl) to disk...
+  [ 0.00 sec ]
+step:549000; t = 3.2066e+03; dt = 6.0070e-03; 64.1 %
+             [Mach = 108156.396208]
+> Writing file #642 (dbl) to disk...
+  [ 0.00 sec ]
+step:550000; t = 3.2126e+03; dt = 6.0393e-03; 64.3 %
+             [Mach = 108154.618817]
+> Writing file #643 (dbl) to disk...
+  [ 0.00 sec ]
+step:551000; t = 3.2186e+03; dt = 6.0401e-03; 64.4 %
+             [Mach = 108151.476699]
+> Writing file #644 (dbl) to disk...
+  [ 0.00 sec ]
+step:552000; t = 3.2246e+03; dt = 6.0007e-03; 64.5 %
+             [Mach = 6519.384897]
+> Writing file #645 (dbl) to disk...
+  [ 1.00 sec ]
+> Writing file #646 (dbl) to disk...
+  [ 1.00 sec ]
+step:553000; t = 3.2306e+03; dt = 5.9674e-03; 64.6 %
+             [Mach = 1876.940390]
+> Writing file #647 (dbl) to disk...
+  [ 0.00 sec ]
+step:554000; t = 3.2366e+03; dt = 5.9707e-03; 64.7 %
+             [Mach = 1285.067710]
+> Writing file #648 (dbl) to disk...
+  [ 0.00 sec ]
+step:555000; t = 3.2425e+03; dt = 5.9325e-03; 64.9 %
+             [Mach = 998.721157]
+> Writing file #649 (dbl) to disk...
+  [ 1.00 sec ]
+step:556000; t = 3.2485e+03; dt = 5.9298e-03; 65.0 %
+             [Mach = 818.282353]
+> Writing file #650 (dbl) to disk...
+  [ 0.00 sec ]
+step:557000; t = 3.2544e+03; dt = 5.9303e-03; 65.1 %
+             [Mach = 689.904273]
+> Writing file #651 (dbl) to disk...
+  [ 0.00 sec ]
+> Writing file #652 (dbl) to disk...
+  [ 1.00 sec ]
+step:558000; t = 3.2603e+03; dt = 5.9460e-03; 65.2 %
+             [Mach = 593.590314]
+> Writing file #653 (dbl) to disk...
+  [ 0.00 sec ]
+step:559000; t = 3.2663e+03; dt = 5.9832e-03; 65.3 %
+             [Mach = 518.089981]
+> Writing file #654 (dbl) to disk...
+  [ 0.00 sec ]
+step:560000; t = 3.2723e+03; dt = 6.0028e-03; 65.4 %
+             [Mach = 456.196735]
+> Writing file #655 (dbl) to disk...
+  [ 0.00 sec ]
+step:561000; t = 3.2783e+03; dt = 6.0301e-03; 65.6 %
+             [Mach = 405.503040]
+> Writing file #656 (dbl) to disk...
+  [ 0.00 sec ]
+step:562000; t = 3.2843e+03; dt = 6.0532e-03; 65.7 %
+             [Mach = 363.489931]
+> Writing file #657 (dbl) to disk...
+  [ 1.00 sec ]
+> Writing file #658 (dbl) to disk...
+  [ 1.00 sec ]
+step:563000; t = 3.2904e+03; dt = 6.0651e-03; 65.8 %
+             [Mach = 326.015221]
+> Writing file #659 (dbl) to disk...
+  [ 0.00 sec ]
+step:564000; t = 3.2965e+03; dt = 6.0722e-03; 65.9 %
+             [Mach = 336.437977]
+> Writing file #660 (dbl) to disk...
+  [ 0.00 sec ]
+step:565000; t = 3.3026e+03; dt = 6.0911e-03; 66.1 %
+             [Mach = 739.890010]
+> Writing file #661 (dbl) to disk...
+  [ 0.00 sec ]
+step:566000; t = 3.3086e+03; dt = 6.0382e-03; 66.2 %
+             [Mach = 8695.839332]
+> Writing file #662 (dbl) to disk...
+  [ 1.00 sec ]
+step:567000; t = 3.3142e+03; dt = 5.7073e-03; 66.3 %
+             [Mach = 107664.832476]
+> Writing file #663 (dbl) to disk...
+  [ 0.00 sec ]
+step:568000; t = 3.3199e+03; dt = 5.6632e-03; 66.4 %
+             [Mach = 107834.714848]
+> Writing file #664 (dbl) to disk...
+  [ 0.00 sec ]
+> Writing file #665 (dbl) to disk...
+  [ 0.00 sec ]
+step:569000; t = 3.3256e+03; dt = 5.6880e-03; 66.5 %
+             [Mach = 107928.089949]
+> Writing file #666 (dbl) to disk...
+  [ 0.00 sec ]
+step:570000; t = 3.3313e+03; dt = 5.6943e-03; 66.6 %
+             [Mach = 107990.375517]
+> Writing file #667 (dbl) to disk...
+  [ 1.00 sec ]
+step:571000; t = 3.3370e+03; dt = 5.7051e-03; 66.7 %
+             [Mach = 11362.033183]
+> Writing file #668 (dbl) to disk...
+  [ 0.00 sec ]
+step:572000; t = 3.3427e+03; dt = 5.7314e-03; 66.9 %
+             [Mach = 108046.005478]
+> Writing file #669 (dbl) to disk...
+  [ 0.00 sec ]
+step:573000; t = 3.3484e+03; dt = 5.7550e-03; 67.0 %
+             [Mach = 11334.822175]
+> Writing file #670 (dbl) to disk...
+  [ 0.00 sec ]
+step:574000; t = 3.3542e+03; dt = 5.7669e-03; 67.1 %
+             [Mach = 108106.410995]
+> Writing file #671 (dbl) to disk...
+  [ 1.00 sec ]
+step:575000; t = 3.3600e+03; dt = 5.7792e-03; 67.2 %
+             [Mach = 108119.175685]
+> Writing file #672 (dbl) to disk...
+  [ 0.00 sec ]
+> Writing file #673 (dbl) to disk...
+  [ 1.00 sec ]
+step:576000; t = 3.3657e+03; dt = 5.7917e-03; 67.3 %
+             [Mach = 108128.652105]
+> Writing file #674 (dbl) to disk...
+  [ 0.00 sec ]
+step:577000; t = 3.3715e+03; dt = 5.8183e-03; 67.4 %
+             [Mach = 108135.658212]
+> Writing file #675 (dbl) to disk...
+  [ 0.00 sec ]
+step:578000; t = 3.3774e+03; dt = 5.8465e-03; 67.5 %
+             [Mach = 108140.123476]
+> Writing file #676 (dbl) to disk...
+  [ 0.00 sec ]
+step:579000; t = 3.3832e+03; dt = 5.8851e-03; 67.7 %
+             [Mach = 108142.638882]
+> Writing file #677 (dbl) to disk...
+  [ 1.00 sec ]
+step:580000; t = 3.3891e+03; dt = 5.9160e-03; 67.8 %
+             [Mach = 108143.420785]
+> Writing file #678 (dbl) to disk...
+  [ 0.00 sec ]
+> Writing file #679 (dbl) to disk...
+  [ 0.00 sec ]
+step:581000; t = 3.3951e+03; dt = 5.9319e-03; 67.9 %
+             [Mach = 108142.800148]
+> Writing file #680 (dbl) to disk...
+  [ 1.00 sec ]
+step:582000; t = 3.4010e+03; dt = 5.9431e-03; 68.0 %
+             [Mach = 108140.890227]
+> Writing file #681 (dbl) to disk...
+  [ 0.00 sec ]
+step:583000; t = 3.4069e+03; dt = 5.9381e-03; 68.1 %
+             [Mach = 108137.698030]
+> Writing file #682 (dbl) to disk...
+  [ 0.00 sec ]
+step:584000; t = 3.4129e+03; dt = 5.9292e-03; 68.3 %
+             [Mach = 4606.396119]
+> Writing file #683 (dbl) to disk...
+  [ 1.00 sec ]
+step:585000; t = 3.4188e+03; dt = 5.9129e-03; 68.4 %
+             [Mach = 1844.453411]
+> Writing file #684 (dbl) to disk...
+  [ 0.00 sec ]
+step:586000; t = 3.4247e+03; dt = 5.9217e-03; 68.5 %
+             [Mach = 1303.844594]
+> Writing file #685 (dbl) to disk...
+  [ 0.00 sec ]
+> Writing file #686 (dbl) to disk...
+  [ 1.00 sec ]
+step:587000; t = 3.4306e+03; dt = 5.9204e-03; 68.6 %
+             [Mach = 1022.894523]
+> Writing file #687 (dbl) to disk...
+  [ 0.00 sec ]
+step:588000; t = 3.4365e+03; dt = 5.9316e-03; 68.7 %
+             [Mach = 845.995191]
+> Writing file #688 (dbl) to disk...
+  [ 0.00 sec ]
+step:589000; t = 3.4425e+03; dt = 5.9650e-03; 68.8 %
+             [Mach = 719.352663]
+> Writing file #689 (dbl) to disk...
+  [ 1.00 sec ]
+step:590000; t = 3.4485e+03; dt = 5.9727e-03; 69.0 %
+             [Mach = 623.095083]
+> Writing file #690 (dbl) to disk...
+  [ 0.00 sec ]
+step:591000; t = 3.4545e+03; dt = 5.9951e-03; 69.1 %
+             [Mach = 547.095614]
+> Writing file #691 (dbl) to disk...
+  [ 0.00 sec ]
+> Writing file #692 (dbl) to disk...
+  [ 0.00 sec ]
+step:592000; t = 3.4605e+03; dt = 6.0287e-03; 69.2 %
+             [Mach = 485.507805]
+> Writing file #693 (dbl) to disk...
+  [ 1.00 sec ]
+step:593000; t = 3.4665e+03; dt = 6.0408e-03; 69.3 %
+             [Mach = 434.163031]
+> Writing file #694 (dbl) to disk...
+  [ 1.00 sec ]
+step:594000; t = 3.4725e+03; dt = 6.0547e-03; 69.5 %
+             [Mach = 391.310496]
+> Writing file #695 (dbl) to disk...
+  [ 0.00 sec ]
+step:595000; t = 3.4786e+03; dt = 6.0519e-03; 69.6 %
+             [Mach = 354.605743]
+> Writing file #696 (dbl) to disk...
+  [ 0.00 sec ]
+step:596000; t = 3.4847e+03; dt = 6.0656e-03; 69.7 %
+             [Mach = 430.666338]
+> Writing file #697 (dbl) to disk...
+  [ 1.00 sec ]
+> Writing file #698 (dbl) to disk...
+  [ 0.00 sec ]
+step:597000; t = 3.4907e+03; dt = 6.0756e-03; 69.8 %
+             [Mach = 3103.926372]
+> Writing file #699 (dbl) to disk...
+  [ 0.00 sec ]
+step:598000; t = 3.4966e+03; dt = 5.2961e-03; 69.9 %
+             [Mach = 105499.333892]
+> Writing file #700 (dbl) to disk...
+  [ 1.00 sec ]
+step:599000; t = 3.5022e+03; dt = 5.7113e-03; 70.0 %
+             [Mach = 107767.225801]
+> Writing file #701 (dbl) to disk...
+  [ 0.00 sec ]
+step:600000; t = 3.5079e+03; dt = 5.7099e-03; 70.2 %
+             [Mach = 107884.197596]
+> Writing file #702 (dbl) to disk...
+  [ 0.00 sec ]
+step:601000; t = 3.5136e+03; dt = 5.7320e-03; 70.3 %
+             [Mach = 107953.236741]
+> Writing file #703 (dbl) to disk...
+  [ 0.00 sec ]
+step:602000; t = 3.5194e+03; dt = 5.7346e-03; 70.4 %
+             [Mach = 107994.706023]
+> Writing file #704 (dbl) to disk...
+  [ 0.00 sec ]
+> Writing file #705 (dbl) to disk...
+  [ 1.00 sec ]
+step:603000; t = 3.5251e+03; dt = 5.7546e-03; 70.5 %
+             [Mach = 108023.637622]
+> Writing file #706 (dbl) to disk...
+  [ 0.00 sec ]
+step:604000; t = 3.5309e+03; dt = 5.7655e-03; 70.6 %
+             [Mach = 11455.948163]
+> Writing file #707 (dbl) to disk...
+  [ 0.00 sec ]
+step:605000; t = 3.5367e+03; dt = 5.7913e-03; 70.7 %
+             [Mach = 108088.797286]
+> Writing file #708 (dbl) to disk...
+  [ 1.00 sec ]
+step:606000; t = 3.5425e+03; dt = 5.7986e-03; 70.8 %
+             [Mach = 108103.917900]
+> Writing file #709 (dbl) to disk...
+  [ 1.00 sec ]
+step:607000; t = 3.5483e+03; dt = 5.8070e-03; 71.0 %
+             [Mach = 108114.630885]
+> Writing file #710 (dbl) to disk...
+  [ 1.00 sec ]
+step:608000; t = 3.5541e+03; dt = 5.8185e-03; 71.1 %
+             [Mach = 108123.371031]
+> Writing file #711 (dbl) to disk...
+  [ 1.00 sec ]
+step:609000; t = 3.5599e+03; dt = 5.8295e-03; 71.2 %
+             [Mach = 108129.332054]
+> Writing file #712 (dbl) to disk...
+  [ 1.00 sec ]
+> Writing file #713 (dbl) to disk...
+  [ 1.00 sec ]
+step:610000; t = 3.5657e+03; dt = 5.8417e-03; 71.3 %
+             [Mach = 108132.818048]
+> Writing file #714 (dbl) to disk...
+  [ 1.00 sec ]
+step:611000; t = 3.5716e+03; dt = 5.8556e-03; 71.4 %
+             [Mach = 108134.596564]
+> Writing file #715 (dbl) to disk...
+  [ 1.00 sec ]
+step:612000; t = 3.5774e+03; dt = 5.8732e-03; 71.5 %
+             [Mach = 108134.844090]
+> Writing file #716 (dbl) to disk...
+  [ 1.00 sec ]
+step:613000; t = 3.5833e+03; dt = 5.8717e-03; 71.7 %
+             [Mach = 108133.749566]
+> Writing file #717 (dbl) to disk...
+  [ 1.00 sec ]
+step:614000; t = 3.5892e+03; dt = 5.8684e-03; 71.8 %
+             [Mach = 108131.407365]
+> Writing file #718 (dbl) to disk...
+  [ 1.00 sec ]
+> Writing file #719 (dbl) to disk...
+  [ 1.00 sec ]
+step:615000; t = 3.5951e+03; dt = 5.8672e-03; 71.9 %
+             [Mach = 108127.861257]
+> Writing file #720 (dbl) to disk...
+  [ 0.00 sec ]
+step:616000; t = 3.6009e+03; dt = 5.8705e-03; 72.0 %
+             [Mach = 2915.570961]
+> Writing file #721 (dbl) to disk...
+  [ 0.00 sec ]
+step:617000; t = 3.6068e+03; dt = 5.8668e-03; 72.1 %
+             [Mach = 1622.637601]
+> Writing file #722 (dbl) to disk...
+  [ 0.00 sec ]
+step:618000; t = 3.6127e+03; dt = 5.8697e-03; 72.3 %
+             [Mach = 1196.921345]
+> Writing file #723 (dbl) to disk...
+  [ 0.00 sec ]
+step:619000; t = 3.6185e+03; dt = 5.8877e-03; 72.4 %
+             [Mach = 958.550610]
+> Writing file #724 (dbl) to disk...
+  [ 0.00 sec ]
+step:620000; t = 3.6244e+03; dt = 5.9038e-03; 72.5 %
+             [Mach = 800.559978]
+> Writing file #725 (dbl) to disk...
+  [ 1.00 sec ]
+> Writing file #726 (dbl) to disk...
+  [ 0.00 sec ]
+step:621000; t = 3.6303e+03; dt = 5.9268e-03; 72.6 %
+             [Mach = 684.600995]
+> Writing file #727 (dbl) to disk...
+  [ 0.00 sec ]
+step:622000; t = 3.6363e+03; dt = 5.9519e-03; 72.7 %
+             [Mach = 595.164724]
+> Writing file #728 (dbl) to disk...
+  [ 1.00 sec ]
+step:623000; t = 3.6423e+03; dt = 5.9814e-03; 72.8 %
+             [Mach = 524.632820]
+> Writing file #729 (dbl) to disk...
+  [ 0.00 sec ]
+step:624000; t = 3.6482e+03; dt = 5.9996e-03; 73.0 %
+             [Mach = 467.275698]
+> Writing file #730 (dbl) to disk...
+  [ 0.00 sec ]
+step:625000; t = 3.6543e+03; dt = 6.0048e-03; 73.1 %
+             [Mach = 420.082504]
+> Writing file #731 (dbl) to disk...
+  [ 1.00 sec ]
+> Writing file #732 (dbl) to disk...
+  [ 1.00 sec ]
+step:626000; t = 3.6603e+03; dt = 6.0089e-03; 73.2 %
+             [Mach = 381.560155]
+> Writing file #733 (dbl) to disk...
+  [ 0.00 sec ]
+step:627000; t = 3.6663e+03; dt = 6.0293e-03; 73.3 %
+             [Mach = 389.985336]
+> Writing file #734 (dbl) to disk...
+  [ 0.00 sec ]
+step:628000; t = 3.6723e+03; dt = 6.0747e-03; 73.4 %
+             [Mach = 2223.465457]
+> Writing file #735 (dbl) to disk...
+  [ 1.00 sec ]
+step:629000; t = 3.6783e+03; dt = 5.6040e-03; 73.6 %
+             [Mach = 10188.645095]
+> Writing file #736 (dbl) to disk...
+  [ 1.00 sec ]
+step:630000; t = 3.6839e+03; dt = 5.6978e-03; 73.7 %
+             [Mach = 107727.618451]
+> Writing file #737 (dbl) to disk...
+  [ 1.00 sec ]
+step:631000; t = 3.6895e+03; dt = 5.7287e-03; 73.8 %
+             [Mach = 107849.672445]
+> Writing file #738 (dbl) to disk...
+  [ 1.00 sec ]
+> Writing file #739 (dbl) to disk...
+  [ 1.00 sec ]
+step:632000; t = 3.6952e+03; dt = 5.6848e-03; 73.9 %
+             [Mach = 107934.912722]
+> Writing file #740 (dbl) to disk...
+  [ 1.00 sec ]
+step:633000; t = 3.7009e+03; dt = 5.7057e-03; 74.0 %
+             [Mach = 107987.324973]
+> Writing file #741 (dbl) to disk...
+  [ 1.00 sec ]
+step:634000; t = 3.7067e+03; dt = 5.7200e-03; 74.1 %
+             [Mach = 108010.378708]
+> Writing file #742 (dbl) to disk...
+  [ 0.00 sec ]
+step:635000; t = 3.7124e+03; dt = 5.7395e-03; 74.2 %
+             [Mach = 11350.140896]
+> Writing file #743 (dbl) to disk...
+  [ 0.00 sec ]
+step:636000; t = 3.7181e+03; dt = 5.7575e-03; 74.4 %
+             [Mach = 108077.015112]
+> Writing file #744 (dbl) to disk...
+  [ 0.00 sec ]
+step:637000; t = 3.7239e+03; dt = 5.7669e-03; 74.5 %
+             [Mach = 108092.971880]
+> Writing file #745 (dbl) to disk...
+  [ 1.00 sec ]
+step:638000; t = 3.7297e+03; dt = 5.7835e-03; 74.6 %
+             [Mach = 108104.166432]
+> Writing file #746 (dbl) to disk...
+  [ 0.00 sec ]
+> Writing file #747 (dbl) to disk...
+  [ 1.00 sec ]
+step:639000; t = 3.7355e+03; dt = 5.7988e-03; 74.7 %
+             [Mach = 108113.831400]
+> Writing file #748 (dbl) to disk...
+  [ 0.00 sec ]
+step:640000; t = 3.7413e+03; dt = 5.8118e-03; 74.8 %
+             [Mach = 108120.243163]
+> Writing file #749 (dbl) to disk...
+  [ 0.00 sec ]
+step:641000; t = 3.7471e+03; dt = 5.8242e-03; 74.9 %
+             [Mach = 108124.168897]
+> Writing file #750 (dbl) to disk...
+  [ 1.00 sec ]
+step:642000; t = 3.7529e+03; dt = 5.8345e-03; 75.1 %
+             [Mach = 108126.253668]
+> Writing file #751 (dbl) to disk...
+  [ 0.00 sec ]
+step:643000; t = 3.7588e+03; dt = 5.8462e-03; 75.2 %
+             [Mach = 108126.784459]
+> Writing file #752 (dbl) to disk...
+  [ 1.00 sec ]
+step:644000; t = 3.7646e+03; dt = 5.8543e-03; 75.3 %
+             [Mach = 108125.920173]
+> Writing file #753 (dbl) to disk...
+  [ 1.00 sec ]
+> Writing file #754 (dbl) to disk...
+  [ 0.00 sec ]
+step:645000; t = 3.7705e+03; dt = 5.8667e-03; 75.4 %
+             [Mach = 108123.742948]
+> Writing file #755 (dbl) to disk...
+  [ 0.00 sec ]
+step:646000; t = 3.7763e+03; dt = 5.8810e-03; 75.5 %
+             [Mach = 108120.312735]
+> Writing file #756 (dbl) to disk...
+  [ 0.00 sec ]
+step:647000; t = 3.7822e+03; dt = 5.8732e-03; 75.6 %
+             [Mach = 2585.575072]
+> Writing file #757 (dbl) to disk...
+  [ 1.00 sec ]
+step:648000; t = 3.7881e+03; dt = 5.8754e-03; 75.8 %
+             [Mach = 1586.377840]
+> Writing file #758 (dbl) to disk...
+  [ 1.00 sec ]
+step:649000; t = 3.7940e+03; dt = 5.8914e-03; 75.9 %
+             [Mach = 1195.389870]
+> Writing file #759 (dbl) to disk...
+  [ 0.00 sec ]
+step:650000; t = 3.7999e+03; dt = 5.9053e-03; 76.0 %
+             [Mach = 971.665065]
+> Writing file #760 (dbl) to disk...
+  [ 1.00 sec ]
+> Writing file #761 (dbl) to disk...
+  [ 0.00 sec ]
+step:651000; t = 3.8058e+03; dt = 5.9172e-03; 76.1 %
+             [Mach = 819.796882]
+> Writing file #762 (dbl) to disk...
+  [ 0.00 sec ]
+step:652000; t = 3.8117e+03; dt = 5.9380e-03; 76.2 %
+             [Mach = 706.860801]
+> Writing file #763 (dbl) to disk...
+  [ 1.00 sec ]
+step:653000; t = 3.8177e+03; dt = 5.9743e-03; 76.4 %
+             [Mach = 620.576028]
+> Writing file #764 (dbl) to disk...
+  [ 0.00 sec ]
+step:654000; t = 3.8237e+03; dt = 5.9956e-03; 76.5 %
+             [Mach = 550.444675]
+> Writing file #765 (dbl) to disk...
+  [ 0.00 sec ]
+step:655000; t = 3.8297e+03; dt = 6.0062e-03; 76.6 %
+             [Mach = 494.298982]
+> Writing file #766 (dbl) to disk...
+  [ 0.00 sec ]
+> Writing file #767 (dbl) to disk...
+  [ 1.00 sec ]
+step:656000; t = 3.8357e+03; dt = 6.0048e-03; 76.7 %
+             [Mach = 446.482471]
+> Writing file #768 (dbl) to disk...
+  [ 0.00 sec ]
+step:657000; t = 3.8417e+03; dt = 6.0238e-03; 76.8 %
+             [Mach = 406.718823]
+> Writing file #769 (dbl) to disk...
+  [ 0.00 sec ]
+step:658000; t = 3.8477e+03; dt = 6.0467e-03; 77.0 %
+             [Mach = 425.184489]
+> Writing file #770 (dbl) to disk...
+  [ 0.00 sec ]
+step:659000; t = 3.8538e+03; dt = 6.0727e-03; 77.1 %
+             [Mach = 1744.400193]
+> Writing file #771 (dbl) to disk...
+  [ 1.00 sec ]
+step:660000; t = 3.8596e+03; dt = 4.8988e-03; 77.2 %
+             [Mach = 106488.812645]
+> Writing file #772 (dbl) to disk...
+  [ 1.00 sec ]
+> Writing file #773 (dbl) to disk...
+  [ 1.00 sec ]
+step:661000; t = 3.8653e+03; dt = 5.7185e-03; 77.3 %
+             [Mach = 107749.924774]
+> Writing file #774 (dbl) to disk...
+  [ 0.00 sec ]
+step:662000; t = 3.8710e+03; dt = 5.7661e-03; 77.4 %
+             [Mach = 107867.310488]
+> Writing file #775 (dbl) to disk...
+  [ 0.00 sec ]
+step:663000; t = 3.8767e+03; dt = 5.7064e-03; 77.5 %
+             [Mach = 107929.039685]
+> Writing file #776 (dbl) to disk...
+  [ 0.00 sec ]
+step:664000; t = 3.8824e+03; dt = 5.7282e-03; 77.6 %
+             [Mach = 107977.162838]
+> Writing file #777 (dbl) to disk...
+  [ 0.00 sec ]
+step:665000; t = 3.8882e+03; dt = 5.7456e-03; 77.8 %
+             [Mach = 108013.166402]
+> Writing file #778 (dbl) to disk...
+  [ 0.00 sec ]
+step:666000; t = 3.8939e+03; dt = 5.7796e-03; 77.9 %
+             [Mach = 20768.495402]
+> Writing file #779 (dbl) to disk...
+  [ 0.00 sec ]
+step:667000; t = 3.8997e+03; dt = 5.7918e-03; 78.0 %
+             [Mach = 108076.057876]
+> Writing file #780 (dbl) to disk...
+  [ 0.00 sec ]
+> Writing file #781 (dbl) to disk...
+  [ 1.00 sec ]
+step:668000; t = 3.9055e+03; dt = 5.8036e-03; 78.1 %
+             [Mach = 108090.984861]
+> Writing file #782 (dbl) to disk...
+  [ 0.00 sec ]
+step:669000; t = 3.9113e+03; dt = 5.8119e-03; 78.2 %
+             [Mach = 108102.279813]
+> Writing file #783 (dbl) to disk...
+  [ 1.00 sec ]
+step:670000; t = 3.9171e+03; dt = 5.8200e-03; 78.3 %
+             [Mach = 108110.495977]
+> Writing file #784 (dbl) to disk...
+  [ 0.00 sec ]
+step:671000; t = 3.9230e+03; dt = 5.8291e-03; 78.5 %
+             [Mach = 108116.249335]
+> Writing file #785 (dbl) to disk...
+  [ 1.00 sec ]
+step:672000; t = 3.9288e+03; dt = 5.8405e-03; 78.6 %
+             [Mach = 108119.703520]
+> Writing file #786 (dbl) to disk...
+  [ 0.00 sec ]
+step:673000; t = 3.9346e+03; dt = 5.8532e-03; 78.7 %
+             [Mach = 108121.346156]
+> Writing file #787 (dbl) to disk...
+  [ 1.00 sec ]
+> Writing file #788 (dbl) to disk...
+  [ 0.00 sec ]
+step:674000; t = 3.9405e+03; dt = 5.8579e-03; 78.8 %
+             [Mach = 108121.540315]
+> Writing file #789 (dbl) to disk...
+  [ 1.00 sec ]
+step:675000; t = 3.9464e+03; dt = 5.8698e-03; 78.9 %
+             [Mach = 108120.380304]
+> Writing file #790 (dbl) to disk...
+  [ 0.00 sec ]
+step:676000; t = 3.9522e+03; dt = 5.8834e-03; 79.0 %
+             [Mach = 108117.929768]
+> Writing file #791 (dbl) to disk...
+  [ 0.00 sec ]
+step:677000; t = 3.9581e+03; dt = 5.8889e-03; 79.2 %
+             [Mach = 108114.247043]
+> Writing file #792 (dbl) to disk...
+  [ 0.00 sec ]
+step:678000; t = 3.9640e+03; dt = 5.8840e-03; 79.3 %
+             [Mach = 2332.763747]
+> Writing file #793 (dbl) to disk...
+  [ 0.00 sec ]
+step:679000; t = 3.9699e+03; dt = 5.8955e-03; 79.4 %
+             [Mach = 1514.542458]
+> Writing file #794 (dbl) to disk...
+  [ 1.00 sec ]
+> Writing file #795 (dbl) to disk...
+  [ 0.00 sec ]
+step:680000; t = 3.9758e+03; dt = 5.9079e-03; 79.5 %
+             [Mach = 1163.891265]
+> Writing file #796 (dbl) to disk...
+  [ 1.00 sec ]
+step:681000; t = 3.9817e+03; dt = 5.9080e-03; 79.6 %
+             [Mach = 954.059707]
+> Writing file #797 (dbl) to disk...
+  [ 0.00 sec ]
+step:682000; t = 3.9876e+03; dt = 5.9382e-03; 79.8 %
+             [Mach = 809.448179]
+> Writing file #798 (dbl) to disk...
+  [ 0.00 sec ]
+step:683000; t = 3.9936e+03; dt = 5.9706e-03; 79.9 %
+             [Mach = 702.932674]
+> Writing file #799 (dbl) to disk...
+  [ 1.00 sec ]
+step:684000; t = 3.9996e+03; dt = 5.9738e-03; 80.0 %
+             [Mach = 618.204371]
+> Writing file #800 (dbl) to disk...
+  [ 0.00 sec ]
+> Writing file #801 (dbl) to disk...
+  [ 0.00 sec ]
+step:685000; t = 4.0055e+03; dt = 5.9854e-03; 80.1 %
+             [Mach = 551.168815]
+> Writing file #802 (dbl) to disk...
+  [ 0.00 sec ]
+step:686000; t = 4.0115e+03; dt = 5.9902e-03; 80.2 %
+             [Mach = 495.763211]
+> Writing file #803 (dbl) to disk...
+  [ 1.00 sec ]
+step:687000; t = 4.0175e+03; dt = 6.0014e-03; 80.4 %
+             [Mach = 450.136846]
+> Writing file #804 (dbl) to disk...
+  [ 0.00 sec ]
+step:688000; t = 4.0235e+03; dt = 6.0158e-03; 80.5 %
+             [Mach = 412.782669]
+> Writing file #805 (dbl) to disk...
+  [ 0.00 sec ]
+step:689000; t = 4.0296e+03; dt = 6.0659e-03; 80.6 %
+             [Mach = 791.558221]
+> Writing file #806 (dbl) to disk...
+  [ 1.00 sec ]
+> Writing file #807 (dbl) to disk...
+  [ 0.00 sec ]
+step:690000; t = 4.0356e+03; dt = 6.0117e-03; 80.7 %
+             [Mach = 6905.834370]
+> Writing file #808 (dbl) to disk...
+  [ 0.00 sec ]
+step:691000; t = 4.0412e+03; dt = 5.7180e-03; 80.8 %
+             [Mach = 107682.677871]
+> Writing file #809 (dbl) to disk...
+  [ 0.00 sec ]
+step:692000; t = 4.0469e+03; dt = 5.7491e-03; 80.9 %
+             [Mach = 107828.522862]
+> Writing file #810 (dbl) to disk...
+  [ 0.00 sec ]
+step:693000; t = 4.0526e+03; dt = 5.7140e-03; 81.1 %
+             [Mach = 107918.356600]
+> Writing file #811 (dbl) to disk...
+  [ 1.00 sec ]
+step:694000; t = 4.0583e+03; dt = 5.7279e-03; 81.2 %
+             [Mach = 107959.297326]
+> Writing file #812 (dbl) to disk...
+  [ 0.00 sec ]
+step:695000; t = 4.0641e+03; dt = 5.7394e-03; 81.3 %
+             [Mach = 11369.795360]
+> Writing file #813 (dbl) to disk...
+  [ 0.00 sec ]
+step:696000; t = 4.0698e+03; dt = 5.7653e-03; 81.4 %
+             [Mach = 12173.039001]
+> Writing file #814 (dbl) to disk...
+  [ 0.00 sec ]
+> Writing file #815 (dbl) to disk...
+  [ 1.00 sec ]
+step:697000; t = 4.0756e+03; dt = 5.7857e-03; 81.5 %
+             [Mach = 108066.393369]
+> Writing file #816 (dbl) to disk...
+  [ 0.00 sec ]
+step:698000; t = 4.0814e+03; dt = 5.7947e-03; 81.6 %
+             [Mach = 108082.958552]
+> Writing file #817 (dbl) to disk...
+  [ 0.00 sec ]
+step:699000; t = 4.0872e+03; dt = 5.8127e-03; 81.7 %
+             [Mach = 108094.528128]
+> Writing file #818 (dbl) to disk...
+  [ 1.00 sec ]
+step:700000; t = 4.0930e+03; dt = 5.8266e-03; 81.9 %
+             [Mach = 108104.443615]
+> Writing file #819 (dbl) to disk...
+  [ 0.00 sec ]
+step:701000; t = 4.0988e+03; dt = 5.8414e-03; 82.0 %
+             [Mach = 108111.078434]
+> Writing file #820 (dbl) to disk...
+  [ 1.00 sec ]
+step:702000; t = 4.1047e+03; dt = 5.8523e-03; 82.1 %
+             [Mach = 108115.176049]
+> Writing file #821 (dbl) to disk...
+  [ 0.00 sec ]
+> Writing file #822 (dbl) to disk...
+  [ 1.00 sec ]
+step:703000; t = 4.1105e+03; dt = 5.8663e-03; 82.2 %
+             [Mach = 108117.446502]
+> Writing file #823 (dbl) to disk...
+  [ 0.00 sec ]
+step:704000; t = 4.1164e+03; dt = 5.8822e-03; 82.3 %
+             [Mach = 108118.174354]
+> Writing file #824 (dbl) to disk...
+  [ 1.00 sec ]
+step:705000; t = 4.1223e+03; dt = 5.8866e-03; 82.4 %
+             [Mach = 108117.526250]
+> Writing file #825 (dbl) to disk...
+  [ 0.00 sec ]
+step:706000; t = 4.1282e+03; dt = 5.8992e-03; 82.6 %
+             [Mach = 108115.621840]
+> Writing file #826 (dbl) to disk...
+  [ 0.00 sec ]
+step:707000; t = 4.1341e+03; dt = 5.9093e-03; 82.7 %
+             [Mach = 108112.513285]
+> Writing file #827 (dbl) to disk...
+  [ 1.00 sec ]
+> Writing file #828 (dbl) to disk...
+  [ 0.00 sec ]
+step:708000; t = 4.1400e+03; dt = 5.9047e-03; 82.8 %
+             [Mach = 3885.920079]
+> Writing file #829 (dbl) to disk...
+  [ 1.00 sec ]
+step:709000; t = 4.1459e+03; dt = 5.9122e-03; 82.9 %
+             [Mach = 1863.903079]
+> Writing file #830 (dbl) to disk...
+  [ 0.00 sec ]
+step:710000; t = 4.1518e+03; dt = 5.9188e-03; 83.0 %
+             [Mach = 1343.309463]
+> Writing file #831 (dbl) to disk...
+  [ 0.00 sec ]
+step:711000; t = 4.1577e+03; dt = 5.9182e-03; 83.2 %
+             [Mach = 1067.734992]
+> Writing file #832 (dbl) to disk...
+  [ 1.00 sec ]
+step:712000; t = 4.1637e+03; dt = 5.9348e-03; 83.3 %
+             [Mach = 889.180205]
+> Writing file #833 (dbl) to disk...
+  [ 0.00 sec ]
+step:713000; t = 4.1696e+03; dt = 5.9597e-03; 83.4 %
+             [Mach = 761.713915]
+> Writing file #834 (dbl) to disk...
+  [ 0.00 sec ]
+> Writing file #835 (dbl) to disk...
+  [ 1.00 sec ]
+step:714000; t = 4.1756e+03; dt = 5.9566e-03; 83.5 %
+             [Mach = 663.374615]
+> Writing file #836 (dbl) to disk...
+  [ 0.00 sec ]
+step:715000; t = 4.1815e+03; dt = 5.9585e-03; 83.6 %
+             [Mach = 584.913968]
+> Writing file #837 (dbl) to disk...
+  [ 0.00 sec ]
+step:716000; t = 4.1875e+03; dt = 5.9419e-03; 83.7 %
+             [Mach = 520.551866]
+> Writing file #838 (dbl) to disk...
+  [ 1.00 sec ]
+step:717000; t = 4.1934e+03; dt = 5.9455e-03; 83.9 %
+             [Mach = 466.328613]
+> Writing file #839 (dbl) to disk...
+  [ 0.00 sec ]
+step:718000; t = 4.1994e+03; dt = 5.9538e-03; 84.0 %
+             [Mach = 421.529894]
+> Writing file #840 (dbl) to disk...
+  [ 0.00 sec ]
+> Writing file #841 (dbl) to disk...
+  [ 0.00 sec ]
+step:719000; t = 4.2053e+03; dt = 6.0027e-03; 84.1 %
+             [Mach = 640.433805]
+> Writing file #842 (dbl) to disk...
+  [ 0.00 sec ]
+step:720000; t = 4.2114e+03; dt = 6.0161e-03; 84.2 %
+             [Mach = 5961.919822]
+> Writing file #843 (dbl) to disk...
+  [ 0.00 sec ]
+step:721000; t = 4.2169e+03; dt = 5.6814e-03; 84.3 %
+             [Mach = 107651.976333]
+> Writing file #844 (dbl) to disk...
+  [ 1.00 sec ]
+step:722000; t = 4.2226e+03; dt = 5.7011e-03; 84.5 %
+             [Mach = 107814.576887]
+> Writing file #845 (dbl) to disk...
+  [ 1.00 sec ]
+step:723000; t = 4.2283e+03; dt = 5.6504e-03; 84.6 %
+             [Mach = 107908.355467]
+> Writing file #846 (dbl) to disk...
+  [ 1.00 sec ]
+step:724000; t = 4.2339e+03; dt = 5.6826e-03; 84.7 %
+             [Mach = 107953.496213]
+> Writing file #847 (dbl) to disk...
+  [ 0.00 sec ]
+step:725000; t = 4.2396e+03; dt = 5.7000e-03; 84.8 %
+             [Mach = 107989.910921]
+> Writing file #848 (dbl) to disk...
+  [ 1.00 sec ]
+> Writing file #849 (dbl) to disk...
+  [ 0.00 sec ]
+step:726000; t = 4.2453e+03; dt = 5.7369e-03; 84.9 %
+             [Mach = 11357.764658]
+> Writing file #850 (dbl) to disk...
+  [ 0.00 sec ]
+step:727000; t = 4.2511e+03; dt = 5.7472e-03; 85.0 %
+             [Mach = 108061.154965]
+> Writing file #851 (dbl) to disk...
+  [ 1.00 sec ]
+step:728000; t = 4.2568e+03; dt = 5.7568e-03; 85.1 %
+             [Mach = 108078.126331]
+> Writing file #852 (dbl) to disk...
+  [ 0.00 sec ]
+step:729000; t = 4.2626e+03; dt = 5.7672e-03; 85.3 %
+             [Mach = 108091.074783]
+> Writing file #853 (dbl) to disk...
+  [ 0.00 sec ]
+step:730000; t = 4.2684e+03; dt = 5.7893e-03; 85.4 %
+             [Mach = 108100.785466]
+> Writing file #854 (dbl) to disk...
+  [ 0.00 sec ]
+step:731000; t = 4.2742e+03; dt = 5.8024e-03; 85.5 %
+             [Mach = 108107.402546]
+> Writing file #855 (dbl) to disk...
+  [ 0.00 sec ]
+step:732000; t = 4.2800e+03; dt = 5.8195e-03; 85.6 %
+             [Mach = 108111.721469]
+> Writing file #856 (dbl) to disk...
+  [ 0.00 sec ]
+> Writing file #857 (dbl) to disk...
+  [ 1.00 sec ]
+step:733000; t = 4.2858e+03; dt = 5.8300e-03; 85.7 %
+             [Mach = 108114.111696]
+> Writing file #858 (dbl) to disk...
+  [ 1.00 sec ]
+step:734000; t = 4.2916e+03; dt = 5.8378e-03; 85.8 %
+             [Mach = 108114.905213]
+> Writing file #859 (dbl) to disk...
+  [ 1.00 sec ]
+step:735000; t = 4.2975e+03; dt = 5.8457e-03; 85.9 %
+             [Mach = 108114.292927]
+> Writing file #860 (dbl) to disk...
+  [ 1.00 sec ]
+step:736000; t = 4.3033e+03; dt = 5.8563e-03; 86.1 %
+             [Mach = 108112.329145]
+> Writing file #861 (dbl) to disk...
+  [ 1.00 sec ]
+step:737000; t = 4.3092e+03; dt = 5.8720e-03; 86.2 %
+             [Mach = 108109.098899]
+> Writing file #862 (dbl) to disk...
+  [ 1.00 sec ]
+> Writing file #863 (dbl) to disk...
+  [ 1.00 sec ]
+step:738000; t = 4.3151e+03; dt = 5.8776e-03; 86.3 %
+             [Mach = 2517.011827]
+> Writing file #864 (dbl) to disk...
+  [ 1.00 sec ]
+step:739000; t = 4.3209e+03; dt = 5.8779e-03; 86.4 %
+             [Mach = 1589.466455]
+> Writing file #865 (dbl) to disk...
+  [ 0.00 sec ]
+step:740000; t = 4.3268e+03; dt = 5.8895e-03; 86.5 %
+             [Mach = 1213.141445]
+> Writing file #866 (dbl) to disk...
+  [ 0.00 sec ]
+step:741000; t = 4.3327e+03; dt = 5.9024e-03; 86.7 %
+             [Mach = 992.524532]
+> Writing file #867 (dbl) to disk...
+  [ 0.00 sec ]
+step:742000; t = 4.3386e+03; dt = 5.9191e-03; 86.8 %
+             [Mach = 841.163598]
+> Writing file #868 (dbl) to disk...
+  [ 0.00 sec ]
+step:743000; t = 4.3446e+03; dt = 5.9673e-03; 86.9 %
+             [Mach = 729.336556]
+> Writing file #869 (dbl) to disk...
+  [ 0.00 sec ]
+> Writing file #870 (dbl) to disk...
+  [ 1.00 sec ]
+step:744000; t = 4.3505e+03; dt = 5.9752e-03; 87.0 %
+             [Mach = 641.348641]
+> Writing file #871 (dbl) to disk...
+  [ 0.00 sec ]
+step:745000; t = 4.3565e+03; dt = 5.9868e-03; 87.1 %
+             [Mach = 571.815739]
+> Writing file #872 (dbl) to disk...
+  [ 0.00 sec ]
+step:746000; t = 4.3625e+03; dt = 5.9852e-03; 87.3 %
+             [Mach = 514.739215]
+> Writing file #873 (dbl) to disk...
+  [ 0.00 sec ]
+step:747000; t = 4.3685e+03; dt = 5.9949e-03; 87.4 %
+             [Mach = 467.445281]
+> Writing file #874 (dbl) to disk...
+  [ 1.00 sec ]
+step:748000; t = 4.3745e+03; dt = 6.0068e-03; 87.5 %
+             [Mach = 428.439606]
+> Writing file #875 (dbl) to disk...
+  [ 0.00 sec ]
+> Writing file #876 (dbl) to disk...
+  [ 0.00 sec ]
+step:749000; t = 4.3805e+03; dt = 6.0605e-03; 87.6 %
+             [Mach = 562.209442]
+> Writing file #877 (dbl) to disk...
+  [ 1.00 sec ]
+step:750000; t = 4.3866e+03; dt = 6.0390e-03; 87.7 %
+             [Mach = 5199.327592]
+> Writing file #878 (dbl) to disk...
+  [ 0.00 sec ]
+step:751000; t = 4.3922e+03; dt = 5.7243e-03; 87.8 %
+             [Mach = 107639.631713]
+> Writing file #879 (dbl) to disk...
+  [ 0.00 sec ]
+step:752000; t = 4.3979e+03; dt = 5.7403e-03; 88.0 %
+             [Mach = 107808.816265]
+> Writing file #880 (dbl) to disk...
+  [ 1.00 sec ]
+step:753000; t = 4.4037e+03; dt = 5.7063e-03; 88.1 %
+             [Mach = 107904.419593]
+> Writing file #881 (dbl) to disk...
+  [ 0.00 sec ]
+step:754000; t = 4.4094e+03; dt = 5.7188e-03; 88.2 %
+             [Mach = 11393.644707]
+> Writing file #882 (dbl) to disk...
+  [ 0.00 sec ]
+> Writing file #883 (dbl) to disk...
+  [ 0.00 sec ]
+step:755000; t = 4.4151e+03; dt = 5.7279e-03; 88.3 %
+             [Mach = 107986.596491]
+> Writing file #884 (dbl) to disk...
+  [ 1.00 sec ]
+step:756000; t = 4.4208e+03; dt = 5.7585e-03; 88.4 %
+             [Mach = 108037.227277]
+> Writing file #885 (dbl) to disk...
+  [ 0.00 sec ]
+step:757000; t = 4.4266e+03; dt = 5.7765e-03; 88.5 %
+             [Mach = 108060.056518]
+> Writing file #886 (dbl) to disk...
+  [ 0.00 sec ]
+step:758000; t = 4.4324e+03; dt = 5.7834e-03; 88.6 %
+             [Mach = 108077.220447]
+> Writing file #887 (dbl) to disk...
+  [ 0.00 sec ]
+step:759000; t = 4.4382e+03; dt = 5.7970e-03; 88.8 %
+             [Mach = 108089.211771]
+> Writing file #888 (dbl) to disk...
+  [ 0.00 sec ]
+step:760000; t = 4.4440e+03; dt = 5.8168e-03; 88.9 %
+             [Mach = 108099.512798]
+> Writing file #889 (dbl) to disk...
+  [ 0.00 sec ]
+step:761000; t = 4.4498e+03; dt = 5.8382e-03; 89.0 %
+             [Mach = 108106.459624]
+> Writing file #890 (dbl) to disk...
+  [ 1.00 sec ]
+> Writing file #891 (dbl) to disk...
+  [ 0.00 sec ]
+step:762000; t = 4.4557e+03; dt = 5.8544e-03; 89.1 %
+             [Mach = 108110.833259]
+> Writing file #892 (dbl) to disk...
+  [ 0.00 sec ]
+step:763000; t = 4.4615e+03; dt = 5.8655e-03; 89.2 %
+             [Mach = 108113.320676]
+> Writing file #893 (dbl) to disk...
+  [ 0.00 sec ]
+step:764000; t = 4.4674e+03; dt = 5.8717e-03; 89.3 %
+             [Mach = 108114.233085]
+> Writing file #894 (dbl) to disk...
+  [ 0.00 sec ]
+step:765000; t = 4.4733e+03; dt = 5.8696e-03; 89.5 %
+             [Mach = 108113.737192]
+> Writing file #895 (dbl) to disk...
+  [ 0.00 sec ]
+step:766000; t = 4.4791e+03; dt = 5.8778e-03; 89.6 %
+             [Mach = 108111.953053]
+> Writing file #896 (dbl) to disk...
+  [ 0.00 sec ]
+> Writing file #897 (dbl) to disk...
+  [ 0.00 sec ]
+step:767000; t = 4.4850e+03; dt = 5.8915e-03; 89.7 %
+             [Mach = 108108.962814]
+> Writing file #898 (dbl) to disk...
+  [ 0.00 sec ]
+step:768000; t = 4.4909e+03; dt = 5.8972e-03; 89.8 %
+             [Mach = 3521.493535]
+> Writing file #899 (dbl) to disk...
+  [ 0.00 sec ]
+step:769000; t = 4.4968e+03; dt = 5.8992e-03; 89.9 %
+             [Mach = 1811.897165]
+> Writing file #900 (dbl) to disk...
+  [ 0.00 sec ]
+step:770000; t = 4.5027e+03; dt = 5.9036e-03; 90.1 %
+             [Mach = 1328.755716]
+> Writing file #901 (dbl) to disk...
+  [ 1.00 sec ]
+step:771000; t = 4.5086e+03; dt = 5.9063e-03; 90.2 %
+             [Mach = 1063.096372]
+> Writing file #902 (dbl) to disk...
+  [ 0.00 sec ]
+step:772000; t = 4.5145e+03; dt = 5.9196e-03; 90.3 %
+             [Mach = 893.442188]
+> Writing file #903 (dbl) to disk...
+  [ 0.00 sec ]
+> Writing file #904 (dbl) to disk...
+  [ 0.00 sec ]
+step:773000; t = 4.5205e+03; dt = 5.9523e-03; 90.4 %
+             [Mach = 770.720049]
+> Writing file #905 (dbl) to disk...
+  [ 0.00 sec ]
+step:774000; t = 4.5264e+03; dt = 5.9630e-03; 90.5 %
+             [Mach = 676.181950]
+> Writing file #906 (dbl) to disk...
+  [ 1.00 sec ]
+step:775000; t = 4.5324e+03; dt = 5.9918e-03; 90.6 %
+             [Mach = 600.444652]
+> Writing file #907 (dbl) to disk...
+  [ 1.00 sec ]
+step:776000; t = 4.5384e+03; dt = 5.9850e-03; 90.8 %
+             [Mach = 539.341192]
+> Writing file #908 (dbl) to disk...
+  [ 0.00 sec ]
+step:777000; t = 4.5444e+03; dt = 5.9860e-03; 90.9 %
+             [Mach = 488.204638]
+> Writing file #909 (dbl) to disk...
+  [ 0.00 sec ]
+> Writing file #910 (dbl) to disk...
+  [ 1.00 sec ]
+step:778000; t = 4.5504e+03; dt = 6.0010e-03; 91.0 %
+             [Mach = 446.336512]
+> Writing file #911 (dbl) to disk...
+  [ 0.00 sec ]
+step:779000; t = 4.5564e+03; dt = 6.0565e-03; 91.1 %
+             [Mach = 1188.768274]
+> Writing file #912 (dbl) to disk...
+  [ 0.00 sec ]
+step:780000; t = 4.5624e+03; dt = 6.0792e-03; 91.2 %
+             [Mach = 5974.670357]
+> Writing file #913 (dbl) to disk...
+  [ 0.00 sec ]
+step:781000; t = 4.5681e+03; dt = 5.7196e-03; 91.4 %
+             [Mach = 107650.176759]
+> Writing file #914 (dbl) to disk...
+  [ 0.00 sec ]
+step:782000; t = 4.5738e+03; dt = 5.7278e-03; 91.5 %
+             [Mach = 107817.362655]
+> Writing file #915 (dbl) to disk...
+  [ 0.00 sec ]
+step:783000; t = 4.5795e+03; dt = 5.6901e-03; 91.6 %
+             [Mach = 107906.840286]
+> Writing file #916 (dbl) to disk...
+  [ 1.00 sec ]
+> Writing file #917 (dbl) to disk...
+  [ 1.00 sec ]
+step:784000; t = 4.5852e+03; dt = 5.7118e-03; 91.7 %
+             [Mach = 11392.999229]
+> Writing file #918 (dbl) to disk...
+  [ 1.00 sec ]
+step:785000; t = 4.5909e+03; dt = 5.7249e-03; 91.8 %
+             [Mach = 107990.372327]
+> Writing file #919 (dbl) to disk...
+  [ 0.00 sec ]
+step:786000; t = 4.5966e+03; dt = 5.7507e-03; 91.9 %
+             [Mach = 11358.263424]
+> Writing file #920 (dbl) to disk...
+  [ 0.00 sec ]
+step:787000; t = 4.6024e+03; dt = 5.7643e-03; 92.0 %
+             [Mach = 108060.149636]
+> Writing file #921 (dbl) to disk...
+  [ 0.00 sec ]
+step:788000; t = 4.6082e+03; dt = 5.7719e-03; 92.2 %
+             [Mach = 108077.069693]
+> Writing file #922 (dbl) to disk...
+  [ 1.00 sec ]
+step:789000; t = 4.6139e+03; dt = 5.7808e-03; 92.3 %
+             [Mach = 108089.771614]
+> Writing file #923 (dbl) to disk...
+  [ 1.00 sec ]
+step:790000; t = 4.6197e+03; dt = 5.8062e-03; 92.4 %
+             [Mach = 108099.073909]
+> Writing file #924 (dbl) to disk...
+  [ 1.00 sec ]
+> Writing file #925 (dbl) to disk...
+  [ 0.00 sec ]
+step:791000; t = 4.6256e+03; dt = 5.8436e-03; 92.5 %
+             [Mach = 108105.923085]
+> Writing file #926 (dbl) to disk...
+  [ 0.00 sec ]
+step:792000; t = 4.6314e+03; dt = 5.8549e-03; 92.6 %
+             [Mach = 108110.232206]
+> Writing file #927 (dbl) to disk...
+  [ 0.00 sec ]
+step:793000; t = 4.6373e+03; dt = 5.8539e-03; 92.7 %
+             [Mach = 108112.639913]
+> Writing file #928 (dbl) to disk...
+  [ 1.00 sec ]
+step:794000; t = 4.6431e+03; dt = 5.8553e-03; 92.9 %
+             [Mach = 108113.450382]
+> Writing file #929 (dbl) to disk...
+  [ 0.00 sec ]
+step:795000; t = 4.6490e+03; dt = 5.8524e-03; 93.0 %
+             [Mach = 108112.859436]
+> Writing file #930 (dbl) to disk...
+  [ 0.00 sec ]
+step:796000; t = 4.6548e+03; dt = 5.8541e-03; 93.1 %
+             [Mach = 108110.947265]
+> Writing file #931 (dbl) to disk...
+  [ 0.00 sec ]
+> Writing file #932 (dbl) to disk...
+  [ 0.00 sec ]
+step:797000; t = 4.6607e+03; dt = 5.8459e-03; 93.2 %
+             [Mach = 108107.785756]
+> Writing file #933 (dbl) to disk...
+  [ 1.00 sec ]
+step:798000; t = 4.6665e+03; dt = 5.8515e-03; 93.3 %
+             [Mach = 2898.467028]
+> Writing file #934 (dbl) to disk...
+  [ 0.00 sec ]
+step:799000; t = 4.6724e+03; dt = 5.8667e-03; 93.4 %
+             [Mach = 1693.267699]
+> Writing file #935 (dbl) to disk...
+  [ 0.00 sec ]
+step:800000; t = 4.6782e+03; dt = 5.8732e-03; 93.6 %
+             [Mach = 1273.581766]
+> Writing file #936 (dbl) to disk...
+  [ 0.00 sec ]
+step:801000; t = 4.6841e+03; dt = 5.8819e-03; 93.7 %
+             [Mach = 1036.883291]
+> Writing file #937 (dbl) to disk...
+  [ 1.00 sec ]
+> Writing file #938 (dbl) to disk...
+  [ 0.00 sec ]
+step:802000; t = 4.6900e+03; dt = 5.8956e-03; 93.8 %
+             [Mach = 880.508981]
+> Writing file #939 (dbl) to disk...
+  [ 0.00 sec ]
+step:803000; t = 4.6959e+03; dt = 5.9229e-03; 93.9 %
+             [Mach = 765.497702]
+> Writing file #940 (dbl) to disk...
+  [ 1.00 sec ]
+step:804000; t = 4.7019e+03; dt = 5.9572e-03; 94.0 %
+             [Mach = 675.857851]
+> Writing file #941 (dbl) to disk...
+  [ 0.00 sec ]
+step:805000; t = 4.7078e+03; dt = 5.9882e-03; 94.2 %
+             [Mach = 603.387502]
+> Writing file #942 (dbl) to disk...
+  [ 1.00 sec ]
+step:806000; t = 4.7138e+03; dt = 5.9840e-03; 94.3 %
+             [Mach = 542.995094]
+> Writing file #943 (dbl) to disk...
+  [ 0.00 sec ]
+step:807000; t = 4.7198e+03; dt = 5.9893e-03; 94.4 %
+             [Mach = 492.863938]
+> Writing file #944 (dbl) to disk...
+  [ 1.00 sec ]
+> Writing file #945 (dbl) to disk...
+  [ 0.00 sec ]
+step:808000; t = 4.7258e+03; dt = 5.9923e-03; 94.5 %
+             [Mach = 450.825872]
+> Writing file #946 (dbl) to disk...
+  [ 0.00 sec ]
+step:809000; t = 4.7318e+03; dt = 6.0452e-03; 94.6 %
+             [Mach = 573.359271]
+> Writing file #947 (dbl) to disk...
+  [ 1.00 sec ]
+step:810000; t = 4.7379e+03; dt = 6.0224e-03; 94.8 %
+             [Mach = 4786.199942]
+> Writing file #948 (dbl) to disk...
+  [ 0.00 sec ]
+step:811000; t = 4.7435e+03; dt = 5.7230e-03; 94.9 %
+             [Mach = 107629.436382]
+> Writing file #949 (dbl) to disk...
+  [ 0.00 sec ]
+step:812000; t = 4.7492e+03; dt = 5.7213e-03; 95.0 %
+             [Mach = 107781.691412]
+> Writing file #950 (dbl) to disk...
+  [ 0.00 sec ]
+step:813000; t = 4.7549e+03; dt = 5.6848e-03; 95.1 %
+             [Mach = 107901.170142]
+> Writing file #951 (dbl) to disk...
+  [ 0.00 sec ]
+> Writing file #952 (dbl) to disk...
+  [ 0.00 sec ]
+step:814000; t = 4.7606e+03; dt = 5.7056e-03; 95.2 %
+             [Mach = 107959.510506]
+> Writing file #953 (dbl) to disk...
+  [ 1.00 sec ]
+step:815000; t = 4.7663e+03; dt = 5.7109e-03; 95.3 %
+             [Mach = 107986.742013]
+> Writing file #954 (dbl) to disk...
+  [ 1.00 sec ]
+step:816000; t = 4.7720e+03; dt = 5.7375e-03; 95.4 %
+             [Mach = 11359.879792]
+> Writing file #955 (dbl) to disk...
+  [ 0.00 sec ]
+step:817000; t = 4.7778e+03; dt = 5.7454e-03; 95.6 %
+             [Mach = 108057.305115]
+> Writing file #956 (dbl) to disk...
+  [ 0.00 sec ]
+step:818000; t = 4.7835e+03; dt = 5.7502e-03; 95.7 %
+             [Mach = 108074.653468]
+> Writing file #957 (dbl) to disk...
+  [ 1.00 sec ]
+step:819000; t = 4.7893e+03; dt = 5.7623e-03; 95.8 %
+             [Mach = 108086.771803]
+> Writing file #958 (dbl) to disk...
+  [ 0.00 sec ]
+> Writing file #959 (dbl) to disk...
+  [ 0.00 sec ]
+step:820000; t = 4.7951e+03; dt = 5.7814e-03; 95.9 %
+             [Mach = 108097.199390]
+> Writing file #960 (dbl) to disk...
+  [ 1.00 sec ]
+step:821000; t = 4.8009e+03; dt = 5.7987e-03; 96.0 %
+             [Mach = 108104.289840]
+> Writing file #961 (dbl) to disk...
+  [ 0.00 sec ]
+step:822000; t = 4.8067e+03; dt = 5.8321e-03; 96.1 %
+             [Mach = 108108.781061]
+> Writing file #962 (dbl) to disk...
+  [ 0.00 sec ]
+step:823000; t = 4.8125e+03; dt = 5.8531e-03; 96.3 %
+             [Mach = 108111.381502]
+> Writing file #963 (dbl) to disk...
+  [ 0.00 sec ]
+step:824000; t = 4.8184e+03; dt = 5.8600e-03; 96.4 %
+             [Mach = 108112.351086]
+> Writing file #964 (dbl) to disk...
+  [ 1.00 sec ]
+step:825000; t = 4.8242e+03; dt = 5.8560e-03; 96.5 %
+             [Mach = 108111.898876]
+> Writing file #965 (dbl) to disk...
+  [ 0.00 sec ]
+> Writing file #966 (dbl) to disk...
+  [ 1.00 sec ]
+step:826000; t = 4.8301e+03; dt = 5.8615e-03; 96.6 %
+             [Mach = 108110.157936]
+> Writing file #967 (dbl) to disk...
+  [ 0.00 sec ]
+step:827000; t = 4.8360e+03; dt = 5.8623e-03; 96.7 %
+             [Mach = 108107.164403]
+> Writing file #968 (dbl) to disk...
+  [ 1.00 sec ]
+step:828000; t = 4.8418e+03; dt = 5.8587e-03; 96.8 %
+             [Mach = 3901.647388]
+> Writing file #969 (dbl) to disk...
+  [ 0.00 sec ]
+step:829000; t = 4.8477e+03; dt = 5.8681e-03; 97.0 %
+             [Mach = 1870.935152]
+> Writing file #970 (dbl) to disk...
+  [ 1.00 sec ]
+step:830000; t = 4.8536e+03; dt = 5.8811e-03; 97.1 %
+             [Mach = 1360.918998]
+> Writing file #971 (dbl) to disk...
+  [ 0.00 sec ]
+step:831000; t = 4.8594e+03; dt = 5.8900e-03; 97.2 %
+             [Mach = 1085.938380]
+> Writing file #972 (dbl) to disk...
+  [ 1.00 sec ]
+> Writing file #973 (dbl) to disk...
+  [ 0.00 sec ]
+step:832000; t = 4.8653e+03; dt = 5.9018e-03; 97.3 %
+             [Mach = 910.050061]
+> Writing file #974 (dbl) to disk...
+  [ 0.00 sec ]
+step:833000; t = 4.8712e+03; dt = 5.9165e-03; 97.4 %
+             [Mach = 785.588692]
+> Writing file #975 (dbl) to disk...
+  [ 1.00 sec ]
+step:834000; t = 4.8772e+03; dt = 5.9495e-03; 97.5 %
+             [Mach = 690.220839]
+> Writing file #976 (dbl) to disk...
+  [ 0.00 sec ]
+step:835000; t = 4.8831e+03; dt = 5.9658e-03; 97.7 %
+             [Mach = 615.003242]
+> Writing file #977 (dbl) to disk...
+  [ 0.00 sec ]
+step:836000; t = 4.8891e+03; dt = 5.9836e-03; 97.8 %
+             [Mach = 554.205226]
+> Writing file #978 (dbl) to disk...
+  [ 0.00 sec ]
+> Writing file #979 (dbl) to disk...
+  [ 0.00 sec ]
+step:837000; t = 4.8951e+03; dt = 6.0096e-03; 97.9 %
+             [Mach = 502.756713]
+> Writing file #980 (dbl) to disk...
+  [ 0.00 sec ]
+step:838000; t = 4.9011e+03; dt = 6.0206e-03; 98.0 %
+             [Mach = 460.000893]
+> Writing file #981 (dbl) to disk...
+  [ 1.00 sec ]
+step:839000; t = 4.9071e+03; dt = 6.0264e-03; 98.1 %
+             [Mach = 465.244491]
+> Writing file #982 (dbl) to disk...
+  [ 0.00 sec ]
+step:840000; t = 4.9132e+03; dt = 6.0518e-03; 98.3 %
+             [Mach = 3214.426849]
+> Writing file #983 (dbl) to disk...
+  [ 0.00 sec ]
+step:841000; t = 4.9190e+03; dt = 5.4101e-03; 98.4 %
+             [Mach = 106728.094662]
+> Writing file #984 (dbl) to disk...
+  [ 1.00 sec ]
+step:842000; t = 4.9247e+03; dt = 5.7265e-03; 98.5 %
+             [Mach = 107762.432785]
+> Writing file #985 (dbl) to disk...
+  [ 0.00 sec ]
+> Writing file #986 (dbl) to disk...
+  [ 0.00 sec ]
+step:843000; t = 4.9304e+03; dt = 5.6894e-03; 98.6 %
+             [Mach = 107877.410607]
+> Writing file #987 (dbl) to disk...
+  [ 0.00 sec ]
+step:844000; t = 4.9361e+03; dt = 5.6969e-03; 98.7 %
+             [Mach = 107942.818626]
+> Writing file #988 (dbl) to disk...
+  [ 0.00 sec ]
+step:845000; t = 4.9418e+03; dt = 5.7129e-03; 98.8 %
+             [Mach = 107974.971227]
+> Writing file #989 (dbl) to disk...
+  [ 1.00 sec ]
+step:846000; t = 4.9475e+03; dt = 5.7298e-03; 98.9 %
+             [Mach = 11365.372151]
+> Writing file #990 (dbl) to disk...
+  [ 0.00 sec ]
+step:847000; t = 4.9532e+03; dt = 5.7683e-03; 99.1 %
+             [Mach = 108048.286218]
+> Writing file #991 (dbl) to disk...
+  [ 0.00 sec ]
+step:848000; t = 4.9590e+03; dt = 5.7827e-03; 99.2 %
+             [Mach = 108066.555807]
+> Writing file #992 (dbl) to disk...
+  [ 1.00 sec ]
+step:849000; t = 4.9648e+03; dt = 5.7963e-03; 99.3 %
+             [Mach = 108080.110519]
+> Writing file #993 (dbl) to disk...
+  [ 0.00 sec ]
+> Writing file #994 (dbl) to disk...
+  [ 0.00 sec ]
+step:850000; t = 4.9706e+03; dt = 5.8047e-03; 99.4 %
+             [Mach = 108090.746144]
+> Writing file #995 (dbl) to disk...
+  [ 0.00 sec ]
+step:851000; t = 4.9764e+03; dt = 5.8168e-03; 99.5 %
+             [Mach = 108098.514675]
+> Writing file #996 (dbl) to disk...
+  [ 0.00 sec ]
+step:852000; t = 4.9822e+03; dt = 5.8329e-03; 99.6 %
+             [Mach = 108103.562578]
+> Writing file #997 (dbl) to disk...
+  [ 0.00 sec ]
+step:853000; t = 4.9881e+03; dt = 5.8380e-03; 99.8 %
+             [Mach = 108106.670887]
+> Writing file #998 (dbl) to disk...
+  [ 0.00 sec ]
+step:854000; t = 4.9939e+03; dt = 5.8479e-03; 99.9 %
+             [Mach = 108108.118161]
+> Writing file #999 (dbl) to disk...
+  [ 0.00 sec ]
+step:855000; t = 4.9997e+03; dt = 5.8428e-03; 100.0 %
+             [Mach = 108108.159003]
+> Writing file #1000 (dbl) to disk...
+  [ 0.00 sec ]
+
+> Total allocated memory    2.07 Mb (proc #0)
+> Elapsed time              0d:3h:4m:32s
+> Average time/step         1.29e-02  (sec)  
+> Local time                Sun Dec 27 07:24:00 2026
+> Done
