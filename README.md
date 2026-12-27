@@ -242,8 +242,7 @@ The options can be limited to one or several of these groups:
 python analysis.py --all --steps <i>group</i>
 </pre>
 
-Plots that only make sense for one group are defined in a file with its name in the main directory
-and are added to the plots of its runs and comparisons.
+Some plots need certain data or settings and are only drawn if at least one of the runs has them.
 
 > *The columns of the budget output files and the options of the analysis are described with the
 > [baseline](https://github.com/fritzali/notes/tree/main/CAMK/PLUTO/BASELINE) of the internship.
