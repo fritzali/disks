@@ -448,6 +448,62 @@ static void DiskSource (const Data *d, Grid *grid)
 }
 
 /* ************************************************************** */
+#define TRC_UP (TRC + 1)   // second tracer, disc gas that was above the plane at TPUSH
+
+static void DiskPush (const Data *d, Grid *grid)
+/* cfa--one vertical push of the disc at the time TPUSH, since nothing else
+   breaks the symmetry of the two halves. Each ring moves up or down as a
+   whole, with a sum of waves in ln(r) between r = 6 and 30. Amplitudes and
+   phases are fixed numbers, so the push is the same for any number of
+   processes. Its rms is PUSH times the sound speed h Omega of the steady
+   disc, 0 switches it off. At the same time the disc gas above the plane is
+   marked with TRC_UP, which has no effect on the gas. A restart after TPUSH
+   does not repeat either of them. */
+{
+  static int armed = 0;
+  static const double amp[21] = {0.105, 0.100, 0.274, -0.163, 0.110, 0.009, -0.223,
+    -0.146, 0.012, -0.237, 0.002, 0.392, -0.821, -0.053, 0.065, -0.037, -0.337,
+    0.619, 0.201, -0.499, 0.033};
+  static const double pha[21] = {5.972, 5.960, 2.660, 2.571, 0.173, 3.381, 4.954,
+    2.849, 2.533, 1.648, 1.762, 6.162, 4.554, 1.740, 6.094, 0.728, 4.880, 5.763,
+    3.321, 0.392, 5.357};
+  int    i, j, k, n;
+  double *r = grid->x[IDIR], *th = grid->x[JDIR], x, w, q, rcyl, cs;
+  RBox   box;
+
+  if (g_time < g_inputParam[TPUSH]) {
+    armed = 1;
+    return;
+  }
+  if (!armed) return;
+  armed = 0;
+
+  TOT_LOOP(k, j, i) {
+    d->Vc[TRC_UP][k][j][i] = (th[j] < 0.5 * CONST_PI) ? d->Vc[TRC][k][j][i] : 0.0;
+    d->Uc[k][j][i][TRC_UP] = d->Vc[RHO][k][j][i] * d->Vc[TRC_UP][k][j][i];
+  }
+  print ("> Disc gas above the plane marked at t = %f\n", g_time);
+
+  if (g_inputParam[PUSH] == 0.0) return;
+  print ("> Vertical push of the disc at t = %f\n", g_time);
+
+  TOT_LOOP(k, j, i) {
+    if (r[i] <= 6.0 || r[i] >= 30.0) continue;
+    q = MIN(MAX(d->Vc[TRC][k][j][i], 0.0), 1.0);
+    rcyl = r[i] * sin(th[j]);
+    if (q <= 0.0 || rcyl <= 6.0) continue;
+
+    x = log(r[i] / 6.0) / log(5.0);
+    for (n = 0, w = 0.0; n < 21; n++) w += amp[n] * cos(2.0 * CONST_PI * n * x + pha[n]);
+    w *= MIN((r[i] - 6.0) / 0.5, 1.0) * MIN((30.0 - r[i]) / 3.0, 1.0);
+    cs = DiskHeight(rcyl) / (sqrt(rcyl) * (rcyl - 2.0));
+    d->Vc[VX2][k][j][i] += g_inputParam[PUSH] * cs * w * q;
+    RBoxDefine(i, i, j, j, k, k, CENTER, &box);
+    PrimToCons3D(d->Vc, d->Uc, &box, grid);
+  }
+}
+
+/* ************************************************************** */
 static void ViscousHeating (const Data *d, Grid *grid)
 /* cfa--volume integral of Phi = 2 nu1 (e:e - (div v)^2/3) over one
    step, e the strain rate in spherical coordinates (axisymmetric),
@@ -524,6 +580,7 @@ void Init (double *v, double x1, double x2, double x3)
     v[PRS] = pc;
     v[TRC] = 0.0;     /* Track the corona */
   }
+  v[TRC_UP] = 0.0;    // set later in DiskPush
 
 #if PHYSICS == MHD
 #if BACKGROUND_FIELD == YES
@@ -719,6 +776,7 @@ to PrimToCons3D() --see bottom of page 51 Userguide */
         if (x2[j] < 0.5 * CONST_PI - atan(3.0 * g_inputParam[EPS]) ||
             x2[j] > 0.5 * CONST_PI + atan(3.0 * g_inputParam[EPS])) {
           d->Vc[TRC][k][j][i] = 0.0;
+          d->Vc[TRC_UP][k][j][i] = 0.0;
         }
 
         if (in_dom) {
@@ -746,6 +804,7 @@ to PrimToCons3D() --see bottom of page 51 Userguide */
     }
 
     if (g_intStage == 1) DiskSource(d, grid);
+    if (g_intStage == 1) DiskPush(d, grid);
     PassiveZone(d, grid);
   }
 
@@ -761,6 +820,7 @@ to PrimToCons3D() --see bottom of page 51 Userguide */
         d->Vc[VX2][k][j][i] = d->Vc[VX2][k][j][IBEG];
         d->Vc[VX3][k][j][i] = d->Vc[VX3][k][j][IBEG];
         d->Vc[TRC][k][j][i] = d->Vc[TRC][k][j][IBEG];
+        d->Vc[TRC_UP][k][j][i] = d->Vc[TRC_UP][k][j][IBEG];
 
 #if PHYSICS == MHD
         d->Vc[BX1][k][j][i] = d->Vc[BX1][k][j][IBEG];
@@ -795,6 +855,7 @@ to PrimToCons3D() --see bottom of page 51 Userguide */
         d->Vc[RHO][k][j][i] = d->Vc[RHO][k][j][IBEG];
         d->Vc[PRS][k][j][i] = d->Vc[PRS][k][j][IBEG];
         d->Vc[TRC][k][j][i] = 0.0;
+        d->Vc[TRC_UP][k][j][i] = 0.0;
 
         d->Vc[VX1][k][j][i] = 0.0;
         d->Vc[VX2][k][j][i] = 0.0;
@@ -835,6 +896,7 @@ to PrimToCons3D() --see bottom of page 51 Userguide */
           d->Vc[VX2][k][j][i] = 0.0;
           d->Vc[VX3][k][j][i] = 0.0;
           d->Vc[TRC][k][j][i] = 0.0;
+          d->Vc[TRC_UP][k][j][i] = 0.0;
         }
 
 #if RADIATION

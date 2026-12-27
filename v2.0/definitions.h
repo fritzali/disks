@@ -5,9 +5,9 @@
 #define  COOLING                        NO
 #define  RECONSTRUCTION                 LINEAR
 #define  TIME_STEPPING                  RK2
-#define  NTRACER                        1
+#define  NTRACER                        2
 #define  PARTICLES                      NO
-#define  USER_DEF_PARAMETERS            17
+#define  USER_DEF_PARAMETERS            19
 
 /* -- physics dependent declarations -- */
 
@@ -39,6 +39,8 @@
 #define  MDOTS                          14
 #define  RING1                          15
 #define  RING2                          16
+#define  PUSH                           17
+#define  TPUSH                          18
 
 /* [Beg] user-defined constants (do not change this line) */
 
