@@ -171,6 +171,13 @@ over the same time as a reference.
   - accretion rate and waves within 10 gravitational radii are the same in all three runs
   - waves further out become weaker with the response, so they depend on the viscosity
   - density becomes uneven from cell to cell in `u3.1` and long runs need a smoother response
+- **`u5`** Longer Evolution
+  - compares the first fifth of `v1.7` with longer runs of `u2.1` and `u4.1`
+  - `u5.0` is this part of `v1.7` and `u5.1` has 302 instead of 151 cells
+  - `u5.2` has 302 cells too, but a viscosity parameter of 0.1 instead of 0.5
+  - rings of `u5.1` stay regular until the end and do not break up as in the finer `u2.2`
+  - waves of `u5.1` beyond 12 gravitational radii take about a third longer than the inner ones
+  - broken rings of `u5.2` become regular again, while new waves further out are still growing
 
 #### Planned
 
@@ -179,11 +186,6 @@ over the same time as a reference.
   - `u4.0` is the same as `u2.1` while `u4.1` has 302 and `u4.2` 604 cells
   - waves may develop more slowly, so `u5` follows them for a longer time
   - tests whether the waves survive and whether their rings need even finer cells
-- **`u5`** Longer Evolution
-  - compares the first fifth of `v1.7` with longer runs of `u2.1` and `u4.1`
-  - `u5.0` is this part of `v1.7` and `u5.1` has 302 instead of 151 cells
-  - `u5.2` has 302 cells too, but a viscosity parameter of 0.1 instead of 0.5
-  - tests whether the waves settle and whether broken rings become regular again
 - **`u6`** Wave Origin
   - starts from `u2.1` as the inner waves do not need a viscosity that follows the disk
   - finds where the disk waves arise and what feeds them with energy
