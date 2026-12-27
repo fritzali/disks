@@ -178,7 +178,7 @@ over the same time as a reference.
 
 ### Usage
 
-The makefiles expect PLUTO 4.4 Patch 4 in the main directory, for example as a link:
+The makefiles expect PLUTO 4.4 Patch 4 in the main directory, which can be a link:
 
 <pre>
 ln -s <i>path</i>/PLUTO PLUTO
@@ -200,7 +200,7 @@ python analysis.py <i>version</i> <i>version</i>
 </pre>
 
 All runs with outputs are analyzed at once, on their own, as every combination of two, or each run
-with the next one. The last two only combine runs of the same group, such as `v1` or `u2`:
+with the next one. The last two only combine runs with the same name before the dot:
 
 <pre>
 python analysis.py --all
@@ -208,13 +208,13 @@ python analysis.py --pairs
 python analysis.py --steps
 </pre>
 
-The options can be limited to one or several groups of runs, such as a single side study:
+The options can be limited to one or several of these groups:
 
 <pre>
-python analysis.py --all --steps <i>study</i>
+python analysis.py --all --steps <i>group</i>
 </pre>
 
-Plots that only make sense for one side study are defined in a file with its name, such as `u1.py`,
+Plots that only make sense for one group are defined in a file with its name in the main directory
 and are added to the plots of its runs and comparisons.
 
 > *The columns of the budget output files and the options of the analysis are described with the
