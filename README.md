@@ -157,26 +157,35 @@ over the same time as a reference.
   - disk loses more than 90 percent of its height, but keeps its surface density
   - collapse spreads from the inside out and reaches the whole disk before the end
   - accretion rate falls below 1 percent of the Eddington rate, so the full response is ruled out
-
-#### Planned
-
 - **`u2`** Radial Resolution
   - starts from `v1.7` where the rings of the waves are only about 2 cells wide
   - `u2.0` is the first tenth of `v1.7` with its 151 logarithmic cells in radius
   - `u2.1` has 302 and `u2.2` 604 cells for the same time, as the waves appear early
-  - tests whether the rings keep their width and decides the grid of later runs
+  - accretion rate and efficiency agree within the errors, so they do not depend on the grid
+  - from 302 cells on, rings around 10 gravitational radii keep their width, closer ones do not
+  - regular rings of `u2.1` break up in `u2.2` after half of the time, which is not explained yet
 - **`u3`** Adaptive Viscosity
   - starts from `u2.1` but the viscosity follows the actual height of the disk
-  - response to the height is weakened, as the full one makes the disk collapse in `u1`
-  - `u3.0` is the same as `u2.1` and `u3.1` has the adaptive viscosity for the same time
-  - tests whether the waves change when the viscosity responds to the disk
+  - `u3.0` is the same as `u2.1` and `u3.1` has a weakened response to avoid the collapse of `u1`
+  - `u3.2` has half the response of `u3.1` and the same average strength of the viscosity
+  - accretion rate and waves within 10 gravitational radii are the same in all three runs
+  - waves further out become weaker with the response, so they depend on the viscosity
+  - density becomes uneven from cell to cell in `u3.1` and long runs need a smoother response
+
+#### Planned
+
 - **`u4`** Weaker Viscosity
   - starts from `u2.1` but the viscosity parameter is 0.1 instead of 0.5
-  - `u4.0` is the same as `u2.1` and `u4.1` has the weaker viscosity for the same time
-  - waves may develop more slowly, so the runs become longer if they still grow
+  - `u4.0` is the same as `u2.1` while `u4.1` has 302 and `u4.2` 604 cells
+  - waves may develop more slowly, so `u5` follows them for a longer time
   - tests whether the waves survive and whether their rings need even finer cells
-- **`u5`** Wave Origin
-  - starts from `u2.1` unless `u3` shows that the viscosity has to respond to the disk
+- **`u5`** Longer Evolution
+  - compares the first fifth of `v1.7` with longer runs of `u2.1` and `u4.1`
+  - `u5.0` is this part of `v1.7` and `u5.1` has 302 instead of 151 cells
+  - `u5.2` has 302 cells too, but a viscosity parameter of 0.1 instead of 0.5
+  - tests whether the waves settle and whether broken rings become regular again
+- **`u6`** Wave Origin
+  - starts from `u2.1` as the inner waves do not need a viscosity that follows the disk
   - finds where the disk waves arise and what feeds them with energy
   - switches off possible causes one at a time, each in its own short run
   - candidates are viscosity, inner edge, trapped waves, radiation and grid
