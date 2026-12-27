@@ -67,7 +67,7 @@ directory, so the effect of each change stays visible.
   - steady state at about 7 percent of the Eddington rate, with disk waves
 - **`v1.1`** Resolution
   - 30 uniform cells of 0.4 degrees in the disk, 40 widening to the axis
-  - about 4 cells per scale height of the disk instead of fewer than 2 before
+  - about 4 cells per scale height of the disk instead of at most 2 before
   - harmonic instead of arithmetic mean of the density in the viscous flux
   - prevents dense gas from driving thin neighbors to runaway speeds
   - accretion rate, luminosity and wave period within 2 percent of `v1.0`
@@ -122,6 +122,16 @@ directory, so the effect of each change stays visible.
   - gas can cross the equatorial plane and the disk can bend
   - tests whether the waves stay the same above and below the plane
   - provides the vertical structure for the following versions
+  - setup follows from short tests of the first part, compared with `u2.1` and between the halves
+    - PLUTO takes the width of one cell at each face, so the halves differed by up to 4 percent
+    - both cells at a face count now and the halves agree, apart from a little at the inner edge
+    - waves become strong as in `u2.1` but the disk stays symmetric, as nothing disturbs it
+    - one push of the disk is added when the waves are strong, up in some rings and down in others
+    - pushes of 1 and 0.01 percent of the sound speed act alike, so the weaker one is used
+    - bending fades slowly further out, but the test is too short to tell for the inner edge
+    - more density above than below the plane fades as well, so the push alone is enough
+    - second tracer marks the disk gas above the plane at the push, to see how much of it crosses
+    - gas is the same to the last digit with and without the second tracer
 - **`v3.0`** Equatorial Plane
   - drops the axial symmetry, but has no vertical direction
   - disk height, viscosity and cooling are taken from `v2.0`
@@ -155,7 +165,7 @@ over the same time as a reference.
   - thinner disks are heated less, which makes them even thinner
   - `u1.0` is the first tenth of `v1.7` and `u1.1` has the full response for the same time
   - disk loses more than 90 percent of its height, but keeps its surface density
-  - collapse spreads from the inside out and reaches the whole disk before the end
+  - collapse spreads from the inner and outer edge and covers the whole disk before the end
   - accretion rate falls below 1 percent of the Eddington rate, so the full response is ruled out
 - **`u2`** Radial Resolution
   - starts from `v1.7` where the rings of the waves are only about 2 cells wide
@@ -171,6 +181,13 @@ over the same time as a reference.
   - accretion rate and waves within 10 gravitational radii are the same in all three runs
   - waves further out become weaker with the response, so they depend on the viscosity
   - density becomes uneven from cell to cell in `u3.1` and long runs need a smoother response
+- **`u4`** Weaker Viscosity
+  - starts from `u2.1` but the viscosity parameter is 0.1 instead of 0.5
+  - `u4.0` is the same as `u2.1` while `u4.1` has 302 and `u4.2` 604 cells
+  - waves survive with similar periods, but are weaker close to the hole and less regular
+  - accretion rate stays the same within the errors, as the disk holds about 5 times more gas
+  - rings of `u4.1` are only 2 to 3 cells wide and its waves clearly weaker than in `u4.2`
+  - 302 cells are enough for averages and periods, but too coarse for the rings of this viscosity
 - **`u5`** Longer Evolution
   - compares the first fifth of `v1.7` with longer runs of `u2.1` and `u4.1`
   - `u5.0` is this part of `v1.7` and `u5.1` has 302 instead of 151 cells
@@ -181,11 +198,6 @@ over the same time as a reference.
 
 #### Planned
 
-- **`u4`** Weaker Viscosity
-  - starts from `u2.1` but the viscosity parameter is 0.1 instead of 0.5
-  - `u4.0` is the same as `u2.1` while `u4.1` has 302 and `u4.2` 604 cells
-  - waves may develop more slowly, so `u5` follows them for a longer time
-  - tests whether the waves survive and whether their rings need even finer cells
 - **`u6`** Wave Origin
   - starts from `u2.1` as the inner waves do not need a viscosity that follows the disk
   - finds where the disk waves arise and what feeds them with energy
