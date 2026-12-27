@@ -827,8 +827,8 @@ def viscosity(run):
     nu = []
     for out in outs:
         F = run.frame(out)
-        rho = F['rho'][:, -1] * np.clip(F['tr1'][:, -1], 0.0, 1.0)
-        nu.append(np.where(F['nu'][:, -1] > 0, F['nu'][:, -1] / np.maximum(rho, 1e-300), np.nan))
+        rho = F['rho'][:, run.mid] * np.clip(F['tr1'][:, run.mid], 0.0, 1.0)
+        nu.append(np.where(F['nu'][:, run.mid] > 0, F['nu'][:, run.mid] / np.maximum(rho, 1e-300), np.nan))
     seen = np.isfinite(nu).any(axis=0)
     mean = np.full(run.r.size, np.nan)
     mean[seen] = np.nanmean(np.array(nu)[:, seen], axis=0)
