@@ -412,7 +412,10 @@ static int     g_nvf = 0;
 
 static void ReferenceHeight (double *h, int nr)
 /* cfa--h/r at which the viscosity has the strength of v1.7, from the file
-   height.dat with the columns r and h/r. Without the file it is DiskHeight. */
+   height.dat with the columns r and h/r. It is measured in runs with fixed
+   viscosity, u2.1 inside of r = 20 and v1.7 outside of 30, so that the
+   response to their height is one on average. Without the file it is
+   DiskHeight. */
 {
   double r0 = 0.0, h0 = 0.0, r, x;
   FILE  *fp = fopen("height.dat", "r");
