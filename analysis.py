@@ -19,18 +19,16 @@ To extend it, add one function with a decorator:
     @diagnostic    run -> rows (name, value, error, unit) of the summary
     @figure        runs -> one image, drawn with the helpers below
 
-Data that a run does not have raises Missing, which only affects that entry.
-
-Figures for a single family are defined the same way in a file with its name next to this one, such as
-u1.py, which takes the decorator and the helpers from here. They are drawn after the figures below.
+Data that a run does not have raises Missing, which only affects that entry. Figures that only make sense
+for some runs have a condition, such as both hemispheres, and are drawn if at least one of the runs meets it.
 """
 import argparse
 import hashlib
-import importlib.util
 import inspect
 import os
 import re
 import sys
+import textwrap
 from functools import cached_property
 from itertools import combinations
 from pathlib import Path
@@ -52,6 +50,10 @@ R_ANGLE = (5.0, 10.0, 20.0)   # radii of the angular profiles
 R_WAVE = (4.0, 25.0)
 R_LUM = 30.0                 # outer edge of the first versions, luminosity of larger domains is also taken here
 R_PHASE = (7.0, 15.0)
+R_RINGS = (8.0, 10.0, 15.0)   # radii for the evolution of the waves
+R_HALVES = ((6.5, 8.0), (8.0, 10.0), (12.0, 16.0))   # rings for the comparison of the hemispheres
+T_RINGS = 1e4                # longest time in the map of the rings
+RING_MIN = 0.2               # lowest rise of a ring above its surroundings, relative to the mean density
 WELCH_TSEG = 2500.0
 WELCH_SEG = 6
 PEAK_MIN = 5.0               # peak over background for a period to count
@@ -85,9 +87,9 @@ def diagnostic(title):
     return add
 
 
-def figure(name, size):
+def figure(name, size, only=lambda run: True):
     def add(func):
-        FIGURES.append((name, size, func))
+        FIGURES.append((name, size, only, func))
         return func
     return add
 
@@ -640,6 +642,29 @@ def reduce_tracer(F, run):
     return dict(q_mid=q[:, run.mid], q_disk=mean(disk), q_corona=mean(~disk), q_min=q.min(), q_max=q.max())
 
 
+@reducer
+def reduce_bending(F, run):
+    """Vertical oscillation of the disk as a whole relative to its height, from its position and velocity."""
+    if run.hemi == 2:
+        raise Missing('only one hemisphere')
+    w = F['rho'] * np.clip(F['tr1'], 0.0, 1.0) * run.dth
+    z, total = run.r[:, None] * (0.5 * np.pi - run.th), np.maximum(w.sum(axis=1), 1e-30)
+    mean = lambda x: np.sum(w * x, axis=1) / total
+    omega = 1.0 / (np.sqrt(run.r) * np.maximum(run.r - 2.0, 1e-3))
+    return dict(bend=np.sqrt(((mean(F['vx2']) / omega)**2 + mean(z)**2) / np.maximum(mean(z**2), 1e-30)))
+
+
+@reducer
+def reduce_crossing(F, run):
+    """Disk mass per cell in radius and the part of it that comes from the other hemisphere."""
+    if run.hemi == 2:
+        raise Missing('only one hemisphere')
+    m, up = F['rho'] * run.dv, run.th < 0.5 * np.pi
+    marked = m * F['tr2']
+    other = np.sum((m * F['tr1'] - marked) * up, axis=1) + np.sum(marked * ~up, axis=1)
+    return dict(m_disk=np.sum(m * F['tr1'], axis=1), m_other=other if marked.any() else np.full(run.r.size, np.nan))
+
+
 # ------------------------------------------------------------------ diagnostics
 
 @diagnostic('Setup')
@@ -1043,7 +1068,11 @@ def panel(ax, runs, get, title, unit='', log=False, zero=False, extra=(), name=N
 
 
 def unavailable(ax, reason):
-    ax.text(0.5, 0.5, f'not available\n{reason}', transform=ax.transAxes, ha='center', va='center', color='gray', wrap=True)
+    """Reason in the middle of an empty panel, broken into even lines that fit its width."""
+    width = max(int(0.15 * 72.0 * ax.get_position().width * ax.figure.get_figwidth()), 12)
+    wrapped = [textwrap.wrap(str(reason), w) for w in range(12, width + 1)]
+    text = '\n'.join(min(wrapped, key=len))
+    ax.text(0.5, 0.5, f'not available\n\n{text}', transform=ax.transAxes, ha='center', va='center', color='gray')
     ax.set_yticks([])
 
 
@@ -1235,18 +1264,25 @@ def draw_maps(runs, fig, get, norms, cmaps, labels, size):
             for k, label in enumerate(labels)]
 
 
-def draw_history(runs, fig, get, label, lo, hi, **kw):
-    """One map over radius and time per run, side by side, get returns the field of a run as [t, r]."""
-    axs = fig.subplots(1, len(runs), squeeze=False, sharex=True, sharey=True)[0]
+def draw_history(runs, fig, get, label, lo, hi, axs=None, span=None, **kw):
+    """
+    One map over radius and time per run, side by side, get returns the field of a run at the given
+    outputs as [t, r]. With span, only the end of the time that all runs share is shown.
+    """
+    axs = fig.subplots(1, len(runs), squeeze=False, sharex=True, sharey=True)[0] if axs is None else axs
+    end = max(run.t[-1] for run in runs) if span is None else min(run.t[-1] for run in runs)
+    start = 0.0 if span is None else max(end - span, 0.0)
     for ax, run in zip(axs, runs):
-        edges = np.append(run.t[0], np.append(0.5 * (run.t[1:] + run.t[:-1]), run.t[-1]))
-        im = ax.pcolormesh(run.re, edges, get(run), rasterized=True, **kw)
+        k = (run.t >= start) & (run.t <= end * (1.0 + 1e-3))
+        t = run.t[k]
+        edges = np.append(t[0], np.append(0.5 * (t[1:] + t[:-1]), t[-1]))
+        im = ax.pcolormesh(run.re, edges, get(run, k), rasterized=True, **kw)
         image_axes(ax, run, runs)
     radius_axes(axs, runs)
     for ax in axs:
         ax.set_xlim(lo, hi)
         log_axis(ax.xaxis, lo, hi)
-    axs[0].set_ylim(0.0, max(run.t[-1] for run in runs))
+    axs[0].set_ylim(start, end)
     axs[0].set_ylabel(r'$t\ /\ t_g$')
     fig.colorbar(im, ax=axs, label=label, pad=0.02, aspect=30, extend='max')
 
@@ -1363,29 +1399,129 @@ def plot_oscillation(runs, fig):
         fig.colorbar(im, ax=ax, label=r'$\Sigma/\langle\Sigma\rangle - 1$', pad=0.01, extend='both')
 
 
-def family_figures(runs):
-    """Figures from the file of the family, such as u1.py, if all runs belong to it."""
-    names = {family(run.path.resolve()) for run in runs}
-    file = Path(__file__).resolve().with_name(f'{min(names)}.py')
-    if len(names) > 1 or not min(names) or not file.exists():
-        return []
-    sys.modules.setdefault('analysis', sys.modules[__name__])
-    spec, n = importlib.util.spec_from_file_location(file.stem, file), len(FIGURES)
-    try:
-        spec.loader.exec_module(importlib.util.module_from_spec(spec))
-        return FIGURES[n:]
-    except Exception as err:
-        print(f'{file.name} failed: {type(err).__name__}: {err}', file=sys.stderr)
-        return []
-    finally:
-        del FIGURES[n:]
+def ring_width(run):
+    """Median width of the rings at half of their height in cells, against radius."""
+    from scipy.signal import find_peaks, peak_widths
+    sigma = run.raw('sigma')[run.t >= run.window[0]]
+    sigma = sigma / np.maximum(sigma.mean(axis=0), 1e-30)
+    at, width = [], []
+    for row in sigma[::max(len(sigma) // 1000, 1)]:
+        peaks = find_peaks(row, prominence=RING_MIN)[0]
+        at.append(run.r[peaks])
+        width.append(peak_widths(row, peaks, rel_height=0.5)[0])
+    return in_rings(run, np.concatenate(at), np.concatenate(width),
+                    lambda w: np.median(w) if w.size >= 20 else np.nan)
+
+
+def unevenness(run):
+    """Part of the mean surface density that alternates from cell to cell, in percent, against radius."""
+    s = run.raw('sigma')[run.t >= run.window[0]].astype(float).mean(axis=0)
+    rough = 1.0 - 0.25 * (s[:-2] + 2.0 * s[1:-1] + s[2:]) / s[1:-1]
+    return in_rings(run, run.r[1:-1], rough, lambda x: 100.0 * np.sqrt(np.mean(x**2)) if x.size else np.nan)
+
+
+def in_rings(run, r, x, func):
+    """A statistic of x in 14 logarithmic rings between the inner edge of the disk and the end of the wave region."""
+    edges = np.geomspace(R_ISCO, min(R_WAVE[1], run.re[-1]), 15)
+    return np.sqrt(edges[1:] * edges[:-1]), np.array([func(x[(r >= a) & (r < b)]) for a, b in zip(edges, edges[1:])])
+
+
+def sliding(run, r0, span, func):
+    """A statistic of the surface density at one radius in windows of the given length, four per length."""
+    x, dt = run.raw('sigma')[:, run.at_radius(r0)].astype(float), np.median(np.diff(run.t))
+    n = int(round(span / dt))
+    if n < 16 or x.size < n:
+        raise Missing('run too short')
+    first = np.arange(0, x.size - n + 1, max(n // 4, 1))
+    values = [func(x[i:i + n] / x[i:i + n].mean(), dt) for i in first]
+    return 0.5 * (run.t[first] + run.t[first + n - 1]), np.array(values)
+
+
+def recurrence(x, dt):
+    """Time after which the density repeats, from the first high peak of its autocorrelation."""
+    from scipy.signal import detrend
+    x = detrend(x)
+    n = x.size
+    c = np.fft.irfft(np.abs(np.fft.rfft(x, 2 * n))**2)[:n // 3] / (np.arange(n, n - n // 3, -1) / n)
+    below = np.nonzero(c < 0)[0]
+    if x.std() < 0.01 or below.size == 0:
+        return np.nan
+    late = np.arange(below[0] + 1, c.size - 1)
+    peaks = late[(c[late] >= c[late - 1]) & (c[late] > c[late + 1]) & (c[late] > 0.3 * c[0])]
+    if peaks.size == 0:
+        return np.nan
+    k = peaks[c[peaks] >= 0.6 * c[peaks].max()][0]
+    return dt * (k + 0.5 * (c[k - 1] - c[k + 1]) / (c[k - 1] - 2.0 * c[k] + c[k + 1]))
+
+
+@figure('waves', lambda n: (max(10.0, 2.0 + 4.0 * n), 10.0))
+def plot_waves(runs, fig):
+    """Rings of the surface density over radius and time, and how well the grid resolves them."""
+    grid = fig.add_gridspec(2, 1, height_ratios=[2.2, 1.0])
+    top = grid[0].subgridspec(1, len(runs)).subplots(squeeze=False, sharex=True, sharey=True)[0]
+
+    def get(run, k):
+        sigma = run.raw('sigma')[k].astype(float)
+        return sigma / sigma.mean(axis=0)
+    draw_history(runs, fig, get, r'$\Sigma\ /\ \langle\Sigma\rangle$', R_ISCO, R_WAVE[1], top, T_RINGS,
+                 vmin=0.0, vmax=3.0, cmap=dark_start('YlGnBu_r', dim=0.7))
+    axs = grid[1].subgridspec(1, 2).subplots()
+    panel(axs[0], runs, ring_width, 'Ring Width', 'cells', zero=True)
+    panel(axs[1], runs, unevenness, 'Unevenness from Cell to Cell', 'percent', log=True)
+    radius_axes(axs, runs)
+    for ax in axs:
+        ax.set_xlim(R_ISCO, R_WAVE[1])
+        log_axis(ax.xaxis, R_ISCO, R_WAVE[1])
+
+
+@figure('evolution', lambda n: (11.0, 5.5))
+def plot_evolution(runs, fig):
+    """Strength and period of the waves over time."""
+    axs = fig.subplots(2, len(R_RINGS), sharex=True)
+    for (a, b), r0 in zip(axs.T, R_RINGS):
+        panel(a, runs, lambda run: sliding(run, r0, 1000.0, lambda x, dt: 100.0 * x.std()), f'Swing at {r0:g} $r_g$',
+              'percent', zero=True)
+        panel(b, runs, lambda run: sliding(run, r0, 2000.0, recurrence), f'Period at {r0:g} $r_g$', r'$P\ /\ t_g$')
+    time_axes(axs.flat, runs, label=False)
+    for ax in axs[-1]:
+        ax.set_xlabel(r'$t\ /\ t_g$')
+
+
+@figure('height', lambda n: (2.0 + 4.0 * n, 5.0), only=lambda run: 'VPOW' in run.par)
+def plot_height(runs, fig):
+    """Disk height over radius and time where the viscosity follows it, a collapsed disk is dark."""
+    top = max(np.nanpercentile(run.raw('hr')[:, run.r >= R_ISCO], 99) for run in runs)
+    draw_history(runs, fig, lambda run, k: run.raw('hr')[k], r'$H/R$', R_ISCO, max(run.re[-1] for run in runs),
+                 vmin=0.0, vmax=top, cmap='viridis')
+
+
+@figure('hemispheres', lambda n: (11.0, 5.5), only=lambda run: run.hemi == 1)
+def plot_hemispheres(runs, fig):
+    """Bending of the disk and gas that crossed the equatorial plane, over time."""
+    axs = fig.subplots(2, len(R_HALVES), sharex=True)
+
+    def bending(run, k):
+        w = run.raw('sigma')[:, k] * run.r[k]
+        return run.t, 100.0 * np.sqrt(np.sum(w * run.raw('bend')[:, k].astype(float)**2, axis=1) / w.sum(axis=1))
+
+    def crossed(run, k):
+        return run.t, 100.0 * run.raw('m_other')[:, k].sum(axis=1) / run.raw('m_disk')[:, k].sum(axis=1)
+    for (a, b), (lo, hi) in zip(axs.T, R_HALVES):
+        for ax, func, title, log in ((a, bending, 'Bending over Height', True), (b, crossed, 'Gas from the Other Side', False)):
+            panel(ax, runs, lambda run: func(run, (run.r >= lo) & (run.r < hi)), f'{title}, {lo:g} to {hi:g} $r_g$',
+                  'percent', log=log, zero=not log)
+    time_axes(axs.flat, runs, label=False)
+    for ax in axs[-1]:
+        ax.set_xlabel(r'$t\ /\ t_g$')
 
 
 def draw(runs, folder):
     style()
     import matplotlib.pyplot as plt
     folder.mkdir(parents=True, exist_ok=True)
-    for name, size, func in FIGURES + family_figures(runs):
+    for name, size, only, func in FIGURES:
+        if not any(map(only, runs)):
+            continue
         fig = plt.figure(figsize=size(len(runs)), layout='constrained')
         fig.get_layout_engine().set(h_pad=0.06, w_pad=0.06)
         try:
