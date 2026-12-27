@@ -21,14 +21,19 @@ To extend it, add one function with a decorator:
 
 Data that a run does not have raises Missing, which only affects that entry. Figures that only make sense
 for some runs have a condition, such as both hemispheres, and are drawn if at least one of the runs meets it.
+
+A run directory with its own analysis.py is analysed by that file instead when the run is given alone. It uses
+the same decorators and can import everything from this file. Comparisons always use this file.
 """
 import argparse
 import hashlib
+import importlib.util
 import inspect
 import os
 import re
 import sys
 import textwrap
+from contextlib import contextmanager
 from functools import cached_property
 from itertools import combinations
 from pathlib import Path
@@ -61,6 +66,7 @@ N_MAPS = 50                  # frames in the mean maps
 R_ISCO = 6.0
 GAMMA = 5.0 / 3.0
 CACHE = 'analysis_series.npz'
+CACHE_OWN = 'analysis_series_own.npz'   # for runs with their own analysis.py
 
 G, C, AMU, KB = 6.6726e-8, 2.99792458e10, 1.66053886e-24, 1.3806505e-16
 SIGMA, MSUN, YEAR, DAY = 5.67051e-5, 1.989e33, 3.15576e7, 86400.0
@@ -94,6 +100,24 @@ def figure(name, size, only=lambda run: True):
     return add
 
 
+@contextmanager
+def entries(script):
+    """Reducers, diagnostics and figures of another file in place of the ones here, none keeps these."""
+    lists = REDUCERS, DIAGNOSTICS, FIGURES
+    kept = [entry[:] for entry in lists]
+    try:
+        if script:
+            for entry in lists:
+                entry.clear()
+            sys.modules.setdefault('analysis', sys.modules[__name__])
+            spec = importlib.util.spec_from_file_location('own_analysis', script)
+            spec.loader.exec_module(importlib.util.module_from_spec(spec))
+        yield
+    finally:
+        for entry, old in zip(lists, kept):
+            entry[:] = old
+
+
 # ------------------------------------------------------------------ run
 
 class Frame:
@@ -115,7 +139,8 @@ class Frame:
 
 
 class Run:
-    def __init__(self, path, tmax=None, steady=None, rebuild=False, save=True):
+    def __init__(self, path, tmax=None, steady=None, rebuild=False, save=True, cache=CACHE):
+        self.cache = cache
         self.path, self.tmax, self.steady_set = Path(path), tmax, steady
         self.rebuild, self.save = rebuild, save
         self.label = self.path.resolve().name
@@ -260,7 +285,7 @@ class Run:
     @cached_property
     def series(self):
         """Time series of all reducers, only new outputs or changed reducers are computed."""
-        file, old = self.path / CACHE, {}
+        file, old = self.path / self.cache, {}
         if file.exists() and not self.rebuild:
             with np.load(file) as Z:
                 old = {k: Z[k] for k in Z.files}
@@ -1571,12 +1596,12 @@ def select(names):
     return paths
 
 
-def analyse(paths, a, quiet=False, fresh=()):
+def report(paths, a, quiet, fresh, cache):
     """Summary and plots of one group of runs, those in fresh are not reduced again by --rebuild."""
     if len(paths) > len(COLORS):
         sys.exit(f'at most {len(COLORS)} runs at once')
     parent = Path(os.path.commonpath([path.parent for path in paths]))
-    runs = [Run(path, a.tmax, a.steady, a.rebuild and path not in fresh, not a.dry) for path in paths]
+    runs = [Run(path, a.tmax, a.steady, a.rebuild and path not in fresh, not a.dry, cache) for path in paths]
     if len({run.label for run in runs}) < len(runs):
         for run in runs:
             run.label = str(run.path.relative_to(parent))
@@ -1595,6 +1620,14 @@ def analyse(paths, a, quiet=False, fresh=()):
     (out / 'summary.txt').write_text(text)
     draw(runs, out / 'plots')
     print(f'{"" if quiet else chr(10)}written to {os.path.relpath(out)}/', flush=True)
+
+
+def analyse(paths, a, quiet=False, fresh=()):
+    """One run on its own, with its own analysis.py if there is one, or several runs side by side."""
+    own = len(paths) == 1 and (paths[0] / 'analysis.py').is_file()
+    with entries(paths[0] / 'analysis.py' if own else None):
+        report(paths, a, quiet, fresh, CACHE_OWN if own else CACHE)
+    return own
 
 
 def main():
@@ -1619,7 +1652,8 @@ def main():
     if not batch:
         if not paths:
             sys.exit('no runs found')
-        return analyse(paths, a)
+        analyse(paths, a)
+        return
 
     jobs = [[path] for path in paths] if a.all else []
     for name in dict.fromkeys(map(family, paths)):
@@ -1633,8 +1667,8 @@ def main():
     failed, fresh = [], set()
     for job in jobs:
         try:
-            analyse(job, a, quiet=True, fresh=fresh)
-            if not a.dry and a.tmax is None:
+            own = analyse(job, a, quiet=True, fresh=fresh)
+            if not own and not a.dry and a.tmax is None:
                 fresh.update(job)
         except (Exception, SystemExit) as err:
             failed.append(' '.join(path.name for path in job))

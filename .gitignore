@@ -16,7 +16,7 @@ pluto.*.log
 !pluto.0.log
 
 # Cache
-analysis_series.npz
+analysis_series*.npz
 __pycache__/
 *.pyc
 .ipynb_checkpoints/
