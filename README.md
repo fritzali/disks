@@ -199,10 +199,23 @@ over the same time as a reference.
 #### Planned
 
 - **`u6`** Wave Origin
-  - starts from `u2.1` as the inner waves do not need a viscosity that follows the disk
-  - finds where the disk waves arise and what feeds them with energy
-  - switches off possible causes one at a time, each in its own short run
-  - candidates are viscosity, inner edge, trapped waves, radiation and grid
+  - starts from `u5.1` and finds where the disk waves arise and what feeds them with energy
+  - `u6.0` is the same as `u5.1` and only looks at its existing outputs
+    - friction rises with the density, which feeds the waves in all six runs tested
+    - other parts of the friction take energy from them, while pressure hardly matters
+    - growth of weak waves beyond 12 gravitational radii agrees with the energy from these forces
+    - waves start close to the hole, move outwards and gain energy on their way
+    - a height averaged model that only knows the inputs gives their period within about 10 percent
+    - random kicks add the longer periods further out, but the waves there are too weak in it
+    - part of the supplied energy is lost in ways the forces do not explain, maybe to the grid
+  - later runs restart from the output of `u5.1` at t = 7000 and end at the same time
+  - `u6.1` keeps the physics and marks two rings of gas to see how far the waves carry them
+  - `u6.2` is the same as `u6.1` but its friction no longer follows the changes of the density
+- **`u7`** Disturbed Disk
+  - starts from `v2.0` and tests how the disk reacts to being pushed out of its plane
+  - `u7.0` is the same as `v2.0` as a reference
+  - stronger pushes follow if the disk of `v2.0` stays symmetric, a longer run if it does not
+  - only covers bending up and down, as a tilted disk needs the third dimension
 
 ### Usage
 
@@ -243,6 +256,8 @@ python analysis.py --all --steps <i>group</i>
 </pre>
 
 Some plots need certain data or settings and are only drawn if at least one of the runs has them.
+Runs with special questions can have their own `analysis.py` in their directory, which replaces the
+main one when they are analyzed alone. Comparisons always use the main one.
 
 > *The columns of the budget output files and the options of the analysis are described with the
 > [baseline](https://github.com/fritzali/notes/tree/main/CAMK/PLUTO/BASELINE) of the internship.
