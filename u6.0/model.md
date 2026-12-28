@@ -125,7 +125,7 @@ for a value of 0.1 as in `u5.2` and similar runs.
 
 ### Correction
 
-The corrected files are in `v1.8` and replace those of PLUTO when the run is built. Switching on the
+The corrected files are in `u5.3` and replace those of PLUTO when the run is built. Switching on the
 skipped terms is not enough, as they are large and stop the run in the second step. The flux is now
 solved together with the momentum of the gas:
 
@@ -153,7 +153,7 @@ Two short tests of the disk show that the files work, but not yet what happens t
 
 - restart of `u5.1` at t = 7000 continues for 100 time units without a jump
 - time step stays the same and the flux along the orbit is as expected
-- start of `v1.8` agrees with `u2.1` within 2 percent beyond 10 gravitational radii
+- start of `u5.3` agrees with `u2.1` within 2 percent beyond 10 gravitational radii
 - disk further in is up to 11 percent thicker after 75 time units
 
 ### Predictions
@@ -167,29 +167,42 @@ All were written down before the runs started or got that far:
   - run agrees on the loss of the waves, which is even stronger than in the model
   - its swing falls from 72 to 10 percent and further out from 31 to 7 percent
   - its density rises by 10 percent and its height falls by 11 percent
-- **`v1.8`** Moving Radiation
+- **`u5.3`** Moving Radiation
   - one period of about 190 from 8 to 16 gravitational radii
   - swing of 102 and 65 percent at 8 and 10 gravitational radii
   - swing of 25 and 5 percent at 12 and 14 gravitational radii, hardly any waves beyond
   - run agrees with a period of 195 from 8 to 14 gravitational radii and no steps
   - its swing is 84 and 58 percent at 8 and 10 gravitational radii, a bit less than expected
   - its swing is 23 and 5 percent at 12 and 14 gravitational radii, hardly any waves beyond
-- **`u7`** Wave Cause
+- **`u6.3`** to **`u6.6`** Wave Cause
   - radiation moves with the gas, changes start at t = 7000 and act from 7 to 25 gravitational radii
-  - swing in `u7.0` is about 70 percent from 8 to 12 and 97 percent from 6.5 to 8 radii
-  - these fall to 2 and 11 to 16 percent in `u7.1` where the torque ignores the density
-  - these stay at 42 to 63 and 59 to 77 percent in `u7.2` with only density in the torque
-  - `u7.2` has stronger waves than `u7.0` further out, 25 instead of 9 percent from 12 to 16
-  - these fall to 36 to 42 and 58 to 62 percent in `u7.3` with half of the density in the torque
-  - waves of `u7.1` fade in about 1000 time units, its swing falls from 59 to 4 percent
-  - closer than 8 gravitational radii it falls from 87 to 11 percent, as expected
-  - its density rises by 13 percent and its height falls by 13 percent from 8 to 12
-  - gas piles up closer than 8 gravitational radii to more than twice the density
-  - density of `u7.1` becomes uneven from cell to cell further out, but without waves
+  - torque ignores the density in `u6.4` but the heating by friction still follows it
+  - torque follows the density in `u6.5` but all other friction ignores the waves
+  - torque follows half of the density in `u6.6` which is still running
+
+Swing in percent, averaged over a range of radii and the last 1000 time units:
+
+| Run | Source | 6.5 to 8 | 8 to 12 | 12 to 16 |
+|---|---|---|---|---|
+| `u6.3` | model | 96 to 98 | 68 to 71 | 8 to 10 |
+| | simulation | 87 | 59 | 8 |
+| `u6.4` | model | 11 to 16 | 2 | 0 |
+| | simulation | 11 | 4 | 8 |
+| `u6.5` | model | 59 to 77 | 42 to 63 | 23 to 26 |
+| | simulation | 99 | 60 | 49 |
+| `u6.6` | model | 58 to 62 | 36 to 42 | 1 to 2 |
+
+- waves need the density in the torque, as they fade within about 1000 time units in `u6.4`
+- rest of its swing from 12 to 16 is a slow drift, waves only make up 0.5 percent
+- density in the torque is enough to keep the waves, as they stay as strong in `u6.5`
+- waves of `u6.5` run in both directions and cross, further out they are twice as strong as expected
+- other friction therefore damps the waves and keeps them regular, but does not feed them
+- density and height from 8 to 12 change by 13 percent in `u6.4` and by up to 18 percent in `u6.5`
+- gas piles up within 8 gravitational radii in `u6.4` to more than twice the density
 
 ### Plans
 
-- comparison with `u7.2` and `u7.3` once they are done
+- comparison with `u6.6` once it is done
 - density that falls with height, as it is 2 to 3 times higher in the midplane of strong waves
 - predictions for new runs with other viscosity and gas supply, to find where the model holds
 
