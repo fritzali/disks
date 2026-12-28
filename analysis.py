@@ -20,7 +20,8 @@ To extend it, add one function with a decorator:
     @figure        runs -> one image, drawn with the helpers below
 
 Data that a run does not have raises Missing, which only affects that entry. Figures that only make sense
-for some runs have a condition, such as both hemispheres, and are drawn if at least one of the runs meets it.
+for some runs have a condition, such as both hemispheres or marked rings, and are drawn if at least one of
+the runs meets it.
 
 A run directory with its own analysis.py is analysed by that file instead when the run is given alone. It uses
 the same decorators and can import everything from this file. Comparisons always use this file.
@@ -135,6 +136,9 @@ class Frame:
             skip = sum(self.run.size(v) for v in self.names[:self.names.index(name)])
             a = np.fromfile(self.file, dtype=self.order + 'f8', count=nr * nth, offset=8 * skip)
             self.data[name] = a.reshape(nth, nr).T.astype(float)
+            if name == 'enr' and self.run.moving:    # as seen by the gas, the outputs have the energy seen from outside
+                v2 = np.minimum(self['vx1']**2 + self['vx2']**2 + self['vx3']**2, 1.0)
+                self.data[name] *= 3.0 * (1.0 - v2) / (3.0 + v2)
         return self.data[name]
 
 
@@ -185,6 +189,12 @@ class Run:
         self.to_ledd = self.rho0 * C**3 * self.rg**2 / ledd
         self.to_medd = self.to_ledd / 16.0
         self.to_msun_yr = self.rho0 * C * self.rg**2 * YEAR / MSUN
+
+    @cached_property
+    def moving(self):
+        """Whether radiation moves with the gas, which needs the corrected rad_step.c."""
+        file = self.path / 'rad_step.c'
+        return file.exists() and 'MovingFlux' in file.read_text(errors='replace')
 
     def parameter(self, name):
         if name not in self.par:
@@ -447,6 +457,11 @@ class Run:
         return max(times), True, 'all quantities relaxed'
 
     @property
+    def waves_from(self):
+        """Start of the wave analysis, the same as for the averages, but all of a restarted run."""
+        return self.t[0] if self.t[0] > 0.0 else self.window[0]
+
+    @property
     def sel(self):
         return self.tu >= self.window[0]
 
@@ -455,8 +470,8 @@ class Run:
 
     @cached_property
     def dense(self):
-        """Evenly spaced outputs of the averaging window, the fine end of it or all at the coarsest cadence."""
-        idx = np.nonzero(self.t >= self.window[0])[0]
+        """Evenly spaced outputs for the wave analysis, the fine end of them or all at the coarsest cadence."""
+        idx = np.nonzero(self.t >= self.waves_from)[0]
         h = np.diff(self.t[idx])
         if h.size < 63:
             raise Missing('fewer than 64 outputs in the averaging window')
@@ -688,6 +703,17 @@ def reduce_crossing(F, run):
     marked = m * F['tr2']
     other = np.sum((m * F['tr1'] - marked) * up, axis=1) + np.sum(marked * ~up, axis=1)
     return dict(m_disk=np.sum(m * F['tr1'], axis=1), m_other=other if marked.any() else np.full(run.r.size, np.nan))
+
+
+@reducer
+def reduce_rings(F, run):
+    """Mass of the two marked rings per cell in radius and their share of the disk gas."""
+    if 'tr3' not in F.names:
+        raise Missing('no marked rings')
+    m = F['rho'] * run.dv
+    inner, outer = (np.sum(m * F[key], axis=1) for key in ('tr2', 'tr3'))
+    disk = np.maximum(np.sum(m * F['tr1'], axis=1), 1e-30)
+    return dict(m_inner=inner, m_outer=outer, q_inner=inner / disk, q_outer=outer / disk)
 
 
 # ------------------------------------------------------------------ diagnostics
@@ -1289,14 +1315,15 @@ def draw_maps(runs, fig, get, norms, cmaps, labels, size):
             for k, label in enumerate(labels)]
 
 
-def draw_history(runs, fig, get, label, lo, hi, axs=None, span=None, **kw):
+def draw_history(runs, fig, get, label, lo, hi, axs=None, span=None, extend='max', **kw):
     """
     One map over radius and time per run, side by side, get returns the field of a run at the given
-    outputs as [t, r]. With span, only the end of the time that all runs share is shown.
+    outputs as [t, r]. It starts with the first output, with span only the end of the time all runs share is shown.
     """
     axs = fig.subplots(1, len(runs), squeeze=False, sharex=True, sharey=True)[0] if axs is None else axs
     end = max(run.t[-1] for run in runs) if span is None else min(run.t[-1] for run in runs)
-    start = 0.0 if span is None else max(end - span, 0.0)
+    start = min(run.t[0] for run in runs)
+    start = start if span is None else max(end - span, start)
     for ax, run in zip(axs, runs):
         k = (run.t >= start) & (run.t <= end * (1.0 + 1e-3))
         t = run.t[k]
@@ -1309,7 +1336,7 @@ def draw_history(runs, fig, get, label, lo, hi, axs=None, span=None, **kw):
         log_axis(ax.xaxis, lo, hi)
     axs[0].set_ylim(start, end)
     axs[0].set_ylabel(r'$t\ /\ t_g$')
-    fig.colorbar(im, ax=axs, label=label, pad=0.02, aspect=30, extend='max')
+    fig.colorbar(im, ax=axs, label=label, pad=0.02, aspect=30, extend=extend)
 
 
 def map_size(runs):
@@ -1427,7 +1454,7 @@ def plot_oscillation(runs, fig):
 def ring_width(run):
     """Median width of the rings at half of their height in cells, against radius."""
     from scipy.signal import find_peaks, peak_widths
-    sigma = run.raw('sigma')[run.t >= run.window[0]]
+    sigma = run.raw('sigma')[run.t >= run.waves_from]
     sigma = sigma / np.maximum(sigma.mean(axis=0), 1e-30)
     at, width = [], []
     for row in sigma[::max(len(sigma) // 1000, 1)]:
@@ -1440,7 +1467,7 @@ def ring_width(run):
 
 def unevenness(run):
     """Part of the mean surface density that alternates from cell to cell, in percent, against radius."""
-    s = run.raw('sigma')[run.t >= run.window[0]].astype(float).mean(axis=0)
+    s = run.raw('sigma')[run.t >= run.waves_from].astype(float).mean(axis=0)
     rough = 1.0 - 0.25 * (s[:-2] + 2.0 * s[1:-1] + s[2:]) / s[1:-1]
     return in_rings(run, run.r[1:-1], rough, lambda x: 100.0 * np.sqrt(np.mean(x**2)) if x.size else np.nan)
 
@@ -1458,8 +1485,10 @@ def sliding(run, r0, span, func):
     if n < 16 or x.size < n:
         raise Missing('run too short')
     first = np.arange(0, x.size - n + 1, max(n // 4, 1))
-    values = [func(x[i:i + n] / x[i:i + n].mean(), dt) for i in first]
-    return 0.5 * (run.t[first] + run.t[first + n - 1]), np.array(values)
+    values = np.array([func(x[i:i + n] / x[i:i + n].mean(), dt) for i in first])
+    if np.isfinite(values).sum() < 2:
+        raise Missing('no regular waves')
+    return 0.5 * (run.t[first] + run.t[first + n - 1]), values
 
 
 def recurrence(x, dt):
@@ -1518,6 +1547,30 @@ def plot_height(runs, fig):
     top = max(np.nanpercentile(run.raw('hr')[:, run.r >= R_ISCO], 99) for run in runs)
     draw_history(runs, fig, lambda run, k: run.raw('hr')[k], r'$H/R$', R_ISCO, max(run.re[-1] for run in runs),
                  vmin=0.0, vmax=top, cmap='viridis')
+
+
+@figure('rings', lambda n: (max(10.0, 2.0 + 4.0 * n), 10.0), only=lambda run: 'tr3' in run.names[run.outs[0]])
+def plot_rings(runs, fig):
+    """Share of the gas from two marked rings over radius and time, and how the rings move and spread."""
+    from matplotlib.colors import LogNorm
+    grid = fig.add_gridspec(3, 1, height_ratios=[1.0, 1.0, 0.9])
+    for row, (key, name, label) in enumerate((('q_inner', 'Inner Ring', r'$q_\mathrm{in}$'),
+                                              ('q_outer', 'Outer Ring', r'$q_\mathrm{out}$'))):
+        axs = grid[row].subgridspec(1, len(runs)).subplots(squeeze=False, sharex=True, sharey=True)[0]
+        draw_history(runs, fig, lambda run, k: np.maximum(run.raw(key)[k].astype(float), 1e-6), label, R_ISCO, 20.0, axs,
+                     extend='min', norm=LogNorm(1e-2, 1.0), cmap='viridis')
+        for ax, run in zip(axs, runs):
+            ax.set_title(name + (f', {run.label}' if len(runs) > 1 else ''), loc='left')
+
+    def moment(run, key, width):
+        m = run.raw(key).astype(float)
+        center = m @ run.r / m.sum(axis=1)
+        return run.t, np.sqrt(m @ run.r**2 / m.sum(axis=1) - center**2) if width else center
+    axs = grid[2].subgridspec(1, 2).subplots()
+    for ax, width, title in zip(axs, (True, False), ('Width of the Rings', 'Center of the Rings')):
+        panel(ax, runs, lambda run: moment(run, 'm_inner', width), title, r'$r\ /\ r_g$', name='inner', zero=width,
+              extra=[('outer', lambda run: moment(run, 'm_outer', width))])
+    time_axes(axs, runs)
 
 
 @figure('hemispheres', lambda n: (11.0, 5.5), only=lambda run: run.hemi == 1)
