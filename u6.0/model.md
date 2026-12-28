@@ -158,7 +158,7 @@ Two short tests of the disk show that the files work, but not yet what happens t
 
 ### Predictions
 
-Both were written down before the runs started:
+All were written down before the runs started or got that far:
 
 - **`u6.2`** Friction Without Density
   - swing from 8 to 12 gravitational radii falls from about 100 to between 12 and 24 percent
@@ -171,6 +171,13 @@ Both were written down before the runs started:
   - one period of about 190 from 8 to 16 gravitational radii
   - swing of 102 and 65 percent at 8 and 10 gravitational radii
   - swing of 25 and 5 percent at 12 and 14 gravitational radii, hardly any waves beyond
+- **`u7`** Wave Cause
+  - radiation moves with the gas, changes start at t = 7000 and act from 7 to 25 gravitational radii
+  - swing in `u7.0` is about 70 percent from 8 to 12 and 97 percent from 6.5 to 8 radii
+  - these fall to 2 and 11 to 16 percent in `u7.1` where the torque ignores the density
+  - these stay at 42 to 63 and 59 to 77 percent in `u7.2` with only density in the torque
+  - `u7.2` has stronger waves than `u7.0` further out, 25 instead of 9 percent from 12 to 16
+  - these fall to 36 to 42 and 58 to 62 percent in `u7.3` with half of the density in the torque
 
 ### Plans
 
