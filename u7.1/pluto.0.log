@@ -1,0 +1,287 @@
+
+   ___  __   __  ____________   
+  / _ \/ /  / / / /_  __/ __ \ 
+ / ___/ /__/ /_/ / / / / /_/ /  
+/_/  /____/\____/ /_/  \____/   
+=============================    v. 4.4-patch4 (Jun 2026)  
+
+> System:
+
+  sysconf.out file not found... 
+
+  - Basic data type size (Bytes):
+    o sizeof (char)     = 1
+    o sizeof (uchar)    = 1
+    o sizeof (uint16_t) = 2
+    o sizeof (short)    = 2
+    o sizeof (ushort)   = 2
+    o sizeof (int)      = 4
+    o sizeof (long)     = 8
+    o sizeof (*int)     = 8
+    o sizeof (float)    = 4
+    o sizeof (double)   = 8
+    o sizeof (*double)  = 8
+
+  - Structure data type (Bytes):
+    o sizeof (cmdLine)    = 64
+    o sizeof (Data)       = 272
+    o sizeof (Grid)       = 1024
+    o sizeof (Float_Vect) = 12
+    o sizeof (Image)      = 856
+    o sizeof (Output)     = 1768
+    o sizeof (RGB)        = 3
+    o sizeof (Runtime)    = 47008
+    o sizeof (Restart)    = 128
+    o sizeof (timeStep)   = 144
+    o sizeof (RBox)       = 112
+    o sizeof (State)      = 128
+    o sizeof (Sweep)      = 584
+
+> Local time:       Mon Dec 28 09:32:36 2026
+
+> Cmd line args:    -restart 1400 
+
+> Header configuration:
+
+  PHYSICS:          HD
+  DIMENSIONS:       2
+  GEOMETRY:         Spherical
+  BODY_FORCE:       EXPLICIT
+  RECONSTRUCTION:   Linear  (Primitive lim)
+  TIME STEPPING:    Runge-Kutta II
+  TRACERS:          1
+  VARIABLES:        10
+  ENTROPY_SWITCH:   NO
+  LOADED MODULES:
+
+  ROTATION:         NO
+  EOS:              Ideal
+  DIFFUSION TERMS:  Viscosity [EXPLICIT]
+  RADIATION:        YES
+    - IMEX scheme:  IMEX1
+    - Impl. method: NEWTON_NR_RAD
+
+> Runtime configuration (pluto.ini):
+
+  +----------------------------------------------------------
+  | [Grid]
+  | 
+  | X1-grid    1     2.1    302     l+    60.0
+  | X2-grid    2     0.0     60     s      1.535889742     20     u      1.570796327
+  | X3-grid    1     0.0      1     u      1.0
+  | 
+  | [Chombo Refinement]
+  | 
+  | Levels            4
+  | Ref_ratio         2 2 2 2 2
+  | Regrid_interval   2 2 2 2
+  | Refine_thresh     0.3
+  | Tag_buffer_size   3
+  | Block_factor      8
+  | Max_grid_size     64
+  | Fill_ratio        0.75
+  | 
+  | [Time]
+  | 
+  | CFL               0.4
+  | CFL_max_var       1.2
+  | tstop             1.0e4
+  | first_dt          1.0e-6
+  | 
+  | [Solver]
+  | 
+  | Solver         hll
+  | RadSolver      hll
+  | 
+  | [Boundary]
+  | 
+  | X1-beg         userdef
+  | X1-end         userdef
+  | X2-beg         axisymmetric
+  | X2-end         eqtsymmetric
+  | X3-beg         outflow
+  | X3-end         outflow
+  | 
+  | [Static Grid Output]
+  | 
+  | uservar       5 nu num Te kappa_abs kappa_scat
+  | dbl           5.0  -1   single_file
+  | flt          -1.0  -1   single_file
+  | vtk          -1.0  -1   single_file
+  | tab          -1.0  -1
+  | dbl.h5       -5.0  -1
+  | ppm          -1.0  -1
+  | png          -1.0  -1
+  | log        1000
+  | analysis     -1.0   1
+  | 
+  | [Chombo HDF5 output]
+  | 
+  | Checkpoint_interval  -1
+  | Plot_interval       1.0
+  | 
+  | [Parameters]
+  | 
+  | BETAM                       0.4  
+  | MU                          0.1  
+  | TEMPF                       300.0  
+  | MDOTC                       5.0e-4  
+  | RD                          6.0  
+  | EPS                         0.1  
+  | OMG                         0.1  
+  | BETAV                       0.5  
+  | DFRAC                       0.04  
+  | REDUCED_C                   1.0  
+  | EC                          0.01  
+  | HFAC                        0.55  
+  | TIN                         0.131  
+  | TOUT                        1.15  
+  | MDOTS                       1.27e-2  
+  | RING1                       33.0  
+  | RING2                       45.0
+  | DTRQ                        0.0  
+  | DREST                       0.0  
+  | RSWI                        7.0  
+  +---------------------------------------------------------
+
+> Generating grid...
+
+     - Stretched grid on dim 1 (ratio: 1.070249)
+  Global grid:
+  X1: [   2.1000,  60.0000],    302 point(s), 3 ghosts
+  X2: [   0.0000,   1.5708],     80 point(s), 3 ghosts
+
+  Local grid:
+  X1: [   2.1000,   4.8822],     76 point(s); 3 ghosts; Active zones = [3, 78]
+  X2: [   0.0000,   1.3126],     27 point(s); 3 ghosts; Active zones = [3, 29]
+
+> Memory allocation
+> Assigning initial conditions (Startup) ...
+> Normalization Units:
+
+  [Density]:      5.800e-10 (gr/cm^3), 3.468e+14 (1/cm^3)
+  [Pressure]:     5.213e+11 (dyne/cm^2)
+  [Velocity]:     2.998e+10 (cm/s)
+  [Length]:       1.477e+13 (cm)
+  [Temperature]:  1.081e+13 X (p/rho*mu) (K)
+  [Time]:         4.926e+02 (sec), 1.562e-05 (yrs) 
+ 
+> Number of processors: 12
+> Proc size:            76 X 27
+> Parallel Directions:  X1/X2
+> Restarting from file #1400 (dbl)
+> Starting computation... 
+
+> Share of the torque that follows the density: 0.000000, rest without waves: 0.000000
+step:1235000; t = 7.0003e+03; dt = 5.7924e-03; 70.0 %
+             [Mach = 397.551316]
+> Writing file #1401 (dbl) to disk...
+  [ 0.00 sec ]
+step:1236000; t = 7.0061e+03; dt = 5.8248e-03; 70.1 %
+             [Mach = 386.577908]
+> Writing file #1402 (dbl) to disk...
+  [ 0.00 sec ]
+step:1237000; t = 7.0120e+03; dt = 5.8230e-03; 70.1 %
+             [Mach = 377.124319]
+> Writing file #1403 (dbl) to disk...
+  [ 0.00 sec ]
+step:1238000; t = 7.0178e+03; dt = 5.8075e-03; 70.2 %
+             [Mach = 368.971961]
+> Writing file #1404 (dbl) to disk...
+  [ 0.00 sec ]
+step:1239000; t = 7.0236e+03; dt = 5.8440e-03; 70.2 %
+             [Mach = 361.868962]
+> Writing file #1405 (dbl) to disk...
+  [ 0.00 sec ]
+step:1240000; t = 7.0294e+03; dt = 5.8205e-03; 70.3 %
+             [Mach = 355.467638]
+> Writing file #1406 (dbl) to disk...
+  [ 0.00 sec ]
+> Writing file #1407 (dbl) to disk...
+  [ 0.00 sec ]
+step:1241000; t = 7.0352e+03; dt = 5.8062e-03; 70.4 %
+             [Mach = 349.350324]
+> Writing file #1408 (dbl) to disk...
+  [ 0.00 sec ]
+step:1242000; t = 7.0411e+03; dt = 5.8256e-03; 70.4 %
+             [Mach = 343.630643]
+> Writing file #1409 (dbl) to disk...
+  [ 0.00 sec ]
+step:1243000; t = 7.0469e+03; dt = 5.8310e-03; 70.5 %
+             [Mach = 338.321254]
+> Writing file #1410 (dbl) to disk...
+  [ 0.00 sec ]
+step:1244000; t = 7.0527e+03; dt = 5.8067e-03; 70.5 %
+             [Mach = 333.226817]
+> Writing file #1411 (dbl) to disk...
+  [ 0.00 sec ]
+step:1245000; t = 7.0585e+03; dt = 5.8333e-03; 70.6 %
+             [Mach = 327.412205]
+> Writing file #1412 (dbl) to disk...
+  [ 0.00 sec ]
+step:1246000; t = 7.0643e+03; dt = 5.8133e-03; 70.6 %
+             [Mach = 319.875876]
+> Writing file #1413 (dbl) to disk...
+  [ 0.00 sec ]
+> Writing file #1414 (dbl) to disk...
+  [ 0.00 sec ]
+step:1247000; t = 7.0702e+03; dt = 5.8071e-03; 70.7 %
+             [Mach = 727.911335]
+> Writing file #1415 (dbl) to disk...
+  [ 0.00 sec ]
+step:1248000; t = 7.0760e+03; dt = 5.8103e-03; 70.8 %
+             [Mach = 597.804708]
+> Writing file #1416 (dbl) to disk...
+  [ 0.00 sec ]
+step:1249000; t = 7.0818e+03; dt = 5.8326e-03; 70.8 %
+             [Mach = 2095.095572]
+> Writing file #1417 (dbl) to disk...
+  [ 0.00 sec ]
+step:1250000; t = 7.0876e+03; dt = 5.8326e-03; 70.9 %
+             [Mach = 74669.819565]
+> Writing file #1418 (dbl) to disk...
+  [ 0.00 sec ]
+step:1251000; t = 7.0935e+03; dt = 5.6367e-03; 70.9 %
+             [Mach = 106632.678137]
+> Writing file #1419 (dbl) to disk...
+  [ 0.00 sec ]
+step:1252000; t = 7.0991e+03; dt = 5.6296e-03; 71.0 %
+             [Mach = 106884.847129]
+> Writing file #1420 (dbl) to disk...
+  [ 0.00 sec ]
+step:1253000; t = 7.1047e+03; dt = 5.5831e-03; 71.0 %
+             [Mach = 603.524273]
+> Writing file #1421 (dbl) to disk...
+  [ 0.00 sec ]
+> Writing file #1422 (dbl) to disk...
+  [ 0.00 sec ]
+step:1254000; t = 7.1102e+03; dt = 5.6165e-03; 71.1 %
+             [Mach = 431.827518]
+> Writing file #1423 (dbl) to disk...
+  [ 0.00 sec ]
+step:1255000; t = 7.1159e+03; dt = 5.5752e-03; 71.2 %
+             [Mach = 432.667530]
+> Writing file #1424 (dbl) to disk...
+  [ 0.00 sec ]
+step:1256000; t = 7.1214e+03; dt = 5.4956e-03; 71.2 %
+             [Mach = 591.313927]
+> Writing file #1425 (dbl) to disk...
+  [ 0.00 sec ]
+step:1257000; t = 7.1269e+03; dt = 5.4414e-03; 71.3 %
+             [Mach = 106222.525605]
+> Writing file #1426 (dbl) to disk...
+  [ 0.00 sec ]
+step:1258000; t = 7.1323e+03; dt = 5.4139e-03; 71.3 %
+             [Mach = 107706.877462]
+> Writing file #1427 (dbl) to disk...
+  [ 0.00 sec ]
+step:1259000; t = 7.1377e+03; dt = 5.4053e-03; 71.4 %
+             [Mach = 107815.830671]
+> Writing file #1428 (dbl) to disk...
+  [ 0.00 sec ]
+step:1260000; t = 7.1431e+03; dt = 5.4104e-03; 71.4 %
+             [Mach = 107894.859150]
+> Writing file #1429 (dbl) to disk...
+  [ 0.00 sec ]
+step:1261000; t = 7.1485e+03; dt = 5.4198e-03; 71.5 %
+             [Mach = 107954.424587]
