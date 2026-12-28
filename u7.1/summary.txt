@@ -1,0 +1,101 @@
+                                 u7.1
+
+Setup
+  grid                           302 x 80
+  radial range                   2.1 to 60 r_g
+  polar range                    0 to 90 deg
+  reconstruction                 LINEAR
+  time stepping                  RK2
+  limiter                        VANLEER_LIM
+  CFL                            0.4
+  Solver                         hll
+  RadSolver                      hll
+  BETAM                          0.4
+  MU                             0.1
+  TEMPF                          300
+  MDOTC                          0.0005
+  RD                             6
+  EPS                            0.1
+  OMG                            0.1
+  BETAV                          0.5
+  DFRAC                          0.04
+  REDUCED_C                      1
+  EC                             0.01
+  HFAC                           0.55
+  TIN                            0.131
+  TOUT                           1.15
+  MDOTS                          0.0127
+  RING1                          33
+  RING2                          45
+  DTRQ                           0
+  DREST                          0
+  RSWI                           7
+
+Data
+  outputs                        601, 1400 incomplete
+  time range                     7000 to 10000 t_g
+  output cadence                 5 t_g
+  disk defined by                tracer
+  rates taken from               face fluxes
+
+Steady State
+  steady                         NO
+  reason                         run too short to judge
+  averages start at              9400 t_g
+  drift                          not available: averaging window too short
+
+Accretion
+  accretion rate                 0.06700 +- 0.00040 Mdot_Edd
+  accretion rate, physical       0.2783 +- 0.0017 Msun/yr
+  luminosity                     0.06669 +- 0.00013 L_Edd
+  efficiency                     0.06221 +- 0.00039
+  luminosity through 30          0.05273 +- 0.00015 L_Edd
+  efficiency within 30           0.04919 +- 0.00032
+  inflow equilibrium radius      not available
+  viscous radius                 not available
+  alpha_eff / alpha at 10        2.90 +- 0.10
+  alpha_eff / alpha at 15        2.013 +- 0.024
+  alpha_eff / alpha at 20        1.439 +- 0.030
+
+Energy
+  viscous heating                0.061060 +- 0.000097 L_Edd
+  gas energy to radiation        0.06674 +- 0.00012 L_Edd
+  radiation into the hole        9.569e-20 +- 6.5e-21 L_Edd
+  heating by density floor       0.000e+00 +- 0.0e+00 L_Edd
+  heating by temperature floor   0.000e+00 +- 0.0e+00 L_Edd
+
+Mass Budget
+  density floor, 7000 to 10000   0 percent
+  source, 7000 to 10000          280.2 percent
+  unexplained, 7000 to 10000     -1.099 percent
+
+Structure
+  total mass                     4641.4 +- 1.2 code
+  surface density at 10          0.1608 +- 0.0055 code
+  surface density at 15          0.2104 +- 0.0021 code
+  surface density at 20          0.3254 +- 0.0065 code
+  H/R at 10                      0.00962 +- 0.00016
+  cells per H at 10              5.514
+  H/R at 15                      0.015518 +- 0.000078
+  cells per H at 15              8.891
+  H/R at 20                      0.01519 +- 0.00011
+  cells per H at 20              8.702
+  gas temperature at 10          2.474e+05 +- 1.0e+03 K
+  gas temperature at 15          2.164e+05 +- 6.6e+02 K
+  gas temperature at 20          1.966e+05 +- 1.6e+02 K
+  radiation temperature at 10    2.155e+05 +- 3.6e+02 K
+  radiation temperature at 15    2.038e+05 +- 2.7e+02 K
+  radiation temperature at 20    1.906e+05 +- 2.9e+02 K
+  heating / cooling at 10        0.2820
+  heating / cooling at 15        0.4663
+  heating / cooling at 20        0.4501
+
+Tracer
+  mean in disk                   0.99996184 +- 0.00000044
+  mean in corona                 0.00621 +- 0.00014
+  lowest in the midplane         0.9997
+  disk share of the accretion    90.723 +- 0.058 percent
+  range over the run             within 0 and 1
+
+Oscillation
+  period                         not available: spectrum has no peak inside the resolved range
