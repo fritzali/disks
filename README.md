@@ -37,6 +37,10 @@ starts to iterate from.
 
 ![mean density and gas temperature in the steady state](v1.7/plots/maps.png)
 
+**`v1.8`** Moving Radiation
+
+![mean density and gas temperature in the steady state](v1.8/plots/maps.png)
+
 ### Setup
 
 The runs evolve the inner part of a radiation pressure dominated disk around the black hole:
