@@ -1295,7 +1295,10 @@ def dark_start(name, skip=0.0, dim=1.0):
 
 
 def draw_maps(runs, fig, get, norms, cmaps, labels, size):
-    """One row of maps in the R-z plane per run, get returns the fields of a run in the order of the labels."""
+    """
+    One row of maps in the R-z plane per run, get returns the fields of a run in the order of the labels.
+    They are twice as wide as high, with one or both hemispheres.
+    """
     from matplotlib.patches import Circle
     axs = fig.subplots(len(runs), len(labels), squeeze=False, sharex=True, sharey=True)
     images = [None] * len(labels)
@@ -1306,7 +1309,7 @@ def draw_maps(runs, fig, get, norms, cmaps, labels, size):
             ax.add_patch(Circle((0.0, 0.0), run.re[0], color='k', lw=0))
             ax.set_aspect('equal')
             ax.set_xlim(0.0, size)
-            ax.set_ylim(0.0 if all(r.hemi == 2 for r in runs) else -0.5 * size, 0.5 * size)
+            ax.set_ylim(*((-0.25 * size, 0.25 * size) if two_halves(runs) else (0.0, 0.5 * size)))
             image_axes(ax, run, runs)
         row[0].set_ylabel(r'$z\ /\ r_g$')
     for ax in axs[-1]:
@@ -1339,8 +1342,12 @@ def draw_history(runs, fig, get, label, lo, hi, axs=None, span=None, extend='max
     fig.colorbar(im, ax=axs, label=label, pad=0.02, aspect=30, extend=extend)
 
 
+def two_halves(runs):
+    return any(run.hemi == 1 for run in runs)
+
+
 def map_size(runs):
-    return min(20.0, max(r.re[-1] for r in runs))
+    return min(40.0 if two_halves(runs) else 20.0, max(r.re[-1] for r in runs))
 
 
 @figure('initial', lambda n: (13.0, 0.9 + 2.6 * n))
