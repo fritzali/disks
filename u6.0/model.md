@@ -174,11 +174,16 @@ All were written down before the runs started or got that far:
   - run agrees with a period of 195 from 8 to 14 gravitational radii and no steps
   - its swing is 84 and 58 percent at 8 and 10 gravitational radii, a bit less than expected
   - its swing is 23 and 5 percent at 12 and 14 gravitational radii, hardly any waves beyond
+- **`u5.4`** Moving Radiation with Low Viscosity
+  - same as `u5.2` but radiation moves with the gas, still running and predicted before its start
+  - one period of about 180 from 8 to 14 gravitational radii, without the steps of `u5.2`
+  - swing of 63 to 78 and 35 to 39 percent at 8 and 10 gravitational radii
+  - swing of 12 to 17 and 1 to 3 percent at 12 and 14 gravitational radii
 - **`u6.3`** to **`u6.6`** Wave Cause
   - radiation moves with the gas, changes start at t = 7000 and act from 7 to 25 gravitational radii
   - torque ignores the density in `u6.4` but the heating by friction still follows it
   - torque follows the density in `u6.5` but all other friction ignores the waves
-  - torque follows half of the density in `u6.6` which is still running
+  - torque only follows half of the density in `u6.6` while all other friction stays the same
 
 Swing in percent, averaged over a range of radii and the last 1000 time units:
 
@@ -191,18 +196,21 @@ Swing in percent, averaged over a range of radii and the last 1000 time units:
 | `u6.5` | model | 59 to 77 | 42 to 63 | 23 to 26 |
 | | simulation | 99 | 60 | 49 |
 | `u6.6` | model | 58 to 62 | 36 to 42 | 1 to 2 |
+| | simulation | 55 | 33 | 4 |
 
 - waves need the density in the torque, as they fade within about 1000 time units in `u6.4`
 - rest of its swing from 12 to 16 is a slow drift, waves only make up 0.5 percent
 - density in the torque is enough to keep the waves, as they stay as strong in `u6.5`
 - waves of `u6.5` run in both directions and cross, further out they are twice as strong as expected
 - other friction therefore damps the waves and keeps them regular, but does not feed them
+- waves of `u6.6` stay regular and are about half as strong, a bit weaker than expected
+- slow drift adds to its swing from 12 to 16 as well, waves only make up 1 percent
 - density and height from 8 to 12 change by 13 percent in `u6.4` and by up to 18 percent in `u6.5`
 - gas piles up within 8 gravitational radii in `u6.4` to more than twice the density
 
 ### Plans
 
-- comparison with `u6.6` once it is done
+- comparison with `u5.4` once it is done
 - density that falls with height, as it is 2 to 3 times higher in the midplane of strong waves
 - predictions for new runs with other viscosity and gas supply, to find where the model holds
 
