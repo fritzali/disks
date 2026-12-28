@@ -56,6 +56,9 @@ the increment by one decimal, a fundamental change like a different symmetry or 
 starts a new major version. Every version is compared with an earlier one in the `comparison`
 directory, so the effect of each change stays visible.
 
+> *Radiation does not move with the gas in `v1.0` to `v2.0` and all studies so far. PLUTO skips the
+> terms for it by mistake, which the planned `v1.8` corrects to show which results still hold.*
+
 #### Implemented
 
 - **`v1.0`** Reference
@@ -114,14 +117,12 @@ directory, so the effect of each change stays visible.
   - disk keeps its height and most of its mass, accretion rate is 13 percent higher
   - waves survive and reach further out, but are irregular and have a 12 percent shorter period
   - rings of the waves are only about 2 cells wide, so `u2` tests a finer grid
-
-#### Planned
-
 - **`v2.0`** Both Hemispheres
   - drops the equatorial symmetry of `v1.7` and uses the finer cells of `u2.1`
   - gas can cross the equatorial plane and the disk can bend
-  - tests whether the waves stay the same above and below the plane
-  - provides the vertical structure for the following versions
+  - waves are the same above and below the plane and agree with `u5.1` in strength and period
+  - accretion rate, efficiency, density and height agree with `u5.1` within 1 percent
+  - bending stays below 1 percent of the height, but grows slowly in the last third of the run
   - setup follows from short tests of the first part, compared with `u2.1` and between the halves
     - PLUTO takes the width of one cell at each face, so the halves differed by up to 4 percent
     - both cells at a face count now and the halves agree, apart from a little at the inner edge
@@ -132,9 +133,23 @@ directory, so the effect of each change stays visible.
     - more density above than below the plane fades as well, so the push alone is enough
     - second tracer marks the disk gas above the plane at the push, to see how much of it crosses
     - gas is the same to the last digit with and without the second tracer
+
+#### Planned
+
+- **`v1.8`** Moving Radiation
+  - same as `v1.7` but with the finer cells of `u2.1` and corrected files for the radiation
+  - PLUTO has terms that move the radiation with the gas, but a wrong condition skips them
+  - run stops at once if they are only switched on, so they are solved together with the gas
+  - small tests of moving radiation, sound waves and glowing gas agree with the exact answers
+  - model of `u6` expects weaker waves far from the hole and the same period at all radii
+- **`v2.1`** Moving Radiation
+  - same as `v2.0` but with the corrected files for the radiation from `v1.8`
+  - same push and markers as before, so only the radiation differs
+  - tests whether the disk still starts to bend when the waves further out are weaker
+  - replaces `v2.0` as the start of the later versions and of `u8`
 - **`v3.0`** Equatorial Plane
   - drops the axial symmetry, but has no vertical direction
-  - disk height, viscosity and cooling are taken from `v2.0`
+  - disk height, viscosity and cooling are taken from `v2.1`
   - has to reproduce the ring waves before the symmetry is broken
   - tests whether the rings survive or turn into spirals
 - **`v4.0`** Magnetic Fields
@@ -143,7 +158,7 @@ directory, so the effect of each change stays visible.
   - needs about 3 times finer cells in the disk, so runs are short
   - turbulence fades without the third dimension, so results are limited
 - **`v5.0`** Three Dimensions
-  - coarse grid that starts from the steady state of `v2.0`
+  - coarse grid that starts from the steady state of `v2.1`
   - leaves out the axis, where narrow cells would force tiny steps
   - covers only a part of the circle if the spirals of `v3.0` allow it
   - tests rings and spirals together with the vertical structure
@@ -195,26 +210,26 @@ over the same time as a reference.
   - rings of `u5.1` stay regular until the end and do not break up as in the finer `u2.2`
   - waves of `u5.1` beyond 12 gravitational radii take about a third longer than the inner ones
   - broken rings of `u5.2` become regular again, while new waves further out are still growing
+- **`u6`** Wave Origin
+  - starts from `u5.1` and finds what feeds the waves, with `u6.0` as the same run for reference
+  - friction rises with the density and feeds the waves in all six runs tested
+  - `u6.1` marks two rings of gas and the waves spread them about twice as far as in `u6.2`
+  - `u6.2` has friction that no longer follows the density beyond 8 gravitational radii
+  - waves of `u6.2` lose 90 percent of their strength there, but survive closer to the hole
+  - model of rings with layers only knows the inputs and gives the wave periods within 9 percent
 
 #### Planned
 
-- **`u6`** Wave Origin
-  - starts from `u5.1` and finds where the disk waves arise and what feeds them with energy
-  - `u6.0` is the same as `u5.1` and only looks at its existing outputs
-    - friction rises with the density, which feeds the waves in all six runs tested
-    - other parts of the friction take energy from them, while pressure hardly matters
-    - growth of weak waves beyond 12 gravitational radii agrees with the energy from these forces
-    - waves start close to the hole, move outwards and gain energy on their way
-    - a height averaged model that only knows the inputs gives their period within about 10 percent
-    - random kicks add the longer periods further out, but the waves there are too weak in it
-    - part of the supplied energy is lost in ways the forces do not explain, maybe to the grid
-  - later runs restart from the output of `u5.1` at t = 7000 and end at the same time
-  - `u6.1` keeps the physics and marks two rings of gas to see how far the waves carry them
-  - `u6.2` is the same as `u6.1` but its friction no longer follows the changes of the density
-- **`u7`** Disturbed Disk
-  - starts from `v2.0` and tests how the disk reacts to being pushed out of its plane
-  - `u7.0` is the same as `v2.0` as a reference
-  - stronger pushes follow if the disk of `v2.0` stays symmetric, a longer run if it does not
+- **`u7`** Wave Cause
+  - continues `u6` with moving radiation and covers t = 7000 to 10000 of `v1.8`
+  - `u7.0` is this part of `v1.8` as a reference
+  - `u7.1` takes the density out of the torque, but the heating by friction still follows it
+  - `u7.2` only keeps the density in the torque and takes the waves out of all other friction
+  - `u7.3` keeps half of the density in the torque, so the waves should be about half as strong
+- **`u8`** Disturbed Disk
+  - starts from `v2.1` and tests how the disk reacts to being pushed out of its plane
+  - `u8.0` is the same as `v2.1` as a reference
+  - stronger pushes follow if the disk of `v2.1` stays symmetric, a longer run if it does not
   - only covers bending up and down, as a tilted disk needs the third dimension
 
 ### Usage
