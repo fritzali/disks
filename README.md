@@ -56,8 +56,8 @@ the increment by one decimal, a fundamental change like a different symmetry or 
 starts a new major version. Every version is compared with an earlier one in the `comparison`
 directory, so the effect of each change stays visible.
 
-> *Radiation does not move with the gas in `v1.0` to `v2.0` and all studies so far. PLUTO skips the
-> terms for it by mistake, which the planned `v1.8` corrects to show which results still hold.*
+> *Radiation does not move with the gas in `v1.0` to `v1.7` as well as `v2.0` and `u1` to `u6` since
+> PLUTO skips the terms for it by mistake. From `v1.8` on, corrected files move it.*
 
 #### Implemented
 
@@ -117,6 +117,13 @@ directory, so the effect of each change stays visible.
   - disk keeps its height and most of its mass, accretion rate is 13 percent higher
   - waves survive and reach further out, but are irregular and have a 12 percent shorter period
   - rings of the waves are only about 2 cells wide, so `u2` tests a finer grid
+- **`v1.8`** Moving Radiation
+  - same as `v1.7` but with the finer cells of `u2.1` and corrected files for the radiation
+  - PLUTO has terms that move the radiation with the gas, but a wrong condition skips them
+  - waves have the same period from 8 to 14 gravitational radii, without the steps of `u5.1`
+  - waves are weaker and fade beyond 14 gravitational radii, as the model of `u6` predicted
+  - density and height beyond 8 gravitational radii agree with `u5.1` within 8 percent
+  - disk is 11 percent brighter, mostly as light now takes orbital energy from the gas
 - **`v2.0`** Both Hemispheres
   - drops the equatorial symmetry of `v1.7` and uses the finer cells of `u2.1`
   - gas can cross the equatorial plane and the disk can bend
@@ -136,12 +143,6 @@ directory, so the effect of each change stays visible.
 
 #### Planned
 
-- **`v1.8`** Moving Radiation
-  - same as `v1.7` but with the finer cells of `u2.1` and corrected files for the radiation
-  - PLUTO has terms that move the radiation with the gas, but a wrong condition skips them
-  - run stops at once if they are only switched on, so they are solved together with the gas
-  - small tests of moving radiation, sound waves and glowing gas agree with the exact answers
-  - model of `u6` expects weaker waves far from the hole and the same period at all radii
 - **`v2.1`** Moving Radiation
   - same as `v2.0` but with the corrected files for the radiation from `v1.8`
   - same push and markers as before, so only the radiation differs
