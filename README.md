@@ -37,10 +37,6 @@ starts to iterate from.
 
 ![mean density and gas temperature in the steady state](v1.7/plots/maps.png)
 
-**`v1.8`** Moving Radiation
-
-![mean density and gas temperature in the steady state](v1.8/plots/maps.png)
-
 ### Setup
 
 The runs evolve the inner part of a radiation pressure dominated disk around the black hole:
@@ -60,8 +56,9 @@ the increment by one decimal, a fundamental change like a different symmetry or 
 starts a new major version. Every version is compared with an earlier one in the `comparison`
 directory, so the effect of each change stays visible.
 
-> *Radiation does not move with the gas in `v1.0` to `v1.7` as well as `v2.0` and `u1` to `u6` since
-> PLUTO skips the terms for it by mistake. From `v1.8` on, corrected files move it.*
+> *Radiation does not move with the gas in `v1.0` to `v2.0` and most studies, as PLUTO skips the
+> terms for it by mistake. Corrected files move it in `u5.3` and `u6.3` to `u6.6` and in `v2.1` as
+> well as later versions.*
 
 #### Implemented
 
@@ -121,13 +118,6 @@ directory, so the effect of each change stays visible.
   - disk keeps its height and most of its mass, accretion rate is 13 percent higher
   - waves survive and reach further out, but are irregular and have a 12 percent shorter period
   - rings of the waves are only about 2 cells wide, so `u2` tests a finer grid
-- **`v1.8`** Moving Radiation
-  - same as `v1.7` but with the finer cells of `u2.1` and corrected files for the radiation
-  - PLUTO has terms that move the radiation with the gas, but a wrong condition skips them
-  - waves have the same period from 8 to 14 gravitational radii, without the steps of `u5.1`
-  - waves are weaker and fade beyond 14 gravitational radii, as the model of `u6` predicted
-  - density and height beyond 8 gravitational radii agree with `u5.1` within 8 percent
-  - disk is 11 percent brighter, mostly as light now takes orbital energy from the gas
 - **`v2.0`** Both Hemispheres
   - drops the equatorial symmetry of `v1.7` and uses the finer cells of `u2.1`
   - gas can cross the equatorial plane and the disk can bend
@@ -148,10 +138,10 @@ directory, so the effect of each change stays visible.
 #### Planned
 
 - **`v2.1`** Moving Radiation
-  - same as `v2.0` but with the corrected files for the radiation from `v1.8`
+  - same as `v2.0` but with the corrected files for the radiation from `u5.3`
   - same push and markers as before, so only the radiation differs
   - tests whether the disk still starts to bend when the waves further out are weaker
-  - replaces `v2.0` as the start of the later versions and of `u8`
+  - replaces `v2.0` as the start of the later versions and of `u7`
 - **`v3.0`** Equatorial Plane
   - drops the axial symmetry, but has no vertical direction
   - disk height, viscosity and cooling are taken from `v2.1`
@@ -176,7 +166,7 @@ Some questions need their own short runs, which are not versions themselves, but
 setup of later ones. The first number stands for the question and the second for a run, both in the
 order they are started. Each study starts from a run of the versions above or of another study and
 only changes what the question needs. Its first run has the number 0 and repeats this starting point
-over the same time as a reference.
+over the same time as a reference. A second starting point within a study gets its own reference.
 
 #### Implemented
 
@@ -215,6 +205,12 @@ over the same time as a reference.
   - rings of `u5.1` stay regular until the end and do not break up as in the finer `u2.2`
   - waves of `u5.1` beyond 12 gravitational radii take about a third longer than the inner ones
   - broken rings of `u5.2` become regular again, while new waves further out are still growing
+  - `u5.3` is the same as `u5.1` but with corrected files that move the radiation with the gas
+    - PLUTO has terms that move the radiation, but a wrong condition skips them
+    - waves have the same period from 8 to 14 gravitational radii, without the steps of `u5.1`
+    - waves are weaker and fade beyond 14 gravitational radii, as the model of `u6` predicted
+    - density and height beyond 8 gravitational radii agree with `u5.1` within 8 percent
+    - disk is 11 percent brighter, mostly as light now takes orbital energy from the gas
 - **`u6`** Wave Origin
   - starts from `u5.1` and finds what feeds the waves, with `u6.0` as the same run for reference
   - friction rises with the density and feeds the waves in all six runs tested
@@ -222,18 +218,19 @@ over the same time as a reference.
   - `u6.2` has friction that no longer follows the density beyond 8 gravitational radii
   - waves of `u6.2` lose 90 percent of their strength there, but survive closer to the hole
   - model of rings with layers only knows the inputs and gives the wave periods within 9 percent
+  - `u6.3` to `u6.6` start from `u5.3` with moving radiation, `u6.3` is the same run for reference
+    - `u6.4` takes the density out of the torque, but the heating by friction still follows it
+    - waves of `u6.4` fade, so they need the density in the torque
+    - `u6.5` only keeps the density in the torque and takes the waves out of all other friction
+    - waves of `u6.5` stay as strong, reach further out and cross each other
+    - other friction therefore only weakens and orders the waves, but does not feed them
+    - `u6.6` keeps half of the density in the torque and is still running
 
 #### Planned
 
-- **`u7`** Wave Cause
-  - continues `u6` with moving radiation and covers t = 7000 to 10000 of `v1.8`
-  - `u7.0` is this part of `v1.8` as a reference
-  - `u7.1` takes the density out of the torque, but the heating by friction still follows it
-  - `u7.2` only keeps the density in the torque and takes the waves out of all other friction
-  - `u7.3` keeps half of the density in the torque, so the waves should be about half as strong
-- **`u8`** Disturbed Disk
+- **`u7`** Disturbed Disk
   - starts from `v2.1` and tests how the disk reacts to being pushed out of its plane
-  - `u8.0` is the same as `v2.1` as a reference
+  - `u7.0` is the same as `v2.1` as a reference
   - stronger pushes follow if the disk of `v2.1` stays symmetric, a longer run if it does not
   - only covers bending up and down, as a tilted disk needs the third dimension
 
