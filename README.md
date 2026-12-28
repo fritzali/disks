@@ -41,6 +41,10 @@ starts to iterate from.
 
 ![mean density and gas temperature in the steady state](v2.0/plots/maps.png)
 
+**`v2.1`** Moving Radiation
+
+![mean density and gas temperature in the running simulation](v2.1/plots/maps.png)
+
 ### Setup
 
 The runs evolve the inner part of a radiation pressure dominated disk around the black hole:
@@ -138,14 +142,18 @@ directory, so the effect of each change stays visible.
     - more density above than below the plane fades as well, so the push alone is enough
     - second tracer marks the disk gas above the plane at the push, to see how much of it crosses
     - gas is the same to the last digit with and without the second tracer
-
-#### Planned
-
 - **`v2.1`** Moving Radiation
   - same as `v2.0` but with the corrected files for the radiation from `u5.3`
   - same push and markers as before, so only the radiation differs
-  - tests whether the disk still starts to bend when the waves further out are weaker
   - replaces `v2.0` as the start of the later versions and of `u7`
+  - still running, so map and results only cover the first 3800 time units
+  - waves and density agree with `u5.3` within 2 percent and are the same above and below the plane
+  - bending is weak, but almost triples every 600 time units, while it first faded in `v2.0`
+    - narrow columns of gas rise and sink through the whole disk from 13 to 18 gravitational radii
+    - they are only 2 to 4 cells wide, so `u7` has to test a finer grid
+
+#### Planned
+
 - **`v3.0`** Equatorial Plane
   - drops the axial symmetry, but has no vertical direction
   - disk height, viscosity and cooling are taken from `v2.1`
@@ -228,14 +236,17 @@ over the same time as a reference. A second starting point within a study gets i
     - `u6.5` only keeps the density in the torque and takes the waves out of all other friction
     - waves of `u6.5` stay as strong, reach further out and cross each other
     - other friction therefore only weakens and orders the waves, but does not feed them
-    - `u6.6` keeps half of the density in the torque and is still running
+    - `u6.6` keeps half of the density in the torque, still runs and has weaker waves so far
 
 #### Planned
 
 - **`u7`** Disturbed Disk
-  - starts from `v2.1` and tests how the disk reacts to being pushed out of its plane
-  - `u7.0` is the same as `v2.1` as a reference
-  - stronger pushes follow if the disk of `v2.1` stays symmetric, a longer run if it does not
+  - starts from `v2.1` and finds why its disk begins to bend
+  - `u7.0` is the first half of `v2.1` as a reference
+  - each of the other runs changes one thing
+    - `u7.1` gets a stronger push, to see if the growth depends on it
+    - `u7.2` stops moving the radiation once the bending grows, to see if this is the cause
+    - `u7.3` has 604 cells in radius, to see if the columns are an effect of the grid
   - only covers bending up and down, as a tilted disk needs the third dimension
 
 ### Usage
