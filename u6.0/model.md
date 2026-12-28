@@ -171,6 +171,9 @@ All were written down before the runs started or got that far:
   - one period of about 190 from 8 to 16 gravitational radii
   - swing of 102 and 65 percent at 8 and 10 gravitational radii
   - swing of 25 and 5 percent at 12 and 14 gravitational radii, hardly any waves beyond
+  - run agrees with a period of 195 from 8 to 14 gravitational radii and no steps
+  - its swing is 84 and 58 percent at 8 and 10 gravitational radii, a bit less than expected
+  - its swing is 23 and 5 percent at 12 and 14 gravitational radii, hardly any waves beyond
 - **`u7`** Wave Cause
   - radiation moves with the gas, changes start at t = 7000 and act from 7 to 25 gravitational radii
   - swing in `u7.0` is about 70 percent from 8 to 12 and 97 percent from 6.5 to 8 radii
@@ -178,10 +181,15 @@ All were written down before the runs started or got that far:
   - these stay at 42 to 63 and 59 to 77 percent in `u7.2` with only density in the torque
   - `u7.2` has stronger waves than `u7.0` further out, 25 instead of 9 percent from 12 to 16
   - these fall to 36 to 42 and 58 to 62 percent in `u7.3` with half of the density in the torque
+  - waves of `u7.1` fade in about 1000 time units, its swing falls from 59 to 4 percent
+  - closer than 8 gravitational radii it falls from 87 to 11 percent, as expected
+  - its density rises by 13 percent and its height falls by 13 percent from 8 to 12
+  - gas piles up closer than 8 gravitational radii to more than twice the density
+  - density of `u7.1` becomes uneven from cell to cell further out, but without waves
 
 ### Plans
 
-- comparison with `v1.8` as the real test of the model
+- comparison with `u7.2` and `u7.3` once they are done
 - density that falls with height, as it is 2 to 3 times higher in the midplane of strong waves
 - predictions for new runs with other viscosity and gas supply, to find where the model holds
 
