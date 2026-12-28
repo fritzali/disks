@@ -65,8 +65,8 @@ starts a new major version. Every version is compared with an earlier one in the
 directory, so the effect of each change stays visible.
 
 > *Radiation does not move with the gas in `v1.0` to `v2.0` and most studies, as PLUTO skips the
-> terms for it by mistake. Corrected files move it in `u5.3` and `u6.3` to `u6.6` and in `v2.1` as
-> well as later versions.*
+> terms for it by mistake. Corrected files move it in `u5.3` to `u5.4` and `u6.3` to `u6.6` and in
+> `v2.1` as well as later versions.*
 
 #### Implemented
 
@@ -146,10 +146,10 @@ directory, so the effect of each change stays visible.
   - same as `v2.0` but with the corrected files for the radiation from `u5.3`
   - same push and markers as before, so only the radiation differs
   - replaces `v2.0` as the start of the later versions and of `u7`
-  - still running, so map and results only cover the first 3800 time units
+  - still running, so map and results only cover the first 5200 time units
   - waves and density agree with `u5.3` within 2 percent and are the same above and below the plane
-  - bending is weak, but almost triples every 600 time units, while it first faded in `v2.0`
-    - narrow columns of gas rise and sink through the whole disk from 13 to 18 gravitational radii
+  - bending has grown to about 1 percent of the height so far, while it first faded in `v2.0`
+    - narrow columns of gas rise and sink through the whole disk from 12 to 18 gravitational radii
     - they are only 2 to 4 cells wide, so `u7` has to test a finer grid
 
 #### Planned
@@ -223,6 +223,8 @@ over the same time as a reference. A second starting point within a study gets i
     - waves are weaker and fade beyond 14 gravitational radii, as the model of `u6` predicted
     - density and height beyond 8 gravitational radii agree with `u5.1` within 8 percent
     - disk is 11 percent brighter, mostly as light now takes orbital energy from the gas
+  - `u5.4` is the same as `u5.2` but with the corrected files and is still running
+    - model of `u6` expects one period and weaker waves further out than in `u5.2`
 - **`u6`** Wave Origin
   - starts from `u5.1` and finds what feeds the waves, with `u6.0` as the same run for reference
   - friction rises with the density and feeds the waves in all six runs tested
@@ -236,7 +238,8 @@ over the same time as a reference. A second starting point within a study gets i
     - `u6.5` only keeps the density in the torque and takes the waves out of all other friction
     - waves of `u6.5` stay as strong, reach further out and cross each other
     - other friction therefore only weakens and orders the waves, but does not feed them
-    - `u6.6` keeps half of the density in the torque, still runs and has weaker waves so far
+    - `u6.6` keeps half of the density in the torque and its waves are about half as strong
+    - strength of the waves therefore follows how much the torque depends on the density
 
 #### Planned
 
