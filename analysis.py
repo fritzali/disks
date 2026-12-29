@@ -1409,13 +1409,20 @@ def plot_initial(runs, fig):
 
 @figure('push', lambda n: (0.4 + 5.2 * n, 5.9), only=lambda run: run.par.get('PUSH', 0.0) > 0.0, legend=False)
 def plot_push(runs, fig):
-    """Vertical velocity of the disk in the first output after the push, seen from above over the full circle."""
+    """
+    Vertical velocity of the disk in the first output after the push, seen from above over the full circle.
+    All runs share the colors, which are logarithmic if the pushes differ in strength.
+    """
+    from matplotlib.colors import Normalize, SymLogNorm
     from matplotlib.patches import Circle
-    from matplotlib.ticker import MaxNLocator, MultipleLocator
+    from matplotlib.ticker import FixedLocator, FuncFormatter, MaxNLocator, MultipleLocator, NullLocator
     named, runs = len(runs) > 1, [run for run in runs if run.par.get('PUSH', 0.0) > 0.0]
     fig.set_figwidth(0.4 + 5.2 * len(runs))
     axs = fig.subplots(1, len(runs), squeeze=False, sharex=True, sharey=True)[0]
     size, phi = 32.0, np.linspace(0.0, 2.0 * np.pi, 361)    # the push acts from r = 6 to 30
+    weak, peak = (300.0 * f(run.par['PUSH'] for run in runs) for f in (min, max))
+    logarithmic = peak > 1.5 * weak
+    norm = SymLogNorm(0.1 * weak, vmin=-peak, vmax=peak, base=10) if logarithmic else Normalize(-peak, peak)
     for ax, run in zip(axs, runs):
         after = np.nonzero(run.t > run.par['TPUSH'] + 0.5)[0]    # an output at TPUSH is written before the push
         if not after.size:
@@ -1426,16 +1433,20 @@ def plot_push(runs, fig):
         height = np.sqrt(np.sum(w * angle**2, axis=1) / total)
         sound = run.r * height / (np.sqrt(run.r) * np.maximum(run.r - 2.0, 1e-3))
         v = -100.0 * np.sum(w * F['vx2'], axis=1) / total / np.maximum(sound, 1e-30)
-        peak = 300.0 * run.par['PUSH']
         im = ax.pcolormesh(run.re[:, None] * np.cos(phi), run.re[:, None] * np.sin(phi),
-                           np.repeat(v[:, None], phi.size - 1, axis=1), vmin=-peak, vmax=peak, cmap=soft_colors(),
-                           rasterized=True)
+                           np.repeat(v[:, None], phi.size - 1, axis=1), norm=norm, cmap=soft_colors(), rasterized=True)
         ax.add_patch(Circle((0.0, 0.0), run.re[0], color='k', lw=0))
         ax.set_title(f'Vertical Push, t = {run.t[after[0]]:.0f}' + (f', {run.label}' if named else ''), loc='left')
         ax.set_xlabel(r'$x\ /\ r_g$')
         ax.set_aspect('equal')
-        fig.colorbar(im, ax=ax, location='bottom', label='percent of the sound speed, upwards is red', extend='both',
-                     aspect=32, shrink=0.88, pad=0.03, ticks=MaxNLocator(6))
+    several = len(runs) > 1
+    bar = fig.colorbar(im, ax=axs, location='bottom', label='percent of the sound speed, upwards is red', extend='both',
+                       aspect=55 if several else 32, shrink=0.75 if several else 0.88, pad=0.03, ticks=MaxNLocator(6))
+    if logarithmic:
+        powers = 10.0**np.arange(np.ceil(np.log10(0.1 * weak)), np.floor(np.log10(peak)) + 1.0)
+        bar.ax.xaxis.set_major_locator(FixedLocator([*-powers[::-1], 0.0, *powers]))
+        bar.ax.xaxis.set_minor_locator(NullLocator())
+        bar.ax.xaxis.set_major_formatter(FuncFormatter(lambda x, pos: f'{x:g}'.replace('-', '\N{MINUS SIGN}')))
     axs[0].set_xlim(-size, size)
     axs[0].set_ylim(-size, size)
     axs[0].xaxis.set_major_locator(MultipleLocator(10.0))
