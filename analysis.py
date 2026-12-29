@@ -23,6 +23,9 @@ Data that a run does not have raises Missing, which only affects that entry. Fig
 for some runs have a condition, such as both hemispheres or marked rings, and are drawn if at least one of
 the runs meets it.
 
+Flat runs cover the full circle and only hold sums over the height of the disk. They are known by their polar
+grid and have own reducers, marked with flat=True. Only figures with flat=True are drawn if one of them is there.
+
 A run directory with its own analysis.py is analysed by that file instead when the run is given alone. It uses
 the same decorators and can import everything from this file. Comparisons always use this file.
 """
@@ -67,6 +70,10 @@ WELCH_TSEG = 2500.0
 WELCH_SEG = 6
 PEAK_MIN = 5.0               # peak over background for a period to count
 N_MAPS = 50                  # frames in the mean maps
+N_LAYERS = 200               # cells over the height in the maps of flat runs, finer towards the plane
+R_EDGE = (6.0, 7.5)          # ring whose mass gives the heaviest and lightest side of a flat run
+W_SIDE = 30.0                # width of these sides in degrees
+R_SIDES = 12.0               # outer edge of their figure
 R_ISCO = 6.0
 GAMMA = 5.0 / 3.0
 CACHE = 'analysis_series.npz'
@@ -77,6 +84,7 @@ SIGMA, MSUN, YEAR, DAY = 5.67051e-5, 1.989e33, 3.15576e7, 86400.0
 
 BUDGET = ('M_in', 'M_out', 'R_in', 'R_out', 'M_dfloor', 'E_dfloor', 'E_tfloor', 'Q_visc', 'Q_rad', 'T_in', 'M_src')
 BUDGET_MIN = 9               # terms of the first versions, without T_in
+BUDGET_FLAT = ('M_in', 'M_out', 'M_dfloor', 'M_src', 'E_tfloor', 'R_out', 'L_out')   # R_out from both surfaces
 
 REDUCERS, DIAGNOSTICS, FIGURES = [], [], []
 
@@ -85,9 +93,12 @@ class Missing(Exception):
     """Data or conditions for a result are not there, the text gives the reason."""
 
 
-def reducer(func):
-    REDUCERS.append(func)
-    return func
+def reducer(func=None, flat=False):
+    def add(func):
+        func.flat = flat
+        REDUCERS.append(func)
+        return func
+    return add(func) if func else add
 
 
 def diagnostic(title):
@@ -97,9 +108,9 @@ def diagnostic(title):
     return add
 
 
-def figure(name, size, only=lambda run: True, legend=True):
+def figure(name, size, only=lambda run: True, legend=True, flat=False):
     def add(func):
-        FIGURES.append((name, size, only, legend, func))
+        FIGURES.append((name, size, only, legend, flat, func))
         return func
     return add
 
@@ -125,7 +136,7 @@ def entries(script):
 # ------------------------------------------------------------------ run
 
 class Frame:
-    """Variables of one output, read by name on first use, as [r, theta]."""
+    """Variables of one output, read by name on first use, as [r, theta], or [r, phi] in flat runs."""
 
     def __init__(self, run, n):
         self.run, self.names, self.order = run, run.names[n], run.order[n]
@@ -172,12 +183,19 @@ class Run:
 
         text = (self.path / 'definitions.h').read_text()
         self.defs = dict(re.findall(r'^#define\s+(\w+)[ \t]+(.+?)[ \t]*$', text, re.M))
+        self.flat = self.defs.get('GEOMETRY') == 'POLAR'
         init = self.path / 'init.c'
         init = init.read_text(errors='replace') if init.exists() else ''
 
         def number(name, source, default):
             m = re.search(rf'^\s*#define\s+{name}\s+\(?\s*([0-9.eE+-]+)(?:\s*\*\s*([0-9.eE+-]+))?', source, re.M)
             return float(m[1]) * float(m[2] or 1.0) if m else default
+
+        own = self.path / 'modifications.h'
+        own = own.read_text(errors='replace') if own.exists() else ''
+        self.carried = {name: f'tr{int(k or 0) + 1}' for name, k in
+                        re.findall(r'^#define\s+(\w+)\s+\(?TRC\b(?:\s*\+\s*(\d+))?', own, re.M)}
+        self.r_passive = number('R_PASSIVE', own, 0.0)
 
         self.rho0 = number('UNIT_DENSITY', text, 5.8e-10)
         self.mbh = number('BH_MASS', text, 1.0e8 * MSUN)
@@ -205,6 +223,12 @@ class Run:
             raise Missing(f'no parameter {name} in pluto.ini')
         return self.par[name]
 
+    def variable(self, name):
+        """Output name of a variable that is carried with the gas, from its name in modifications.h."""
+        if name not in self.carried:
+            raise Missing(f'no variable {name} in modifications.h')
+        return self.carried[name]
+
     def read_grid(self):
         lines = [l.split() for l in (self.path / 'grid.out').read_text().splitlines()
                  if l.strip() and not l.startswith('#')]
@@ -225,6 +249,9 @@ class Run:
         self.dom = self.hemi * 2.0 * np.pi * (np.cos(self.the[:-1]) - np.cos(self.the[1:]))
         self.dv = np.diff(self.re**3)[:, None] / 3.0 * self.dom
         self.cot = np.cos(self.th) / np.sin(self.th)
+        if self.flat:                      # the second angle runs around the circle, both sides of the plane are alike
+            self.hemi, self.dom, self.cot = 2.0, None, None
+            self.dv = np.diff(self.re**2)[:, None] / 2.0 * self.dth
         if 'DFRAC' in self.par:
             self.floor = self.par['DFRAC'] * bondi_density(self.r, self.par['MDOTC'], self.par['EC'])
         else:
@@ -277,6 +304,8 @@ class Run:
         Variable that separates disk and corona. A tracer that is not advected keeps rho q in every
         cell or leaves the range from 0 to 1, which is checked in a sample of the outputs.
         """
+        if self.flat:
+            return None
         first, last = self.frame(self.outs[0]), self.frame(self.outs[-1])
         sample = self.outs[np.linspace(0, self.outs.size - 1, min(20, self.outs.size)).astype(int)]
         inside = lambda q: bool(np.all((q > -1e-3) & (q < 1.0 + 1e-3)))
@@ -309,6 +338,8 @@ class Run:
 
         out, self.reasons, todo = {}, {}, []
         for func in REDUCERS:
+            if func.flat != self.flat:
+                continue
             tag = hashlib.md5((inspect.getsource(func) + str(self.marker) + str(DISK_MIN)).encode()).hexdigest()
             keys = [k for k in old if k.startswith(f'{tag}:')]
             try:
@@ -381,7 +412,9 @@ class Run:
 
     @cached_property
     def budget(self):
-        """Cumulative terms of budget.out for the full sphere, on their own times."""
+        """Cumulative terms of budget.out for the full sphere or circle, on their own times."""
+        terms = BUDGET_FLAT if self.flat else BUDGET
+        least, whole = (len(terms), 1.0) if self.flat else (BUDGET_MIN, self.hemi * 2.0 * np.pi)
         file = self.path / 'budget.out'
         if not file.exists():
             raise Missing('no budget.out')
@@ -392,7 +425,7 @@ class Run:
             except ValueError:
                 continue
             width = width or len(row)
-            if len(row) != width or not BUDGET_MIN <= width - 2 <= len(BUDGET):
+            if len(row) != width or not least <= width - 2 <= len(terms):
                 continue
             while keep and keep[-1][1] > row[0] * (1.0 + 1e-9) + 1e-9:
                 keep.pop()
@@ -401,8 +434,8 @@ class Run:
         if keep.size == 0 or keep[0, 0] > self.t[0] + 1e-6 or keep[-1, 1] < self.t[-1] * (1.0 - 1e-9) \
                 or np.any(np.abs(keep[1:, 0] - keep[:-1, 1]) > 1e-6 * keep[1:, 0]):
             raise Missing('budget.out does not cover the whole run')
-        total = np.vstack([np.zeros(width - 2), np.cumsum(keep[:, 2:], axis=0)]) * self.hemi * 2.0 * np.pi
-        return np.append(keep[0, 0], keep[:, 1]), dict(zip(BUDGET, total.T))
+        total = np.vstack([np.zeros(width - 2), np.cumsum(keep[:, 2:], axis=0)]) * whole
+        return np.append(keep[0, 0], keep[:, 1]), dict(zip(terms, total.T))
 
     @property
     def has_budget(self):
@@ -413,6 +446,8 @@ class Run:
 
     def budget_rate(self, key):
         t, terms = self.budget
+        if key not in terms:
+            raise Missing(f'no {key} in budget.out')
         return self.binned(t, terms[key])
 
     def budget_sum(self, key, t0, t1):
@@ -498,14 +533,87 @@ class Run:
 
     @cached_property
     def maps(self):
-        """Mean density and gas temperature over the averaging window."""
+        """Mean density and gas temperature over the averaging window, in flat runs also around the circle."""
         outs = self.outs[self.t >= self.window[0]]
         outs = outs[np.unique(np.linspace(0, outs.size - 1, N_MAPS).astype(int))]
+        if self.flat:
+            z = heights(max(self.frame(n)[self.variable('THICK')].max() for n in outs))
+            rho, temp = both_sides(sum(even_layer(self, self.frame(n), z) for n in outs) / outs.size)
+            self.mesh = self.re[:, None], np.append(-z[:0:-1], z)
+            return rho, temp
         rho = temp = 0.0
         for n in outs:
             F = self.frame(n)
             rho, temp = rho + F['rho'] / outs.size, temp + self.K_T * F['prs'] / F['rho'] / outs.size
         return rho, temp
+
+    @cached_property
+    def mesh(self):
+        """Corners of the cells in the R-z plane."""
+        return self.re[:, None] * np.sin(self.the), self.re[:, None] * np.cos(self.the)
+
+
+# ------------------------------------------------------------------ height of flat runs
+
+def heights(top):
+    """Edges of the cells over the height, finer towards the plane."""
+    return top * np.linspace(0.0, 1.0, N_LAYERS + 1)**2
+
+
+def temperatures(run, F):
+    """
+    Temperatures of radiation and gas in the plane. The energy density of the radiation falls to zero at the
+    surface, so that its pressure holds up the layer. Gas is as hot unless the run follows its pressure, then
+    their ratio is taken as the same at all heights.
+    """
+    S, h, energy = F['rho'], F[run.variable('THICK')], 3.0 * F['prs']
+    gas = run.carried.get('GASP')
+    if gas:
+        energy = np.maximum(energy - 1.5 * S * F[gas], 0.0)
+    mean = (0.5 * energy / h / run.a_rad)**0.25
+    plane = 1.5**0.25 * mean
+    return plane, plane * run.K_T * F[gas] / np.maximum(mean, 1e-30) if gas else plane
+
+
+def even_layer(run, F, z, cells=None):
+    """
+    Vertical structure that the equations of a flat run assume, even density up to a sharp surface. Mean
+    density and its product with the gas temperature between the heights z, over all or some cells around
+    the circle.
+    """
+    cells = np.arange(run.th.size) if cells is None else cells
+    z, h = 0.5 * (z[1:] + z[:-1]).astype(np.float32), F[run.variable('THICK')]
+    rho, temp, out = 0.5 * F['rho'] / h, temperatures(run, F)[1], 0.0
+    for part in np.array_split(cells, max(cells.size // 32, 1)):
+        d, T, x = (a[:, part, None].astype(np.float32) for a in (rho, temp, h))
+        q = 1.0 - (z / x)**2
+        d = d * (q > 0.0)
+        out = out + np.array([d.sum(axis=1), (d * T * np.sqrt(np.sqrt(np.maximum(q, 0.0)))).sum(axis=1)], dtype=float)
+    return out / cells.size
+
+
+def filled(layer):
+    """Density and temperature from even_layer, without values above the disk."""
+    rho, energy = layer
+    gas = rho > 0.0
+    return np.where(gas, rho, np.nan), np.where(gas, energy / np.where(gas, rho, 1.0), np.nan)
+
+
+def both_sides(layer):
+    """The same, mirrored to the other side of the plane."""
+    return [np.hstack([field[:, ::-1], field]) for field in filled(layer)]
+
+
+def sides(run, F):
+    """Cells around the circle on the sides with the most and the least mass at the inner edge."""
+    ring = (run.r > R_EDGE[0]) & (run.r < R_EDGE[1])
+    if not ring.any():
+        raise Missing('grid does not cover the inner edge')
+    mass, n = np.sum((F['rho'] * run.dv)[ring], axis=0), run.th.size
+    half = int(0.5 * W_SIDE / np.degrees(run.dth[0]))
+    near = np.arange(-half, half + 1)
+    mass = sum(np.roll(mass, k) for k in near)
+    return [(k + near) % n for k in (mass.argmax(), mass.argmin())]
 
 
 # ------------------------------------------------------------------ statistics
@@ -746,13 +854,26 @@ def reduce_rings(F, run):
     return dict(m_inner=inner, m_outer=outer, q_inner=inner / disk, q_outer=outer / disk)
 
 
+@reducer(flat=True)
+def reduce_circle(F, run):
+    """Totals and means around the circle of a flat run, mass and energy outside of the passive zone."""
+    S, h, area = F['rho'], F[run.variable('THICK')], run.dv * (run.r > run.r_passive)[:, None]
+    radiation, gas = temperatures(run, F)
+    mean = lambda x: np.sum(S * x, axis=1) / np.sum(S, axis=1)
+    mass = np.sum(S * area)
+    return dict(M=mass, M_d=mass, mdot=np.sum(S * F['vx1'] * run.dth, axis=1) * run.r, sigma=S.mean(axis=1),
+                E_rad=np.sum(2.0 / 1.5 * h * run.a_rad * radiation**4 * area), hr=np.sqrt(mean(h**2) / 3.0) / run.r,
+                lum=np.cumsum(np.sum(F['cool'] * area, axis=1)), Tr_mid=mean(radiation), Tg_mid=mean(gas))
+
+
 # ------------------------------------------------------------------ diagnostics
 
 @diagnostic('Setup')
 def setup_rows(run):
     yield 'grid', f'{run.shape[0]} x {run.shape[1]}', None, ''
     yield 'radial range', f'{tidy(run.re[0])} to {tidy(run.re[-1])}', None, 'r_g'
-    yield 'polar range', f'{tidy(np.degrees(run.the[0]))} to {tidy(np.degrees(run.the[-1]))}', None, 'deg'
+    around = f'{tidy(np.degrees(run.the[0]))} to {tidy(np.degrees(run.the[-1]))}'
+    yield 'azimuthal range' if run.flat else 'polar range', around, None, 'deg'
     for name in ('RECONSTRUCTION', 'TIME_STEPPING', 'LIMITER'):
         if name in run.defs:
             yield name.lower().replace('_', ' '), run.defs[name].split()[0], None, ''
@@ -770,7 +891,8 @@ def data_rows(run):
     yield 'time range', f'{run.t[0]:.0f} to {run.t[-1]:.0f}', None, 't_g'
     lo, hi = np.percentile(h, [5, 95])
     yield 'output cadence', f'{lo:.3g} to {hi:.3g}' if hi > 1.1 * lo else f'{h.mean():.3g}', None, 't_g'
-    yield 'disk defined by', {'tr1': 'tracer', 'diskfrac': 'classifier', None: 'nothing'}[run.marker], None, ''
+    marker = {'tr1': 'tracer', 'diskfrac': 'classifier', None: 'nothing'}[run.marker]
+    yield 'disk defined by', 'half thickness' if run.flat else marker, None, ''
     yield 'rates taken from', 'face fluxes' if run.exact else 'cell centers', None, ''
 
 
@@ -857,7 +979,7 @@ def structure_rows(run):
         for r0 in R_TABLE:
             try:
                 yield f'{name} at {r0:g}', *pick(run, r0, *run.mean(run.uniform(key))), unit
-                if key == 'hr':
+                if key == 'hr' and not run.flat:
                     yield f'cells per H at {r0:g}', pick(run, r0, run.mean(run.uniform(key))[0])[0] / run.dth[run.mid], None, ''
             except Missing as err:
                 yield f'{name} at {r0:g}', err, None, unit
@@ -933,7 +1055,7 @@ def viscosity(run):
     nu = []
     for out in outs:
         F = run.frame(out)
-        rho = F['rho'][:, run.mid] * np.clip(F['tr1'][:, run.mid], 0.0, 1.0)
+        rho = F['rho'][:, run.mid] * (1.0 if run.flat else np.clip(F['tr1'][:, run.mid], 0.0, 1.0))
         nu.append(np.where(F['nu'][:, run.mid] > 0, F['nu'][:, run.mid] / np.maximum(rho, 1e-300), np.nan))
     seen = np.isfinite(nu).any(axis=0)
     mean = np.full(run.r.size, np.nan)
@@ -1042,6 +1164,7 @@ def summary(runs):
 # ------------------------------------------------------------------ plots
 
 FAINT = (dict(lw=0.9, alpha=0.6), dict(lw=0.9, alpha=0.3))    # companion curves
+EMPTY = '0.8'                # above the disk in flat runs, which have no gas there
 COLORS = ('steelblue', 'firebrick', 'olivedrab', 'goldenrod', 'rebeccapurple', 'dimgray')
 
 
@@ -1188,7 +1311,7 @@ def smooth(run, X, span=1000.0):
     return window_means(run.tu, np.asarray(X), n) if X.size > 2 * n else (run.tu, X)
 
 
-@figure('accretion', lambda n: (8.0, 7.5))
+@figure('accretion', lambda n: (8.0, 7.5), flat=True)
 def plot_accretion(runs, fig):
     axs = fig.subplots(3, 1, sharex=True)
     panel(axs[0], runs, lambda r: (r.tu, r.mdot * r.to_medd), 'Accretion Rate', r'$\dot M\ /\ \dot M_\mathrm{Edd}$', zero=True, steady=True)
@@ -1333,9 +1456,11 @@ def draw_maps(runs, fig, get, norms, cmaps, labels, size):
     axs = fig.subplots(len(runs), len(labels), squeeze=False, sharex=True, sharey=True)
     images = [None] * len(labels)
     for row, run in zip(axs, runs):
-        X, Z = run.re[:, None] * np.sin(run.the), run.re[:, None] * np.cos(run.the)
-        for k, (ax, field) in enumerate(zip(row, get(run))):
-            images[k] = ax.pcolormesh(X, Z, field, norm=norms[k], cmap=cmaps[k], rasterized=True)
+        fields = get(run)
+        for k, (ax, field) in enumerate(zip(row, fields)):
+            images[k] = ax.pcolormesh(*np.broadcast_arrays(*run.mesh), field, norm=norms[k], cmap=cmaps[k], rasterized=True)
+            if run.flat:
+                ax.set_facecolor(EMPTY)
             ax.add_patch(Circle((0.0, 0.0), run.re[0], color='k', lw=0))
             ax.set_aspect('equal')
             ax.set_xlim(0.0, size)
@@ -1454,7 +1579,7 @@ def plot_push(runs, fig):
     axs[0].set_ylabel(r'$y\ /\ r_g$')
 
 
-@figure('maps', lambda n: (10.0, 0.9 + 2.9 * n))
+@figure('maps', lambda n: (10.0, 0.9 + 2.9 * n), flat=True)
 def plot_maps(runs, fig):
     from matplotlib.colors import LogNorm
     size = map_size(runs)
@@ -1462,6 +1587,48 @@ def plot_maps(runs, fig):
     cmaps = dark_start('YlGnBu_r', dim=0.7), dark_start('inferno', skip=0.1)
     draw_maps(runs, fig, lambda run: run.maps, norms, cmaps,
               (r'Mean Density $\rho\ /\ \rho_0$', r'Mean Gas Temperature $T\ /\ \mathrm{K}$'), size)
+
+
+@figure('sides', lambda n: (10.0, 1.2 + 4.0 * n), only=lambda run: run.flat, legend=False, flat=True)
+def plot_sides(runs, fig):
+    """
+    Inner disk of a flat run in the last output with a stretched height, on the sides with the most and the least
+    mass at the inner edge. The lower half is this other side and not the other side of the plane.
+    """
+    from matplotlib.cm import ScalarMappable
+    from matplotlib.colors import LogNorm
+    from matplotlib.ticker import FixedLocator, FuncFormatter, MultipleLocator, NullLocator
+    named, runs = len(runs) > 1, [run for run in runs if run.flat]
+    fig.set_figheight(1.2 + 4.0 * len(runs))
+    fig.get_layout_engine().set(h_pad=0.02, hspace=0.015)
+    axs = fig.subplots(2 * len(runs), 2, sharex=True)
+    norms = LogNorm(1e-3, 2.0), LogNorm(5e4, 4e5)
+    cmaps = dark_start('YlGnBu_r', dim=0.7), dark_start('inferno', skip=0.1)
+    frames = [run.frame(run.outs[-1]) for run in runs]
+    top = 1.07 * max(F[run.variable('THICK')][run.r < R_SIDES].max() for run, F in zip(runs, frames))
+    for run, F, pair in zip(runs, frames, zip(axs[::2], axs[1::2])):
+        z = heights(top)
+        for row, cells, name, ylim in zip(pair, sides(run, F), ('heaviest side', 'lightest side'), ((0.0, top), (top, 0.0))):
+            for ax, field, norm, cmap in zip(row, filled(even_layer(run, F, z, cells)), norms, cmaps):
+                ax.set_facecolor(EMPTY)
+                ax.pcolormesh(run.re, z, field.T, norm=norm, cmap=cmap, rasterized=True)
+                ax.axvspan(0.0, run.re[0], color='k', lw=0)
+                ax.text(0.5 * run.re[0], 0.5 * top, name, color=EMPTY, rotation=90, ha='center', va='center')
+                ax.set_ylim(*ylim)
+                ax.yaxis.set_major_locator(MultipleLocator(0.1))
+            row[1].set_yticklabels([])
+        pair[0][0].set_ylabel(r'$z\ /\ r_g$', y=-0.045)    # in the middle of both
+        pair[0][0].set_title(f'Inner Edge, t = {run.t[-1]:.0f}' + (f', {run.label}' if named else ''), loc='left')
+    axs[0, 0].set_xlim(0.0, R_SIDES)
+    axs[0, 0].xaxis.set_major_locator(MultipleLocator(2.0))
+    labels = r'Density $\rho\ /\ \rho_0$', r'Gas Temperature $T\ /\ 10^5\,\mathrm{K}$'
+    for column, norm, cmap, label in zip(axs.T, norms, cmaps, labels):
+        column[-1].set_xlabel(r'$R\ /\ r_g$')
+        bar = fig.colorbar(ScalarMappable(norm, cmap), ax=column, location='bottom', label=label, extend='both',
+                           aspect=35, pad=0.03)
+    bar.ax.xaxis.set_major_locator(FixedLocator([5e4, 1e5, 2e5, 4e5]))
+    bar.ax.xaxis.set_minor_locator(NullLocator())
+    bar.ax.xaxis.set_major_formatter(FuncFormatter(lambda x, pos: f'{x / 1e5:g}'))
 
 
 @figure('tracer', lambda n: (9.0, 2.6 + 2.6 * n))
@@ -1864,8 +2031,8 @@ def draw(runs, folder):
     style()
     import matplotlib.pyplot as plt
     folder.mkdir(parents=True, exist_ok=True)
-    for name, size, only, legend, func in FIGURES:
-        if not any(map(only, runs)):
+    for name, size, only, legend, flat, func in FIGURES:
+        if not any(map(only, runs)) or any(run.flat for run in runs) and not flat:
             continue
         fig = plt.figure(figsize=size(len(runs)), layout='constrained')
         fig.get_layout_engine().set(h_pad=0.06, w_pad=0.06)
