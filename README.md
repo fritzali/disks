@@ -45,6 +45,10 @@ starts to iterate from.
 
 ![mean density and gas temperature in the steady state](v2.1/plots/maps.png)
 
+**`v3.0`** Equatorial Plane
+
+![mean density and gas temperature in the steady state](v3.0/plots/maps.png)
+
 ### Setup
 
 The runs evolve the inner part of a radiation pressure dominated disk around the black hole:
@@ -151,23 +155,24 @@ directory, so the effect of each change stays visible.
   - narrow columns of gas rise and sink through the whole disk from 11 to 18 gravitational radii
     - they mix both halves, so half of the gas from 12 to 16 is from the other side at the end
     - they are only 2 to 4 cells wide, so `u7` has to test a finer grid
+- **`v3.0`** Equatorial Plane
+  - drops the axial symmetry of `v2.1` but has no vertical direction
+    - full circle with the same radial cells and 576 nearly square cells around it
+    - evolves the surface density and the pressure summed over the height
+    - height has its own equation, as the waves are as fast as its breathing at 14
+    - pressure of the gas is left out, which only matters within 7 gravitational radii
+  - viscosity, gas source, initial disk and free fall within 3 are taken from `v2.1`
+  - radiation moves with the gas, diffuses in the plane and cools the disk through both surfaces
+  - small push at t = 1000 tests whether the rings survive or turn into spirals
+    - rings survive from 8 gravitational radii outwards and stay nearly round until the end
+    - density within 8 varies by about half around the circle, mostly as a single arm
+    - many weak arms from 8 to 14 stop growing at t = 4000 and average 1 to 7 percent
+  - waves have a 3 percent shorter period than in `v2.1` and are a little weaker
+    - swing of 78, 48 and 18 instead of 84, 58 and 22 percent at 8, 10 and 12
+  - accretion rate agrees with `v2.1` within the errors, but the disk is 8 percent dimmer
 
 #### Planned
 
-- **`v3.0`** Equatorial Plane
-  - drops the axial symmetry, but has no vertical direction
-    - full circle with the radial cells of `v2.1` and 576 nearly square cells around it
-    - evolves the surface density and the pressure summed over the height
-  - viscosity, gas source, initial disk and free fall within 3 are taken from `v2.1`
-  - radiation moves with the gas, diffuses in the plane and cools the disk through both surfaces
-    - pressure of the gas is left out, which only matters within 7 gravitational radii
-  - height has its own equation, as the waves are as fast as its breathing at 14
-  - test with rings only agrees with `v2.1`
-    - period of 191 to 192 instead of 194 to 196 from 6.5 to 14 gravitational radii
-    - swing of 80, 50 and 19 instead of 84, 58 and 22 percent at 8, 10 and 12
-  - small push at t = 1000 tests whether the rings survive or turn into spirals
-    - rings from 8 outwards survive until t = 10000 in a test with 128 cells around the circle
-    - gas within 7 gravitational radii gets lopsided and falls in along a single arm
 - **`v4.0`** Magnetic Fields
   - both hemispheres with a weak vertical field through the disk
   - magnetic stress takes over the role of the viscosity
