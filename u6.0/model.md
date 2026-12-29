@@ -175,10 +175,13 @@ All were written down before the runs started or got that far:
   - its swing is 84 and 58 percent at 8 and 10 gravitational radii, a bit less than expected
   - its swing is 23 and 5 percent at 12 and 14 gravitational radii, hardly any waves beyond
 - **`u5.4`** Moving Radiation with Low Viscosity
-  - same as `u5.2` but radiation moves with the gas, still running and predicted before its start
+  - same as `u5.2` but radiation moves with the gas
   - one period of about 180 from 8 to 14 gravitational radii, without the steps of `u5.2`
   - swing of 63 to 78 and 35 to 39 percent at 8 and 10 gravitational radii
   - swing of 12 to 17 and 1 to 3 percent at 12 and 14 gravitational radii
+  - run agrees with a period of 183 from 8 to 14 gravitational radii and no steps
+  - its swing is 56 and 26 percent at 8 and 10 gravitational radii, weaker than expected
+  - its swing is 10 and 2 percent at 12 and 14 gravitational radii without the slow drift
 - **`u6.3`** to **`u6.6`** Wave Cause
   - radiation moves with the gas, changes start at t = 7000 and act from 7 to 25 gravitational radii
   - torque ignores the density in `u6.4` but the heating by friction still follows it
@@ -210,7 +213,6 @@ Swing in percent, averaged over a range of radii and the last 1000 time units:
 
 ### Plans
 
-- comparison with `u5.4` once it is done
 - density that falls with height, as it is 2 to 3 times higher in the midplane of strong waves
 - predictions for new runs with other viscosity and gas supply, to find where the model holds
 
