@@ -58,6 +58,7 @@ R_LUM = 30.0                 # outer edge of the first versions, luminosity of l
 R_PHASE = (7.0, 15.0)
 R_RINGS = (8.0, 10.0, 15.0)   # radii for the evolution of the waves
 R_HALVES = ((6.5, 8.0), (8.0, 10.0), (12.0, 16.0))   # rings for the comparison of the hemispheres
+R_MIX = (12.0, 16.0)         # ring for the mixing of the hemispheres over time, a change needs --rebuild
 T_RINGS = 1e4                # longest time in the map of the rings
 RING_MIN = 0.2               # lowest rise of a ring above its surroundings, relative to the mean density
 WELCH_TSEG = 2500.0
@@ -94,9 +95,9 @@ def diagnostic(title):
     return add
 
 
-def figure(name, size, only=lambda run: True):
+def figure(name, size, only=lambda run: True, legend=True):
     def add(func):
-        FIGURES.append((name, size, only, func))
+        FIGURES.append((name, size, only, legend, func))
         return func
     return add
 
@@ -126,6 +127,7 @@ class Frame:
 
     def __init__(self, run, n):
         self.run, self.names, self.order = run, run.names[n], run.order[n]
+        self.moving = run.moving and run.time[n] <= run.par.get('TMOVE', np.inf)
         self.file, self.data = run.path / f'data.{n:04d}.dbl', {}
 
     def __getitem__(self, name):
@@ -136,7 +138,7 @@ class Frame:
             skip = sum(self.run.size(v) for v in self.names[:self.names.index(name)])
             a = np.fromfile(self.file, dtype=self.order + 'f8', count=nr * nth, offset=8 * skip)
             self.data[name] = a.reshape(nth, nr).T.astype(float)
-            if name == 'enr' and self.run.moving:    # as seen by the gas, the outputs have the energy seen from outside
+            if name == 'enr' and self.moving:    # as seen by the gas, the outputs have the energy seen from outside
                 v2 = np.minimum(self['vx1']**2 + self['vx2']**2 + self['vx3']**2, 1.0)
                 self.data[name] *= 3.0 * (1.0 - v2) / (3.0 + v2)
         return self.data[name]
@@ -192,7 +194,7 @@ class Run:
 
     @cached_property
     def moving(self):
-        """Whether radiation moves with the gas, which needs the corrected rad_step.c."""
+        """Whether radiation moves with the gas, which needs the corrected rad_step.c. It stops at TMOVE if given."""
         file = self.path / 'rad_step.c'
         return file.exists() and 'MovingFlux' in file.read_text(errors='replace')
 
@@ -256,7 +258,7 @@ class Run:
             stamp.append(stat.st_mtime)
         if len(outs) < 2:
             sys.exit(f'{self.path}: fewer than two complete dbl files')
-        self.outs, self.stamp = np.array(outs), np.array(stamp)
+        self.outs, self.stamp, self.time = np.array(outs), np.array(stamp), time
         self.t = np.array([time[n] for n in outs])
 
     def frame(self, n):
@@ -703,6 +705,19 @@ def reduce_crossing(F, run):
     marked = m * F['tr2']
     other = np.sum((m * F['tr1'] - marked) * up, axis=1) + np.sum(marked * ~up, axis=1)
     return dict(m_disk=np.sum(m * F['tr1'], axis=1), m_other=other if marked.any() else np.full(run.r.size, np.nan))
+
+
+@reducer
+def reduce_mixing(F, run):
+    """Percentage of the disk gas in one ring that was marked above the plane, over the angle, and the disk height."""
+    if run.hemi == 2:
+        raise Missing('only one hemisphere')
+    k = (run.r >= R_MIX[0]) & (run.r < R_MIX[1])
+    m = np.sum((F['rho'] * np.clip(F['tr1'], 0.0, 1.0) * run.dv)[k], axis=0)
+    marked = np.sum((F['rho'] * F['tr2'] * run.dv)[k], axis=0)
+    share = 100.0 * np.clip(marked / np.maximum(m, 1e-30), 0.0, 1.0)
+    height = np.sqrt(np.sum(m * (0.5 * np.pi - run.th)**2) / max(m.sum(), 1e-30))
+    return dict(mix=share if marked.any() else np.full(m.size, np.nan), mix_h=height)
 
 
 @reducer
@@ -1600,18 +1615,107 @@ def plot_hemispheres(runs, fig):
         ax.set_xlabel(r'$t\ /\ t_g$')
 
 
+def disk_surface(run, q, k):
+    """Angles of the upper and lower disk surface at one radius, where the tracer falls to one half."""
+    inside, n = q[k] > DISK_MIN, run.th.size
+    if not inside[run.mid]:
+        return 0.5 * np.pi, 0.5 * np.pi
+    out = []
+    for step in (-1, 1):
+        j = run.mid
+        while 0 <= j + step < n and inside[j + step]:
+            j += step
+        i = min(max(j + step, 0), n - 1)
+        w = (q[k, j] - DISK_MIN) / (q[k, j] - q[k, i]) if i != j else 0.0
+        out.append(run.th[j] + w * (run.th[i] - run.th[j]))
+    return out
+
+
+@figure('mixing', lambda n: (12.0, 1.1 + 2.1 * n), only=lambda run: run.hemi == 1, legend=False)
+def plot_mixing(runs, fig):
+    """
+    Disk gas from above the plane in the last output, and its mean in one ring over height and time. Runs
+    with one hemisphere are left out. The titles name the runs, as their colors have another meaning here.
+    """
+    from matplotlib.colors import LinearSegmentedColormap
+    from matplotlib.patches import Polygon
+    from matplotlib.ticker import MaxNLocator, MultipleLocator
+    named, runs = len(runs) > 1, [run for run in runs if run.hemi == 1]
+    fig.set_figheight(1.1 + 2.1 * len(runs))
+    colors = '#2b5f8c', '#5b93bf', '#b3cbdc', '#f3eee3', '#e3b3a0', '#cc6055', '#a32a2a'
+    look = dict(vmin=0.0, vmax=100.0, cmap=LinearSegmentedColormap.from_list('halves', colors, N=512), rasterized=True)
+    lo, hi = R_ISCO, R_WAVE[1]
+    axs = fig.subplots(len(runs), 2, squeeze=False, sharex='col', width_ratios=(1.75, 1.0))
+    im, top, start = None, 0.0, []
+    for (a, b), run in zip(axs, runs):
+        name = f', {run.label}' if named else ''
+        a.set_title(f'Gas from above the Plane at t = {run.t[-1]:.0f}{name}', loc='left')
+        b.set_title(f'Mean from {R_MIX[0]:g} to {R_MIX[1]:g} $r_g${name}', loc='left')
+        try:
+            mix = run.raw('mix')
+            marked = np.isfinite(mix[:, 0])
+            if marked.sum() < 2:
+                raise Missing('gas is not marked yet')
+        except Missing as err:
+            unavailable(a, err)
+            unavailable(b, err)
+            continue
+
+        F = run.frame(run.outs[-1])
+        k = np.nonzero((run.re[1:] > lo) & (run.re[:-1] < hi))[0]
+        k = np.arange(max(k[0] - 1, 0), min(k[-1] + 2, run.r.size))
+        q = np.clip(F['tr1'], 0.0, 1.0)
+        share = 100.0 * np.clip(F['tr2'] / np.maximum(q, 1e-30), 0.0, 1.0)
+        surface = np.array([disk_surface(run, q, n) for n in k])
+        for n, (up, low) in zip(k, surface):    # cells cut by the surface look like the last ones inside
+            inside = np.nonzero((run.th >= up) & (run.th <= low))[0]
+            if inside.size:
+                share[n, :inside[0]], share[n, inside[-1]:] = share[n, inside[0]], share[n, inside[-1]]
+        x, z = run.r[k, None] * np.sin(surface), run.r[k, None] * np.cos(surface)
+        edges = run.re[k[0]:k[-1] + 2, None]
+        im = a.pcolormesh(edges * np.sin(run.the), edges * np.cos(run.the), share[k], **look)
+        outline = np.concatenate([np.c_[x[:, 0], z[:, 0]], np.c_[x[::-1, 1], z[::-1, 1]]])
+        im.set_clip_path(a.add_patch(Polygon(outline, fc='none', ec='none')))
+        a.plot(x, z, color='0.25', lw=0.8)
+        for v in R_MIX:
+            a.axvline(v, 0.0, 0.06, color='0.25', lw=1.2)
+        a.set_ylabel(r'$z\ /\ r_g$')
+        top = max(top, 1.07 * np.abs(z[(run.r[k] >= lo) & (run.r[k] <= hi)]).max())
+
+        t = run.t[marked]
+        edges = np.concatenate([t[:1], 0.5 * (t[1:] + t[:-1]), t[-1:]])
+        height = run.raw('mix_h')[marked].mean()
+        b.pcolormesh(edges, (0.5 * np.pi - run.the) / height, mix[marked].T, **look)
+        b.set_ylim(-2.0, 2.0)
+        b.set_ylabel(r'$z\ /\ H$')
+        start.append(t[0])
+    axs[-1, 0].set_xlabel(r'$R\ /\ r_g$')
+    axs[-1, 1].set_xlabel(r'$t\ /\ t_g$')
+    axs[-1, 0].set_xlim(lo, hi)
+    axs[-1, 0].xaxis.set_major_locator(MultipleLocator(2.0))
+    axs[-1, 1].set_xlim(min(start or [run.t[0] for run in runs]), max(run.t[-1] for run in runs))
+    axs[-1, 1].xaxis.set_major_locator(MaxNLocator(5, steps=[1, 2, 5, 10]))
+    if im is not None:
+        for a in axs[:, 0]:
+            if a.collections:
+                a.set_ylim(-top, top)
+        bar = fig.colorbar(im, ax=axs, location='bottom', label='percent', aspect=55, shrink=0.6, pad=0.02)
+        bar.set_ticks(range(0, 101, 25))
+        bar.ax.minorticks_off()
+
+
 def draw(runs, folder):
     style()
     import matplotlib.pyplot as plt
     folder.mkdir(parents=True, exist_ok=True)
-    for name, size, only, func in FIGURES:
+    for name, size, only, legend, func in FIGURES:
         if not any(map(only, runs)):
             continue
         fig = plt.figure(figsize=size(len(runs)), layout='constrained')
         fig.get_layout_engine().set(h_pad=0.06, w_pad=0.06)
         try:
             func(runs, fig)
-            if len(runs) > 1:
+            if len(runs) > 1 and legend:
                 run_legend(fig, runs)
             round_ticks(fig)
             fig.savefig(folder / f'{name}.png', bbox_inches='tight', pad_inches=0.08)
