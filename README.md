@@ -166,6 +166,8 @@ directory, so the effect of each change stays visible.
     - period of 191 to 192 instead of 194 to 196 from 6.5 to 14 gravitational radii
     - swing of 80, 50 and 19 instead of 84, 58 and 22 percent at 8, 10 and 12
   - small push at t = 1000 tests whether the rings survive or turn into spirals
+    - rings from 8 outwards survive until t = 10000 in a test with 128 cells around the circle
+    - gas within 7 gravitational radii gets lopsided and falls in along a single arm
 - **`v4.0`** Magnetic Fields
   - both hemispheres with a weak vertical field through the disk
   - magnetic stress takes over the role of the viscosity
@@ -266,6 +268,7 @@ over the same time as a reference. A second starting point within a study gets i
   - only covers bending up and down, as a tilted disk needs the third dimension
 - **`u8`** Rings and Spirals
   - tests how much the outcome of `v3.0` depends on its setup, all runs end at t = 5000
+    - growth in the test with 128 cells ends at about t = 3500 within 8 and at 5000 near 14
   - `u8.0` is the first half of `v3.0` as a reference
   - each of the other runs changes one thing
     - `u8.1` only has rings, to see if spirals change their waves
