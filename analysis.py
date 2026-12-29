@@ -74,6 +74,10 @@ N_LAYERS = 200               # cells over the height in the maps of flat runs, f
 R_EDGE = (6.0, 7.5)          # ring whose mass gives the heaviest and lightest side of a flat run
 W_SIDE = 30.0                # width of these sides in degrees
 R_SIDES = 12.0               # outer edge of their figure
+R_ABOVE = 15.0               # outer edge of the view from above
+ARMS = 20                    # most arms around the circle that are followed, a change needs --rebuild
+R_ARMS = ((6.5, 8.0), (8.0, 10.0), (10.0, 14.0))   # rings for their growth over time
+T_ARMS = 200.0               # time span of its means, about one period of the waves
 R_ISCO = 6.0
 GAMMA = 5.0 / 3.0
 CACHE = 'analysis_series.npz'
@@ -604,6 +608,37 @@ def both_sides(layer):
     return [np.hstack([field[:, ::-1], field]) for field in filled(layer)]
 
 
+def continued(run, F):
+    """
+    The same output with the gas in the passive zone of a flat run turned along its orbits. This zone is not
+    simulated, the run fills it with gas in free fall that stays at its angle. Speeds and mass flow of the filling
+    are kept, only the angle is added here, without the short time of the fall. It has no effect on the rest of the
+    disk, as gas falls in much faster than sound. Outputs on disk stay as they are.
+    """
+    first = int(np.argmax(run.r >= run.r_passive))
+    if first == 0 or np.any(F['vx1'][:first + 1] >= 0.0):
+        return F
+    rate, turn = -F['vx2'] / F['vx1'] / run.r[:, None], 0.0    # change of the angle with radius
+    names = ['prs', *(run.carried[name] for name in ('THICK', 'GASP') if name in run.carried)]
+    for i in range(first - 1, -1, -1):
+        turn = turn + 0.5 * (rate[i] + rate[i + 1]) * (run.r[i + 1] - run.r[i])
+        edges = run.the[:-1] + 0.5 * (turn + np.roll(turn, 1))
+        edges = np.concatenate([edges + 2.0 * np.pi * k for k in range(-2, 2)])
+        if np.any(np.diff(edges) <= 0.0):    # orbits that cross are left as they are
+            break
+
+        def moved(x):
+            """Sums over the cells after the turn, which keeps the mass between two orbits."""
+            total = np.append(0.0, np.cumsum(np.tile(x * run.dth, 4)))[:-1]
+            return np.diff(np.interp(run.the, edges, total)) / run.dth
+        rho = F['rho'][i].copy()
+        F['rho'][i] = moved(rho)
+        for name in names:
+            weight = 1.0 if name == 'prs' else rho
+            F[name][i] = moved(weight * F[name][i]) / (1.0 if name == 'prs' else F['rho'][i])
+    return F
+
+
 def sides(run, F):
     """Cells around the circle on the sides with the most and the least mass at the inner edge."""
     ring = (run.r > R_EDGE[0]) & (run.r < R_EDGE[1])
@@ -864,6 +899,25 @@ def reduce_circle(F, run):
     return dict(M=mass, M_d=mass, mdot=np.sum(S * F['vx1'] * run.dth, axis=1) * run.r, sigma=S.mean(axis=1),
                 E_rad=np.sum(2.0 / 1.5 * h * run.a_rad * radiation**4 * area), hr=np.sqrt(mean(h**2) / 3.0) / run.r,
                 lum=np.cumsum(np.sum(F['cool'] * area, axis=1)), Tr_mid=mean(radiation), Tg_mid=mean(gas))
+
+
+@reducer(flat=True)
+def reduce_arms(F, run):
+    """Rms of the density around the circle relative to the mean there, for each number of arms and for all."""
+    if run.th.size <= 2 * ARMS:
+        raise Missing('too few cells around the circle')
+    S = F['rho']
+    waves = np.abs(np.fft.rfft(S, axis=1)[:, :ARMS + 1])
+    return dict(arms=np.sqrt(2.0) * waves[:, 1:] / waves[:, :1], uneven=S.std(axis=1) / S.mean(axis=1))
+
+
+@reducer(flat=True)
+def reduce_marks(F, run):
+    """Mass of the gas from two marked rings per cell in radius and its share of all gas."""
+    m = F['rho'] * run.dv
+    inner, outer = (np.sum(m * F[run.variable(name)], axis=1) for name in ('TRC_IN', 'TRC_OUT'))
+    disk = np.sum(m, axis=1)
+    return dict(m_inner=inner, m_outer=outer, q_inner=inner / disk, q_outer=outer / disk)
 
 
 # ------------------------------------------------------------------ diagnostics
@@ -1345,7 +1399,7 @@ def plot_budget(runs, fig):
         ax.set_xlabel(r'$t\ /\ t_g$')
 
 
-@figure('profiles', lambda n: (10.0, 9.0))
+@figure('profiles', lambda n: (10.0, 9.0), flat=True)
 def plot_profiles(runs, fig):
     axs = fig.subplots(3, 2)
 
@@ -1367,8 +1421,14 @@ def plot_profiles(runs, fig):
           r'$\alpha_\mathrm{eff}\ /\ \alpha$', zero=True, ref=1.0)
     panel(axs[2, 0], runs, profile('Tg_mid'), 'Midplane Temperature', r'$T\ /\ \mathrm{K}$', log=True,
           name='gas', extra=[('radiation', profile('Tr_mid'))])
-    panel(axs[2, 1], runs, lambda r: (r.r, np.where(r.r > 4.0, heating_ratio(r), np.nan)), 'Midplane Heating over Cooling',
-          r'$q^+\ /\ \Lambda$', zero=True, ref=1.0)
+    if all(run.flat for run in runs):    # they have no heating in the plane, but differences around the circle
+        def uneven(run):
+            y = 100.0 * np.sqrt(np.mean(run.raw('uneven')[run.t >= run.window[0]].astype(float)**2, axis=0))
+            return run.r, np.where(y > 1e-4, y, np.nan)
+        panel(axs[2, 1], runs, uneven, 'Unevenness Around the Circle', 'percent', log=True)
+    else:
+        panel(axs[2, 1], runs, lambda r: (r.r, np.where(r.r > 4.0, heating_ratio(r), np.nan)),
+              'Midplane Heating over Cooling', r'$q^+\ /\ \Lambda$', zero=True, ref=1.0)
     radius_axes(axs.flat, runs)
 
 
@@ -1532,10 +1592,20 @@ def plot_initial(runs, fig):
     bars[1].ax.xaxis.set_minor_locator(NullLocator())
 
 
-@figure('push', lambda n: (0.4 + 5.2 * n, 5.9), only=lambda run: run.par.get('PUSH', 0.0) > 0.0, legend=False)
+def from_above(run, field):
+    """Corners of the cells in the plane and their values, with wide cells split so that they look round."""
+    field = field.reshape(run.r.size, -1)
+    angles = run.the if run.flat else np.array([0.0, 2.0 * np.pi])
+    parts = int(np.ceil(360.0 / field.shape[1]))
+    phi = np.interp(np.arange(field.shape[1] * parts + 1) / parts, np.arange(angles.size), angles)
+    return run.re[:, None] * np.cos(phi), run.re[:, None] * np.sin(phi), np.repeat(field, parts, axis=1)
+
+
+@figure('push', lambda n: (0.4 + 5.2 * n, 5.9), only=lambda run: run.par.get('PUSH', 0.0) > 0.0, legend=False, flat=True)
 def plot_push(runs, fig):
     """
     Vertical velocity of the disk in the first output after the push, seen from above over the full circle.
+    In flat runs it is the radial velocity without its mean around the circle, which belongs to the rings.
     All runs share the colors, which are logarithmic if the pushes differ in strength.
     """
     from matplotlib.colors import Normalize, SymLogNorm
@@ -1544,7 +1614,7 @@ def plot_push(runs, fig):
     named, runs = len(runs) > 1, [run for run in runs if run.par.get('PUSH', 0.0) > 0.0]
     fig.set_figwidth(0.4 + 5.2 * len(runs))
     axs = fig.subplots(1, len(runs), squeeze=False, sharex=True, sharey=True)[0]
-    size, phi = 32.0, np.linspace(0.0, 2.0 * np.pi, 361)    # the push acts from r = 6 to 30
+    size = 32.0    # the push acts from r = 6 to 30
     weak, peak = (300.0 * f(run.par['PUSH'] for run in runs) for f in (min, max))
     logarithmic = peak > 1.5 * weak
     norm = SymLogNorm(0.1 * weak, vmin=-peak, vmax=peak, base=10) if logarithmic else Normalize(-peak, peak)
@@ -1553,19 +1623,23 @@ def plot_push(runs, fig):
         if not after.size:
             raise Missing(f'{run.label}: no output after the push')
         F = run.frame(run.outs[after[0]])
-        w, angle = F['rho'] * np.clip(F['tr1'], 0.0, 1.0) * run.dth, 0.5 * np.pi - run.th
+        w = F['rho'] * (1.0 if run.flat else np.clip(F['tr1'], 0.0, 1.0)) * run.dth
         total = np.maximum(w.sum(axis=1), 1e-30)
-        height = np.sqrt(np.sum(w * angle**2, axis=1) / total)
+        mean = lambda x: np.sum(w * x, axis=1) / total
+        square = mean(F[run.variable('THICK')]**2) / 3.0 / run.r**2 if run.flat else mean((0.5 * np.pi - run.th)**2)
+        height = np.sqrt(square)
         sound = run.r * height / (np.sqrt(run.r) * np.maximum(run.r - 2.0, 1e-3))
-        v = -100.0 * np.sum(w * F['vx2'], axis=1) / total / np.maximum(sound, 1e-30)
-        im = ax.pcolormesh(run.re[:, None] * np.cos(phi), run.re[:, None] * np.sin(phi),
-                           np.repeat(v[:, None], phi.size - 1, axis=1), norm=norm, cmap=soft_colors(), rasterized=True)
+        v = (F['vx1'].T - mean(F['vx1'])).T if run.flat else -mean(F['vx2'])[:, None]
+        v = 100.0 * v / np.maximum(sound, 1e-30)[:, None]
+        im = ax.pcolormesh(*from_above(run, v), norm=norm, cmap=soft_colors(), rasterized=True)
         ax.add_patch(Circle((0.0, 0.0), run.re[0], color='k', lw=0))
-        ax.set_title(f'Vertical Push, t = {run.t[after[0]]:.0f}' + (f', {run.label}' if named else ''), loc='left')
+        kind = 'Radial' if run.flat else 'Vertical'
+        ax.set_title(f'{kind} Push, t = {run.t[after[0]]:.0f}' + (f', {run.label}' if named else ''), loc='left')
         ax.set_xlabel(r'$x\ /\ r_g$')
         ax.set_aspect('equal')
     several = len(runs) > 1
-    bar = fig.colorbar(im, ax=axs, location='bottom', label='percent of the sound speed, upwards is red', extend='both',
+    ways = ' or '.join(sorted({'outwards' if run.flat else 'upwards' for run in runs}, reverse=True))
+    bar = fig.colorbar(im, ax=axs, location='bottom', label=f'percent of the sound speed, {ways} is red', extend='both',
                        aspect=55 if several else 32, shrink=0.75 if several else 0.88, pad=0.03, ticks=MaxNLocator(6))
     if logarithmic:
         powers = 10.0**np.arange(np.ceil(np.log10(0.1 * weak)), np.floor(np.log10(peak)) + 1.0)
@@ -1604,7 +1678,7 @@ def plot_sides(runs, fig):
     axs = fig.subplots(2 * len(runs), 2, sharex=True)
     norms = LogNorm(1e-3, 2.0), LogNorm(5e4, 4e5)
     cmaps = dark_start('YlGnBu_r', dim=0.7), dark_start('inferno', skip=0.1)
-    frames = [run.frame(run.outs[-1]) for run in runs]
+    frames = [continued(run, run.frame(run.outs[-1])) for run in runs]
     top = 1.07 * max(F[run.variable('THICK')][run.r < R_SIDES].max() for run, F in zip(runs, frames))
     for run, F, pair in zip(runs, frames, zip(axs[::2], axs[1::2])):
         z = heights(top)
@@ -1631,6 +1705,89 @@ def plot_sides(runs, fig):
     bar.ax.xaxis.set_major_formatter(FuncFormatter(lambda x, pos: f'{x / 1e5:g}'))
 
 
+@figure('above', lambda n: (13.0, 1.0 + 4.0 * n), only=lambda run: run.flat, legend=False, flat=True)
+def plot_above(runs, fig):
+    """
+    Inner disk of a flat run in the last output, seen from above. The middle shows what differs around the circle.
+    Gas in the passive zone is calculated afterwards, see continued().
+    """
+    from matplotlib.colors import LogNorm, Normalize
+    from matplotlib.patches import Circle
+    from matplotlib.ticker import FixedLocator, FuncFormatter, MultipleLocator, NullLocator
+    named, runs = len(runs) > 1, [run for run in runs if run.flat]
+    fig.set_figheight(1.0 + 4.0 * len(runs))
+    axs = fig.subplots(len(runs), 3, squeeze=False, sharex=True, sharey=True)
+    norms = LogNorm(1e-3, 2.0), Normalize(-1.0, 1.0), LogNorm(5e4, 4e5)
+    cmaps = dark_start('YlGnBu_r', dim=0.7), soft_colors(), dark_start('inferno', skip=0.1)
+    images = [None] * 3
+    for row, run in zip(axs, runs):
+        F = continued(run, run.frame(run.outs[-1]))
+        S = F['rho']
+        for k, field in enumerate((S, S / S.mean(axis=1, keepdims=True) - 1.0, temperatures(run, F)[1])):
+            images[k] = row[k].pcolormesh(*from_above(run, field), norm=norms[k], cmap=cmaps[k], rasterized=True)
+            row[k].add_patch(Circle((0.0, 0.0), 1.01 * run.re[0], color='k', lw=0))
+            row[k].set_aspect('equal')
+        row[0].set_title(f'Disk from Above, t = {run.t[-1]:.0f}' + (f', {run.label}' if named else ''), loc='left')
+        row[0].set_ylabel(r'$y\ /\ r_g$')
+    axs[0, 0].set_xlim(-R_ABOVE, R_ABOVE)
+    axs[0, 0].set_ylim(-R_ABOVE, R_ABOVE)
+    axs[0, 0].xaxis.set_major_locator(MultipleLocator(5.0))
+    axs[0, 0].yaxis.set_major_locator(MultipleLocator(5.0))
+    labels = (r'Surface Density $\Sigma\ /\ \rho_0 r_g$', r'Unevenness $\Sigma/\langle\Sigma\rangle_\varphi - 1$',
+              r'Gas Temperature $T\ /\ 10^5\,\mathrm{K}$')
+    for column, im, label, extend in zip(axs.T, images, labels, ('both', 'max', 'both')):
+        column[-1].set_xlabel(r'$x\ /\ r_g$')
+        bar = fig.colorbar(im, ax=column, location='bottom', label=label, extend=extend, aspect=30, pad=0.03)
+    bar.ax.xaxis.set_major_locator(FixedLocator([5e4, 1e5, 2e5, 4e5]))
+    bar.ax.xaxis.set_minor_locator(NullLocator())
+    bar.ax.xaxis.set_major_formatter(FuncFormatter(lambda x, pos: f'{x / 1e5:g}'))
+
+
+def has_arms(run):
+    """Whether the cells around the circle are enough to follow arms."""
+    return run.flat and run.th.size > 2 * ARMS
+
+
+@figure('arms', lambda n: (max(13.0, 2.0 + 4.0 * n), 7.5), only=has_arms, flat=True)
+def plot_arms(runs, fig):
+    """Strength of the density patterns with different numbers of arms, and their growth after the push."""
+    from matplotlib.colors import LogNorm
+    from matplotlib.ticker import FixedLocator, NullLocator
+    shown = [run for run in runs if has_arms(run)]
+    grid = fig.add_gridspec(2, 1, height_ratios=[1.3, 1.0])
+    top = grid[0].subgridspec(1, len(shown)).subplots(squeeze=False, sharex=True, sharey=True)[0]
+    number = np.arange(ARMS + 1) + 0.5
+    for ax, run in zip(top, shown):
+        strength = 100.0 * np.sqrt(np.mean(run.raw('arms')[run.t >= run.window[0]].astype(float)**2, axis=0))
+        im = ax.pcolormesh(run.re, number, strength.T, norm=LogNorm(1e-3, 1e2), cmap=dark_start('YlGnBu_r', dim=0.7),
+                           rasterized=True)
+        ax.set_title('Mean Strength of the Arms' + (f', {run.label}' if len(runs) > 1 else ''), loc='left')
+        ax.yaxis.set_major_locator(FixedLocator([1, *range(5, ARMS + 1, 5)]))
+        ax.yaxis.set_minor_locator(NullLocator())
+    radius_axes(top, shown)
+    for ax in top:
+        ax.set_xlim(R_ISCO, R_WAVE[1])
+        log_axis(ax.xaxis, R_ISCO, R_WAVE[1])
+    top[0].set_ylabel('number of arms')
+    fig.colorbar(im, ax=top, label='percent', pad=0.02, aspect=30, extend='both')
+
+    def growth(ring, get):
+        def inner(run):
+            y, ok = get(run).astype(float), (run.r >= ring[0]) & (run.r < ring[1])
+            late = run.t > run.par.get('TPUSH', 0.0) + 0.5
+            n = max(int(round(T_ARMS / np.median(np.diff(run.t)))), 1)
+            if late.sum() < 2 * n:
+                raise Missing('run too short')
+            t, y = window_means(run.t[late], np.mean(y[late][:, ok]**2, axis=1), n)
+            return t, 100.0 * np.sqrt(y)
+        return inner
+    axs = grid[1].subgridspec(1, len(R_ARMS)).subplots(sharex=True)
+    for ax, ring in zip(axs, R_ARMS):
+        panel(ax, runs, growth(ring, lambda run: run.raw('uneven')), f'Unevenness, {ring[0]:g} to {ring[1]:g} $r_g$',
+              'percent', log=True, name='all', extra=[('one arm', growth(ring, lambda run: run.raw('arms')[:, :, 0]))])
+    time_axes(axs, runs)
+
+
 @figure('tracer', lambda n: (9.0, 2.6 + 2.6 * n))
 def plot_tracer(runs, fig):
     axs = fig.subplots(len(runs) + 1, 1, sharex=True)
@@ -1655,7 +1812,7 @@ def plot_tracer(runs, fig):
         fig.colorbar(im, ax=axs[1:], label=r'$q$', pad=0.01, aspect=30)
 
 
-@figure('oscillation', lambda n: (10.0, 3.2 + 2.6 * n))
+@figure('oscillation', lambda n: (10.0, 3.2 + 2.6 * n), flat=True)
 def plot_oscillation(runs, fig):
     from matplotlib.colors import TwoSlopeNorm
     grid = fig.add_gridspec(len(runs) + 1, 3, height_ratios=[1.0] * (len(runs) + 1))
@@ -1759,7 +1916,7 @@ def recurrence(x, dt):
     return dt * (k + 0.5 * (c[k - 1] - c[k + 1]) / (c[k - 1] - 2.0 * c[k] + c[k + 1]))
 
 
-@figure('waves', lambda n: (max(10.0, 2.0 + 4.0 * n), 10.0))
+@figure('waves', lambda n: (max(10.0, 2.0 + 4.0 * n), 10.0), flat=True)
 def plot_waves(runs, fig):
     """Rings of the surface density over radius and time, and how well the grid resolves them."""
     grid = fig.add_gridspec(2, 1, height_ratios=[2.2, 1.0])
@@ -1779,7 +1936,7 @@ def plot_waves(runs, fig):
         log_axis(ax.xaxis, R_ISCO, R_WAVE[1])
 
 
-@figure('evolution', lambda n: (11.0, 5.5))
+@figure('evolution', lambda n: (11.0, 5.5), flat=True)
 def plot_evolution(runs, fig):
     """Strength and period of the waves over time."""
     axs = fig.subplots(2, len(R_RINGS), sharex=True)
@@ -1800,23 +1957,32 @@ def plot_height(runs, fig):
                  vmin=0.0, vmax=top, cmap='viridis')
 
 
-@figure('rings', lambda n: (max(10.0, 2.0 + 4.0 * n), 10.0), only=lambda run: 'tr3' in run.names[run.outs[0]])
+def marked(run):
+    """Whether the gas of two rings is followed with own tracers."""
+    return 'TRC_IN' in run.carried if run.flat else 'tr3' in run.names[run.outs[0]]
+
+
+@figure('rings', lambda n: (max(10.0, 2.0 + 4.0 * n), 10.0), only=marked, flat=True)
 def plot_rings(runs, fig):
     """Share of the gas from two marked rings over radius and time, and how the rings move and spread."""
     from matplotlib.colors import LogNorm
+    shown = [run for run in runs if marked(run)]
     grid = fig.add_gridspec(3, 1, height_ratios=[1.0, 1.0, 0.9])
     for row, (key, name, label) in enumerate((('q_inner', 'Inner Ring', r'$q_\mathrm{in}$'),
                                               ('q_outer', 'Outer Ring', r'$q_\mathrm{out}$'))):
-        axs = grid[row].subgridspec(1, len(runs)).subplots(squeeze=False, sharex=True, sharey=True)[0]
-        draw_history(runs, fig, lambda run, k: np.maximum(run.raw(key)[k].astype(float), 1e-6), label, R_ISCO, 20.0, axs,
+        axs = grid[row].subgridspec(1, len(shown)).subplots(squeeze=False, sharex=True, sharey=True)[0]
+        draw_history(shown, fig, lambda run, k: np.maximum(run.raw(key)[k].astype(float), 1e-6), label, R_ISCO, 20.0, axs,
                      extend='min', norm=LogNorm(1e-2, 1.0), cmap='viridis')
-        for ax, run in zip(axs, runs):
-            ax.set_title(name + (f', {run.label}' if len(runs) > 1 else ''), loc='left')
+        for ax, run in zip(axs, shown):
+            ax.set_title(name + (f', {run.label}' if len(runs) > 1 else ''), loc='left',
+                         color=COLORS[runs.index(run)] if len(runs) > 1 else 'k')
 
     def moment(run, key, width):
         m = run.raw(key).astype(float)
-        center = m @ run.r / m.sum(axis=1)
-        return run.t, np.sqrt(m @ run.r**2 / m.sum(axis=1) - center**2) if width else center
+        total = m.sum(axis=1)
+        total = np.where(total > 0.0, total, np.nan)    # no gas is marked at first
+        center = m @ run.r / total
+        return run.t, np.sqrt(m @ run.r**2 / total - center**2) if width else center
     axs = grid[2].subgridspec(1, 2).subplots()
     for ax, width, title in zip(axs, (True, False), ('Width of the Rings', 'Center of the Rings')):
         panel(ax, runs, lambda run: moment(run, 'm_inner', width), title, r'$r\ /\ r_g$', name='inner', zero=width,
