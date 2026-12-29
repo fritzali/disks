@@ -59,6 +59,8 @@ R_PHASE = (7.0, 15.0)
 R_RINGS = (8.0, 10.0, 15.0)   # radii for the evolution of the waves
 R_HALVES = ((6.5, 8.0), (8.0, 10.0), (12.0, 16.0))   # rings for the comparison of the hemispheres
 R_MIX = (12.0, 16.0)         # ring for the mixing of the hemispheres over time, a change needs --rebuild
+R_FLOW = ((12.0, 16.0), (16.0, 20.0), (20.0, 25.0))   # rings for the overturning, waves hide it further in
+T_FLOW = 400.0               # time span of its means, about two periods of the waves
 T_RINGS = 1e4                # longest time in the map of the rings
 RING_MIN = 0.2               # lowest rise of a ring above its surroundings, relative to the mean density
 WELCH_TSEG = 2500.0
@@ -705,6 +707,19 @@ def reduce_crossing(F, run):
     marked = m * F['tr2']
     other = np.sum((m * F['tr1'] - marked) * up, axis=1) + np.sum(marked * ~up, axis=1)
     return dict(m_disk=np.sum(m * F['tr1'], axis=1), m_other=other if marked.any() else np.full(run.r.size, np.nan))
+
+
+@reducer
+def reduce_overturning(F, run):
+    """Mean vertical velocity away from the plane in both halves, over the sound speed, within two disk heights."""
+    if run.hemi == 2:
+        raise Missing('only one hemisphere')
+    w, angle = F['rho'] * np.clip(F['tr1'], 0.0, 1.0) * run.dth, 0.5 * np.pi - run.th
+    height = np.sqrt(np.sum(w * angle**2, axis=1) / np.maximum(w.sum(axis=1), 1e-30))[:, None]
+    w = w * (np.abs(angle) < 2.0 * height)
+    omega = 1.0 / (np.sqrt(run.r) * np.maximum(run.r - 2.0, 1e-3))
+    mean = lambda half: -np.sum((w * F['vx2'])[:, half], axis=1) / np.maximum(w[:, half].sum(axis=1), 1e-30)
+    return dict(lift=0.5 * (mean(angle > 0) - mean(angle < 0)) / np.maximum(omega * run.r * height[:, 0], 1e-30))
 
 
 @reducer
@@ -1631,19 +1646,46 @@ def disk_surface(run, q, k):
     return out
 
 
+def soft_colors():
+    """Blue to red with a warm and light middle that differs from the white background."""
+    from matplotlib.colors import LinearSegmentedColormap
+    colors = '#2b5f8c', '#5b93bf', '#b3cbdc', '#f3eee3', '#e3b3a0', '#cc6055', '#a32a2a'
+    return LinearSegmentedColormap.from_list('soft', colors, N=512)
+
+
+def disk_section(ax, run, q, field, lo, hi, fill=False, **look):
+    """
+    Map of a field inside the disk surface from the tracer q, returns the image and the height it needs.
+    With fill, cells cut by the surface look like the last ones inside.
+    """
+    from matplotlib.patches import Polygon
+    k = np.nonzero((run.re[1:] > lo) & (run.re[:-1] < hi))[0]
+    k = np.arange(max(k[0] - 1, 0), min(k[-1] + 2, run.r.size))
+    surface = np.array([disk_surface(run, q, n) for n in k])
+    for n, (up, low) in zip(k, surface):
+        inside = np.nonzero((run.th >= up) & (run.th <= low))[0]
+        if fill and inside.size:
+            field[n, :inside[0]], field[n, inside[-1]:] = field[n, inside[0]], field[n, inside[-1]]
+    x, z = run.r[k, None] * np.sin(surface), run.r[k, None] * np.cos(surface)
+    edges = run.re[k[0]:k[-1] + 2, None]
+    im = ax.pcolormesh(edges * np.sin(run.the), edges * np.cos(run.the), field[k], rasterized=True, **look)
+    outline = np.concatenate([np.c_[x[:, 0], z[:, 0]], np.c_[x[::-1, 1], z[::-1, 1]]])
+    im.set_clip_path(ax.add_patch(Polygon(outline, fc='none', ec='none')))
+    ax.plot(x, z, color='0.25', lw=0.8)
+    ax.set_ylabel(r'$z\ /\ r_g$')
+    return im, 1.07 * np.abs(z[(run.r[k] >= lo) & (run.r[k] <= hi)]).max()
+
+
 @figure('mixing', lambda n: (12.0, 1.1 + 2.1 * n), only=lambda run: run.hemi == 1, legend=False)
 def plot_mixing(runs, fig):
     """
     Disk gas from above the plane in the last output, and its mean in one ring over height and time. Runs
     with one hemisphere are left out. The titles name the runs, as their colors have another meaning here.
     """
-    from matplotlib.colors import LinearSegmentedColormap
-    from matplotlib.patches import Polygon
     from matplotlib.ticker import MaxNLocator, MultipleLocator
     named, runs = len(runs) > 1, [run for run in runs if run.hemi == 1]
     fig.set_figheight(1.1 + 2.1 * len(runs))
-    colors = '#2b5f8c', '#5b93bf', '#b3cbdc', '#f3eee3', '#e3b3a0', '#cc6055', '#a32a2a'
-    look = dict(vmin=0.0, vmax=100.0, cmap=LinearSegmentedColormap.from_list('halves', colors, N=512), rasterized=True)
+    look = dict(vmin=0.0, vmax=100.0, cmap=soft_colors())
     lo, hi = R_ISCO, R_WAVE[1]
     axs = fig.subplots(len(runs), 2, squeeze=False, sharex='col', width_ratios=(1.75, 1.0))
     im, top, start = None, 0.0, []
@@ -1662,25 +1704,12 @@ def plot_mixing(runs, fig):
             continue
 
         F = run.frame(run.outs[-1])
-        k = np.nonzero((run.re[1:] > lo) & (run.re[:-1] < hi))[0]
-        k = np.arange(max(k[0] - 1, 0), min(k[-1] + 2, run.r.size))
         q = np.clip(F['tr1'], 0.0, 1.0)
         share = 100.0 * np.clip(F['tr2'] / np.maximum(q, 1e-30), 0.0, 1.0)
-        surface = np.array([disk_surface(run, q, n) for n in k])
-        for n, (up, low) in zip(k, surface):    # cells cut by the surface look like the last ones inside
-            inside = np.nonzero((run.th >= up) & (run.th <= low))[0]
-            if inside.size:
-                share[n, :inside[0]], share[n, inside[-1]:] = share[n, inside[0]], share[n, inside[-1]]
-        x, z = run.r[k, None] * np.sin(surface), run.r[k, None] * np.cos(surface)
-        edges = run.re[k[0]:k[-1] + 2, None]
-        im = a.pcolormesh(edges * np.sin(run.the), edges * np.cos(run.the), share[k], **look)
-        outline = np.concatenate([np.c_[x[:, 0], z[:, 0]], np.c_[x[::-1, 1], z[::-1, 1]]])
-        im.set_clip_path(a.add_patch(Polygon(outline, fc='none', ec='none')))
-        a.plot(x, z, color='0.25', lw=0.8)
+        im, height = disk_section(a, run, q, share, lo, hi, True, **look)
+        top = max(top, height)
         for v in R_MIX:
             a.axvline(v, 0.0, 0.06, color='0.25', lw=1.2)
-        a.set_ylabel(r'$z\ /\ r_g$')
-        top = max(top, 1.07 * np.abs(z[(run.r[k] >= lo) & (run.r[k] <= hi)]).max())
 
         t = run.t[marked]
         edges = np.concatenate([t[:1], 0.5 * (t[1:] + t[:-1]), t[-1:]])
@@ -1702,6 +1731,86 @@ def plot_mixing(runs, fig):
         bar = fig.colorbar(im, ax=axs, location='bottom', label='percent', aspect=55, shrink=0.6, pad=0.02)
         bar.set_ticks(range(0, 101, 25))
         bar.ax.minorticks_off()
+
+
+def columns(run, key, relative=False):
+    """
+    Narrow and steady part of a radial profile over time, means over T_FLOW without the smooth part,
+    which is a parabola fitted over 12 disk heights around each radius.
+    """
+    if run.tu[-1] - run.tu[0] < 1.5 * T_FLOW:
+        raise Missing('run too short')
+    t, X = smooth(run, run.uniform(key), T_FLOW)
+    width = np.maximum(6.0 * run.r * run.raw('hr').mean(axis=0), 0.8)
+    S = np.zeros((run.r.size, run.r.size))
+    for i, (r, w) in enumerate(zip(run.r, width)):
+        if r < 0.8 * R_FLOW[0][0]:
+            continue
+        k = np.nonzero(np.abs(run.r - r) < w)[0]
+        S[i, k] = np.linalg.pinv(np.vander((run.r[k] - r) / w, 3))[2]
+    smoothed = X @ S.T
+    return t, (X - smoothed) / (np.maximum(smoothed, 1e-30) if relative else 1.0)
+
+
+@figure('overturning', lambda n: (11.0, 5.5), only=lambda run: run.hemi == 1)
+def plot_overturning(runs, fig):
+    """Gas that steadily rises and sinks in narrow columns, alike in both halves, and the density stripes it leaves."""
+    axs = fig.subplots(2, len(R_FLOW), sharex=True)
+    kept = {}
+
+    def strength(run, key, lo, hi):
+        if run.hemi == 2:
+            raise Missing('only one hemisphere')
+        if (run, key) not in kept:
+            kept[run, key] = columns(run, key, relative=key == 'sigma')
+        t, X = kept[run, key]
+        return t, 100.0 * np.sqrt(np.mean(X[:, (run.r >= lo) & (run.r < hi)]**2, axis=1))
+    for pair, (lo, hi) in zip(axs.T, R_FLOW):
+        for ax, key, title, unit in ((pair[0], 'lift', 'Overturning', 'percent of the sound speed'),
+                                     (pair[1], 'sigma', 'Density Stripes', 'percent')):
+            panel(ax, runs, lambda run: strength(run, key, lo, hi), f'{title}, {lo:g} to {hi:g} $r_g$', unit, log=True)
+    time_axes(axs.flat, runs, label=False)
+    for ax in axs[-1]:
+        ax.set_xlabel(r'$t\ /\ t_g$')
+
+
+@figure('flow', lambda n: (12.0, 1.1 + 2.1 * n), only=lambda run: run.hemi == 1, legend=False)
+def plot_flow(runs, fig):
+    """Mean vertical flow in the disk at the end of the runs, laid out like the mixing."""
+    from matplotlib.ticker import MultipleLocator
+    named, runs = len(runs) > 1, [run for run in runs if run.hemi == 1]
+    fig.set_figheight(1.1 + 2.1 * len(runs))
+    lo, hi = R_FLOW[0][0] - 2.0, R_FLOW[-1][1]
+    fields, peak = [], 0.0
+    for run in runs:
+        outs = run.outs[run.t > run.t[-1] - T_FLOW]
+        outs = outs[np.unique(np.linspace(0, outs.size - 1, N_MAPS).astype(int))]
+        mass = flux = tracer = 0.0
+        for n in outs:
+            F = run.frame(n)
+            m = F['rho'] * np.clip(F['tr1'], 0.0, 1.0)
+            mass, flux, tracer = mass + m, flux - m * F['vx2'], tracer + F['tr1'] / outs.size
+        angle = 0.5 * np.pi - run.th
+        height = np.sqrt(np.sum(mass * run.dth * angle**2, axis=1) / np.maximum(np.sum(mass * run.dth, axis=1), 1e-30))
+        sound = run.r * height / (np.sqrt(run.r) * np.maximum(run.r - 2.0, 1e-3))
+        v = 100.0 * flux / np.maximum(mass, 1e-30) / np.maximum(sound, 1e-30)[:, None]
+        inside = (np.abs(angle) < height[:, None]) & ((run.r > lo) & (run.r < hi))[:, None]
+        peak = max(peak, np.percentile(np.abs(v[inside]), 98))
+        fields.append((np.clip(tracer, 0.0, 1.0), v, outs))
+    step = 10.0**np.floor(np.log10(max(peak, 0.1)))
+    peak = step * min((m for m in (1.0, 2.0, 5.0, 10.0) if m * step >= peak), default=10.0)
+    axs, top = fig.subplots(len(runs), 1, squeeze=False, sharex=True, sharey=True)[:, 0], 0.0
+    for ax, run, (q, v, outs) in zip(axs, runs, fields):
+        im, height = disk_section(ax, run, q, v, lo, hi, vmin=-peak, vmax=peak, cmap=soft_colors())
+        top = max(top, height)
+        span = f'{run.time[outs[0]]:.0f} to {run.t[-1]:.0f}'
+        ax.set_title(f'Mean Vertical Flow, t = {span}' + (f', {run.label}' if named else ''), loc='left')
+    axs[-1].set_xlabel(r'$R\ /\ r_g$')
+    axs[-1].set_xlim(lo, hi)
+    axs[-1].set_ylim(-top, top)
+    axs[-1].xaxis.set_major_locator(MultipleLocator(2.0))
+    fig.colorbar(im, ax=axs, location='bottom', label='percent of the sound speed, upwards is red', extend='both',
+                 aspect=55, shrink=0.6, pad=0.02)
 
 
 def draw(runs, folder):
