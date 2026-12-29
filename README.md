@@ -43,7 +43,7 @@ starts to iterate from.
 
 **`v2.1`** Moving Radiation
 
-![mean density and gas temperature in the running simulation](v2.1/plots/maps.png)
+![mean density and gas temperature in the steady state](v2.1/plots/maps.png)
 
 ### Setup
 
@@ -146,10 +146,10 @@ directory, so the effect of each change stays visible.
   - same as `v2.0` but with the corrected files for the radiation from `u5.3`
   - same push and markers as before, so only the radiation differs
   - replaces `v2.0` as the start of the later versions and of `u7`
-  - still running, so map and results only cover the first 5200 time units
-  - waves and density agree with `u5.3` within 2 percent and are the same above and below the plane
-  - bending has grown to about 1 percent of the height so far, while it first faded in `v2.0`
-    - narrow columns of gas rise and sink through the whole disk from 12 to 18 gravitational radii
+  - waves and density from 8 to 14 gravitational radii agree with `u5.3` within 3 percent
+  - bending grows to about 5 percent of the height and then slows down, but stays weak in `v2.0`
+  - narrow columns of gas rise and sink through the whole disk from 11 to 18 gravitational radii
+    - they mix both halves, so half of the gas from 12 to 16 is from the other side at the end
     - they are only 2 to 4 cells wide, so `u7` has to test a finer grid
 
 #### Planned
@@ -223,8 +223,10 @@ over the same time as a reference. A second starting point within a study gets i
     - waves are weaker and fade beyond 14 gravitational radii, as the model of `u6` predicted
     - density and height beyond 8 gravitational radii agree with `u5.1` within 8 percent
     - disk is 11 percent brighter, mostly as light now takes orbital energy from the gas
-  - `u5.4` is the same as `u5.2` but with the corrected files and is still running
-    - model of `u6` expects one period and weaker waves further out than in `u5.2`
+  - `u5.4` is the same as `u5.2` but with the corrected files
+    - waves have the same period from 8 to 14 gravitational radii and nearly vanish beyond
+    - model of `u6` predicted this, but the waves are up to a third weaker than expected
+    - density further out is uneven from cell to cell by up to 10 percent
 - **`u6`** Wave Origin
   - starts from `u5.1` and finds what feeds the waves, with `u6.0` as the same run for reference
   - friction rises with the density and feeds the waves in all six runs tested
