@@ -134,7 +134,8 @@ static double DiskTable (double r, DiskRow *v, DiskRow *slope)
   static double lr0, dlr, rt[NDISK];
   static DiskRow t[NDISK];
   static int first = 1;
-  double re = g_domEnd[IDIR], src[NDISK], l[NDISK], om[NDISK], dom[NDISK], nu[NDISK];
+  static double src[NDISK], l[NDISK], om[NDISK], dom[NDISK], nu[NDISK];   // static, slow on the stack
+  double re = g_domEnd[IDIR];
   double sum = 0.0, b = 0.0, tin, min, g = 0.0, x, dr, hr = 0.0;
   int    n, pass, ne = 0;
 
