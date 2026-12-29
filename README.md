@@ -276,6 +276,7 @@ over the same time as a reference. A second starting point within a study gets i
     - `u8.3` gets a push of 1 instead of 0.01 percent, to see if the outcome depends on it
     - `u8.4` includes the pressure of the gas with its own temperature
     - `u8.5` gets the push at the start, so that the rings have no lead over the spirals
+    - `u8.6` has a viscosity parameter of 0.1 instead of 0.5, to see if weaker friction matters
   - decides if `v3.0` can be trusted and which part of the circle `v5.0` has to cover
 
 ### Usage
