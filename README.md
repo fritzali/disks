@@ -156,9 +156,16 @@ directory, so the effect of each change stays visible.
 
 - **`v3.0`** Equatorial Plane
   - drops the axial symmetry, but has no vertical direction
-  - disk height, viscosity and cooling are taken from `v2.1`
-  - has to reproduce the ring waves before the symmetry is broken
-  - tests whether the rings survive or turn into spirals
+    - full circle with the radial cells of `v2.1` and 576 nearly square cells around it
+    - evolves the surface density and the pressure summed over the height
+  - viscosity, gas source, initial disk and free fall within 3 are taken from `v2.1`
+  - radiation moves with the gas, diffuses in the plane and cools the disk through both surfaces
+    - pressure of the gas is left out, which only matters within 7 gravitational radii
+  - height has its own equation, as the waves are as fast as its breathing at 14
+  - test with rings only agrees with `v2.1`
+    - period of 191 to 192 instead of 194 to 196 from 6.5 to 14 gravitational radii
+    - swing of 80, 50 and 19 instead of 84, 58 and 22 percent at 8, 10 and 12
+  - small push at t = 1000 tests whether the rings survive or turn into spirals
 - **`v4.0`** Magnetic Fields
   - both hemispheres with a weak vertical field through the disk
   - magnetic stress takes over the role of the viscosity
@@ -257,6 +264,16 @@ over the same time as a reference. A second starting point within a study gets i
       - growth beyond 8 gravitational radii stops at once, so the bending needs moving radiation
     - `u7.3` has 604 cells in radius, to see if the columns are an effect of the grid
   - only covers bending up and down, as a tilted disk needs the third dimension
+- **`u8`** Rings and Spirals
+  - tests how much the outcome of `v3.0` depends on its setup, all runs end at t = 5000
+  - `u8.0` is the first half of `v3.0` as a reference
+  - each of the other runs changes one thing
+    - `u8.1` only has rings, to see if spirals change their waves
+    - `u8.2` has 1152 instead of 576 cells around the circle, to see if the grid sets the spirals
+    - `u8.3` gets a push of 1 instead of 0.01 percent, to see if the outcome depends on it
+    - `u8.4` includes the pressure of the gas with its own temperature
+    - `u8.5` gets the push at the start, so that the rings have no lead over the spirals
+  - decides if `v3.0` can be trusted and which part of the circle `v5.0` has to cover
 
 ### Usage
 
