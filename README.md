@@ -248,9 +248,13 @@ over the same time as a reference. A second starting point within a study gets i
 - **`u7`** Disturbed Disk
   - starts from `v2.1` and finds why its disk begins to bend
   - `u7.0` is the first half of `v2.1` as a reference
-  - each of the other runs changes one thing
-    - `u7.1` gets a stronger push, to see if the growth depends on it
-    - `u7.2` stops moving the radiation once the bending grows, to see if this is the cause
+  - each of the other runs changes one thing and ends at the same time
+    - `u7.1` gets a push of 1 instead of 0.01 percent, to see if the growth depends on it
+      - bending grows at the same rate and levels off at 5 to 7 percent of the height as in `v2.1`
+      - push therefore only sets when this happens, but not how strong the bending becomes
+    - `u7.2` stops moving the radiation after 3000 time units, to see if this is the cause
+      - bending has grown steadily for 1000 time units then, but is still small
+      - growth beyond 8 gravitational radii stops at once, so the bending needs moving radiation
     - `u7.3` has 604 cells in radius, to see if the columns are an effect of the grid
   - only covers bending up and down, as a tilted disk needs the third dimension
 
