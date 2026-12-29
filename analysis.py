@@ -431,7 +431,7 @@ class Run:
                 keep.pop()
             keep.append(row)
         keep = np.array([row for row in keep if row[1] > row[0]])
-        if keep.size == 0 or keep[0, 0] > self.t[0] + 1e-6 or keep[-1, 1] < self.t[-1] * (1.0 - 1e-9) \
+        if keep.size == 0 or keep[0, 0] > self.t[0] + 1e-6 or keep[-1, 1] < self.t[-1] * (1.0 - 1e-6) \
                 or np.any(np.abs(keep[1:, 0] - keep[:-1, 1]) > 1e-6 * keep[1:, 0]):
             raise Missing('budget.out does not cover the whole run')
         total = np.vstack([np.zeros(width - 2), np.cumsum(keep[:, 2:], axis=0)]) * whole
