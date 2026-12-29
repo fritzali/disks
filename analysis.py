@@ -75,6 +75,7 @@ R_EDGE = (6.0, 7.5)          # ring whose mass gives the heaviest and lightest s
 W_SIDE = 30.0                # width of these sides in degrees
 R_SIDES = 12.0               # outer edge of their figure
 R_ABOVE = 15.0               # outer edge of the view from above
+N_JUMP = 3                   # cells next to the passive zone with a wrong temperature, see continued()
 ARMS = 20                    # most arms around the circle that are followed, a change needs --rebuild
 R_ARMS = ((6.5, 8.0), (8.0, 10.0), (10.0, 14.0))   # rings for their growth over time
 T_ARMS = 200.0               # time span of its means, about one period of the waves
@@ -614,6 +615,9 @@ def continued(run, F):
     simulated, the run fills it with gas in free fall that stays at its angle. Speeds and mass flow of the filling
     are kept, only the angle is added here, without the short time of the fall. It has no effect on the rest of the
     disk, as gas falls in much faster than sound. Outputs on disk stay as they are.
+
+    The first N_JUMP cells outside have a pressure that does not fit to their neighbors, and the filling starts from
+    it. Temperatures there and in the zone follow from the next cell instead, without heating or cooling on the way.
     """
     first = int(np.argmax(run.r >= run.r_passive))
     if first == 0 or np.any(F['vx1'][:first + 1] >= 0.0):
@@ -636,6 +640,21 @@ def continued(run, F):
         for name in names:
             weight = 1.0 if name == 'prs' else rho
             F[name][i] = moved(weight * F[name][i]) / (1.0 if name == 'prs' else F['rho'][i])
+    clean, h = first + N_JUMP, F[run.variable('THICK')]
+    if np.any(F['vx1'][first:clean + 1] >= 0.0):
+        return F
+    turn, wide = 0.0, np.concatenate([run.th + 2.0 * np.pi * k for k in range(-2, 2)])
+    squeeze = {'prs': lambda i: F['rho'][i]**(4.0 / 3.0) * h[i]**(-1.0 / 3.0)}    # change of the pressures in the fall
+    if 'GASP' in run.carried:
+        squeeze[run.carried['GASP']] = lambda i: (F['rho'][i] / h[i])**(2.0 / 3.0)
+    start = {name: np.log(F[name][clean] / change(clean)) for name, change in squeeze.items()}
+    for i in range(clean - 1, -1, -1):
+        turn = turn + 0.5 * (rate[i] + rate[i + 1]) * (run.r[i + 1] - run.r[i])
+        angle = wide + np.tile(turn, 4)
+        if np.any(np.diff(angle) <= 0.0):
+            break
+        for name, change in squeeze.items():
+            F[name][i] = np.exp(np.interp(run.th, angle, np.tile(start[name], 4))) * change(i)
     return F
 
 
