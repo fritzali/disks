@@ -31,8 +31,8 @@ Setup
   TPUSH                          1000                                                            1000
 
 Data
-  outputs                        857                                                             857
-  time range                     0 to 4280 t_g                                                   0 to 4280 t_g
+  outputs                        1001                                                            1001
+  time range                     0 to 5000 t_g                                                   0 to 5000 t_g
   output cadence                 5 t_g                                                           5 t_g
   disk defined by                tracer                                                          tracer
   rates taken from               face fluxes                                                     face fluxes
@@ -40,60 +40,60 @@ Data
 Steady State
   steady                         NO                                                              NO
   reason                         run too short to judge                                          run too short to judge
-  averages start at              3424 t_g                                                        3424 t_g
+  averages start at              4000 t_g                                                        4000 t_g
   drift                          not available: averaging window too short                       not available: averaging window too short
 
 Accretion
-  accretion rate                 0.114 +- 0.012 Mdot_Edd                                         0.112 +- 0.013 Mdot_Edd
-  accretion rate, physical       0.472 +- 0.048 Msun/yr                                          0.467 +- 0.055 Msun/yr
-  luminosity                     0.067968 +- 0.000071 L_Edd                                      0.06776 +- 0.00035 L_Edd
-  efficiency                     0.0374 +- 0.0038                                                0.0377 +- 0.0045
-  luminosity through 30          0.05331 +- 0.00019 L_Edd                                        0.05316 +- 0.00032 L_Edd
-  efficiency within 30           0.0293 +- 0.0030                                                0.0296 +- 0.0035
+  accretion rate                 0.113 +- 0.015 Mdot_Edd                                         0.105 +- 0.021 Mdot_Edd
+  accretion rate, physical       0.471 +- 0.063 Msun/yr                                          0.435 +- 0.089 Msun/yr
+  luminosity                     0.06750 +- 0.00021 L_Edd                                        0.06754 +- 0.00027 L_Edd
+  efficiency                     0.0372 +- 0.0050                                                0.0403 +- 0.0083
+  luminosity through 30          0.05290 +- 0.00018 L_Edd                                        0.05303 +- 0.00033 L_Edd
+  efficiency within 30           0.0292 +- 0.0039                                                0.0316 +- 0.0065
   inflow equilibrium radius      not available                                                   not available
   viscous radius                 not available                                                   not available
-  alpha_eff / alpha at 10        4.81 +- 0.51                                                    5.28 +- 0.63
-  alpha_eff / alpha at 15        2.90 +- 0.30                                                    2.82 +- 0.34
-  alpha_eff / alpha at 20        2.40 +- 0.25                                                    2.23 +- 0.26
+  alpha_eff / alpha at 10        5.12 +- 0.72                                                    5.1 +- 1.1
+  alpha_eff / alpha at 15        2.86 +- 0.38                                                    2.83 +- 0.58
+  alpha_eff / alpha at 20        2.49 +- 0.34                                                    2.15 +- 0.44
 
 Energy
-  viscous heating                0.05993 +- 0.00012 L_Edd                                        0.06014 +- 0.00015 L_Edd
-  gas energy to radiation        0.06749 +- 0.00020 L_Edd                                        0.06752 +- 0.00034 L_Edd
-  radiation into the hole        4.262e-08 +- 2.8e-09 L_Edd                                      4.402e-08 +- 1.1e-08 L_Edd
+  viscous heating                0.05972 +- 0.00014 L_Edd                                        0.05999 +- 0.00026 L_Edd
+  gas energy to radiation        0.06720 +- 0.00015 L_Edd                                        0.06736 +- 0.00039 L_Edd
+  radiation into the hole        5.014e-08 +- 7.2e-09 L_Edd                                      4.624e-08 +- 7.4e-09 L_Edd
   heating by density floor       0.000e+00 +- 0.0e+00 L_Edd                                      0.000e+00 +- 0.0e+00 L_Edd
-  heating by temperature floor   1.720e-08 +- 7.8e-09 L_Edd                                      6.724e-08 +- 6.4e-08 L_Edd
+  heating by temperature floor   1.722e-07 +- 1.4e-07 L_Edd                                      6.768e-08 +- 6.5e-08 L_Edd
 
 Mass Budget
-  density floor, 0 to 4280       0 percent                                                       0 percent
-  source, 0 to 4280              159.8 percent                                                   156.9 percent
-  unexplained, 0 to 4280         -1.113 percent                                                  -0.5202 percent
+  density floor, 0 to 5000       0 percent                                                       0 percent
+  source, 0 to 5000              161.5 percent                                                   160.0 percent
+  unexplained, 0 to 5000         -1.097 percent                                                  -0.5509 percent
 
 Structure
-  total mass                     4740.5 +- 3.2 code                                              4723.1 +- 3.6 code
-  surface density at 10          0.1642 +- 0.0046 code                                           0.1481 +- 0.0023 code
-  surface density at 15          0.2474 +- 0.0013 code                                           0.2525 +- 0.0073 code
-  surface density at 20          0.3242 +- 0.0024 code                                           0.3449 +- 0.0019 code
-  H/R at 10                      0.011343 +- 0.000068                                            0.01192 +- 0.00012
-  cells per H at 10              6.499                                                           6.829
-  H/R at 15                      0.014239 +- 0.000045                                            0.01446 +- 0.00039
-  cells per H at 15              8.158                                                           8.282
-  H/R at 20                      0.015411 +- 0.000086                                            0.014402 +- 0.000096
-  cells per H at 20              8.830                                                           8.252
-  gas temperature at 10          2.612e+05 +- 1.5e+03 K                                          2.482e+05 +- 7.4e+02 K
-  gas temperature at 15          2.220e+05 +- 1.8e+02 K                                          2.188e+05 +- 7.7e+02 K
-  gas temperature at 20          1.982e+05 +- 9.8e+01 K                                          1.951e+05 +- 1.6e+02 K
-  radiation temperature at 10    2.167e+05 +- 1.6e+03 K                                          2.113e+05 +- 1.0e+03 K
-  radiation temperature at 15    2.096e+05 +- 5.8e+01 K                                          2.085e+05 +- 1.6e+02 K
-  radiation temperature at 20    1.928e+05 +- 8.7e+01 K                                          1.909e+05 +- 1.4e+02 K
-  heating / cooling at 10        0.3121                                                          0.4095
-  heating / cooling at 15        0.3848                                                          0.4467
-  heating / cooling at 20        0.4316                                                          0.5136
+  total mass                     4726.0 +- 3.5 code                                              4706.9 +- 3.9 code
+  surface density at 10          0.1540 +- 0.0071 code                                           0.1441 +- 0.0061 code
+  surface density at 15          0.2507 +- 0.0022 code                                           0.2341 +- 0.0024 code
+  surface density at 20          0.3110 +- 0.0044 code                                           0.3331 +- 0.0054 code
+  H/R at 10                      0.01129 +- 0.00016                                              0.011989 +- 0.000065
+  cells per H at 10              6.470                                                           6.869
+  H/R at 15                      0.014300 +- 0.000074                                            0.01567 +- 0.00016
+  cells per H at 15              8.193                                                           8.976
+  H/R at 20                      0.01585 +- 0.00017                                              0.01502 +- 0.00021
+  cells per H at 20              9.084                                                           8.608
+  gas temperature at 10          2.578e+05 +- 2.4e+03 K                                          2.478e+05 +- 2.5e+03 K
+  gas temperature at 15          2.221e+05 +- 1.3e+02 K                                          2.213e+05 +- 3.0e+02 K
+  gas temperature at 20          1.979e+05 +- 1.3e+02 K                                          1.957e+05 +- 1.9e+02 K
+  radiation temperature at 10    2.120e+05 +- 3.1e+03 K                                          2.103e+05 +- 3.0e+03 K
+  radiation temperature at 15    2.095e+05 +- 6.0e+01 K                                          2.098e+05 +- 4.1e+02 K
+  radiation temperature at 20    1.925e+05 +- 1.1e+02 K                                          1.911e+05 +- 6.1e+01 K
+  heating / cooling at 10        0.3312                                                          0.4171
+  heating / cooling at 15        0.3809                                                          0.4369
+  heating / cooling at 20        0.4425                                                          0.5215
 
 Tracer
-  mean in disk                   0.99998724 +- 0.00000054                                        0.99998524 +- 0.00000065
-  mean in corona                 0.01233 +- 0.00028                                              0.00878 +- 0.00054
-  lowest in the midplane         1.000                                                           0.9999
-  disk share of the accretion    83.8 +- 2.3 percent                                             83.6 +- 1.8 percent
+  mean in disk                   0.99998447 +- 0.00000071                                        0.99998224 +- 0.00000076
+  mean in corona                 0.01027 +- 0.00063                                              0.00841 +- 0.00030
+  lowest in the midplane         0.9999                                                          0.9999
+  disk share of the accretion    84.3 +- 2.0 percent                                             84.1 +- 3.7 percent
   range over the run             within 0 and 1                                                  within 0 and 1
 
 Oscillation
