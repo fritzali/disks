@@ -154,7 +154,7 @@ directory, so the effect of each change stays visible.
   - bending grows to about 5 percent of the height and then slows down, but stays weak in `v2.0`
   - narrow columns of gas rise and sink through the whole disk from 11 to 18 gravitational radii
     - they mix both halves, so half of the gas from 12 to 16 is from the other side at the end
-    - they are only 2 to 4 cells wide, so `u7` has to test a finer grid
+    - they are only 2 to 4 cells wide, but `u7` shows that the grid does not set their width
 - **`v3.0`** Equatorial Plane
   - drops the axial symmetry of `v2.1` but has no vertical direction
     - full circle with the same radial cells and 576 nearly square cells around it
@@ -256,21 +256,23 @@ over the same time as a reference. A second starting point within a study gets i
     - other friction therefore only weakens and orders the waves, but does not feed them
     - `u6.6` keeps half of the density in the torque and its waves are about half as strong
     - strength of the waves therefore follows how much the torque depends on the density
+- **`u7`** Disturbed Disk
+  - starts from `v2.1` and finds why its disk begins to bend
+  - `u7.0` is the first half of `v2.1` as a reference, all others change one thing
+  - `u7.1` gets a push of 1 instead of 0.01 percent, to see if the growth depends on it
+    - bending grows at the same rate and levels off at 5 to 7 percent of the height as in `v2.1`
+    - push therefore only sets when this happens, but not how strong the bending becomes
+  - `u7.2` stops moving the radiation after 3000 time units, to see if this is the cause
+    - bending has grown steadily for 1000 time units then, but is still small
+    - growth beyond 8 gravitational radii stops at once, so the bending needs moving radiation
+  - `u7.3` has 604 cells in radius, to see if the columns are an effect of the grid
+    - columns are as wide as in `u7.0` with a wavelength of about 4 heights, so they are real
+    - they grow faster, become about 3 times stronger and then stay steady
+    - bending is 4 to 16 times weaker from 12 to 20 gravitational radii, so it depends on the grid
+  - only covers bending up and down, as a tilted disk needs the third dimension
 
 #### Planned
 
-- **`u7`** Disturbed Disk
-  - starts from `v2.1` and finds why its disk begins to bend
-  - `u7.0` is the first half of `v2.1` as a reference
-  - each of the other runs changes one thing and ends at the same time
-    - `u7.1` gets a push of 1 instead of 0.01 percent, to see if the growth depends on it
-      - bending grows at the same rate and levels off at 5 to 7 percent of the height as in `v2.1`
-      - push therefore only sets when this happens, but not how strong the bending becomes
-    - `u7.2` stops moving the radiation after 3000 time units, to see if this is the cause
-      - bending has grown steadily for 1000 time units then, but is still small
-      - growth beyond 8 gravitational radii stops at once, so the bending needs moving radiation
-    - `u7.3` has 604 cells in radius, to see if the columns are an effect of the grid
-  - only covers bending up and down, as a tilted disk needs the third dimension
 - **`u8`** Rings and Spirals
   - tests how much the outcome of `v3.0` depends on its setup, all runs end at t = 5000
     - growth in the test with 128 cells ends at about t = 3500 within 8 and at 5000 near 14
