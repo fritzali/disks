@@ -276,14 +276,22 @@ over the same time as a reference. A second starting point within a study gets i
 - **`u8`** Rings and Spirals
   - tests how much the outcome of `v3.0` depends on its setup, all runs end at t = 5000
     - growth in the test with 128 cells ends at about t = 3500 within 8 and at 5000 near 14
-  - `u8.0` is the first half of `v3.0` as a reference
-  - each of the other runs changes one thing
-    - `u8.1` only has rings, to see if spirals change their waves
-    - `u8.2` has 1152 instead of 576 cells around the circle, to see if the grid sets the spirals
-    - `u8.3` gets a push of 1 instead of 0.01 percent, to see if the outcome depends on it
-    - `u8.4` includes the pressure of the gas with its own temperature
-    - `u8.5` gets the push at the start, so that the rings have no lead over the spirals
-    - `u8.6` has a viscosity parameter of 0.1 instead of 0.5, to see if weaker friction matters
+  - `u8.0` is the first half of `v3.0` as a reference, all others change one thing
+  - `u8.1` only has rings, to see if spirals change their waves
+    - period and swing of the waves from 8 to 12 agree, so the spirals hardly affect them
+  - `u8.2` has 1152 instead of 576 cells around the circle, to see if the grid sets the spirals
+    - spirals grow in the same way and reach the same strength
+    - weak arms from 8 to 14 are there as well, so the cells around the circle do not cause them
+  - `u8.3` gets a push of 1 instead of 0.01 percent, to see if the outcome depends on it
+    - outcome is the same but reached about 1000 time units earlier
+  - `u8.4` includes the pressure of the gas with its own temperature
+    - gas is 8 percent hotter than the radiation at 10, but rings and spirals stay the same
+  - `u8.5` gets the push at the start, so that the rings have no lead over the spirals
+    - spirals are full after 900 instead of 2500 time units, but end up equally strong
+  - `u8.6` has a viscosity parameter of 0.1 instead of 0.5, to see if weaker friction matters
+    - only one weak arm of at most 0.5 percent appears and then fades, so no spirals form
+    - waves remain, with a swing of 49, 23 and 6 instead of 77, 49 and 19 percent
+  - `u8.7` has a viscosity parameter of 0.25 to find out where the spirals begin
   - decides if `v3.0` can be trusted and which part of the circle `v5.0` has to cover
 
 ### Usage
