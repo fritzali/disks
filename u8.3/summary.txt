@@ -1,0 +1,79 @@
+                                u8.3
+
+Setup
+  grid                          302 x 576
+  radial range                  2.1 to 60 r_g
+  azimuthal range               0 to 360 deg
+  reconstruction                LINEAR
+  time stepping                 RK2
+  limiter                       VANLEER_LIM
+  CFL                           0.4
+  Solver                        hll
+  RD                            6
+  BETAV                         0.5
+  HFAC                          0.55
+  TIN                           0.131
+  TOUT                          1.15
+  MDOTS                         0.0127
+  RING1                         33
+  RING2                         45
+  PUSH                          0.01
+  TPUSH                         1000
+  MARK1                         10
+  MARK2                         15
+
+Data
+  outputs                       1001
+  time range                    0 to 5000 t_g
+  output cadence                5 t_g
+  disk defined by               half thickness
+  rates taken from              face fluxes
+
+Steady State
+  steady                        NO
+  reason                        run too short to judge
+  averages start at             4000 t_g
+  drift                         not available: averaging window too short
+
+Accretion
+  accretion rate                0.1038 +- 0.0066 Mdot_Edd
+  accretion rate, physical      0.431 +- 0.028 Msun/yr
+  luminosity                    0.061558 +- 0.000082 L_Edd
+  efficiency                    0.0371 +- 0.0024
+  luminosity through 30         0.047703 +- 0.000081 L_Edd
+  efficiency within 30          0.0287 +- 0.0018
+  inflow equilibrium radius     not available
+  viscous radius                not available
+  alpha_eff / alpha at 10       4.37 +- 0.38
+  alpha_eff / alpha at 15       2.67 +- 0.17
+  alpha_eff / alpha at 20       2.22 +- 0.14
+
+Energy
+  not available                 no Q_visc in budget.out
+
+Mass Budget
+  density floor, 0 to 5000      0 percent
+  source, 0 to 5000             171.3 percent
+  unexplained, 0 to 5000        5.876e-11 percent
+
+Structure
+  total mass                    4842.38 +- 0.18 code
+  surface density at 10         0.1650 +- 0.0098 code
+  surface density at 15         0.24570 +- 0.00032 code
+  surface density at 20         0.3192979 +- 0.0000044 code
+  H/R at 10                     0.01222 +- 0.00013
+  H/R at 15                     0.0162145 +- 0.0000072
+  H/R at 20                     0.01702905 +- 0.00000028
+  gas temperature at 10         2.240e+05 +- 4.4e+03 K
+  gas temperature at 15         2.143e+05 +- 1.0e+02 K
+  gas temperature at 20         1.968e+05 +- 1.1e+00 K
+  radiation temperature at 10   2.240e+05 +- 4.4e+03 K
+  radiation temperature at 15   2.143e+05 +- 1.0e+02 K
+  radiation temperature at 20   1.968e+05 +- 1.1e+00 K
+  rest not available            no series heat_mid
+
+Tracer
+  not available                 no series q_disk
+
+Oscillation
+  period                        not available: spectrum has no peak inside the resolved range
