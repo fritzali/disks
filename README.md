@@ -271,8 +271,6 @@ over the same time as a reference. A second starting point within a study gets i
     - bending is 4 to 16 times weaker from 12 to 20 gravitational radii, so it depends on the grid
   - only covers bending up and down, as a tilted disk needs the third dimension
 
-#### Planned
-
 - **`u8`** Rings and Spirals
   - tests how much the outcome of `v3.0` depends on its setup, all runs end at t = 5000
     - growth in the test with 128 cells ends at about t = 3500 within 8 and at 5000 near 14
@@ -292,7 +290,11 @@ over the same time as a reference. A second starting point within a study gets i
     - only one weak arm of at most 0.5 percent appears and then fades, so no spirals form
     - waves remain, with a swing of 49, 23 and 6 instead of 77, 49 and 19 percent
   - `u8.7` has a viscosity parameter of 0.25 to find out where the spirals begin
-  - decides if `v3.0` can be trusted and which part of the circle `v5.0` has to cover
+    - spirals do form, but reach 35 percent within 8 and below 1 percent further out by the end
+    - they are still growing then, and the swing of the waves is 66, 38 and 12 percent
+    - limit for spirals therefore lies between a viscosity parameter of 0.1 and 0.25
+  - cells, push and gas pressure do not change the outcome of `v3.0` but the viscosity does
+  - strongest pattern is a single arm within 8 which only fits on the full circle
 
 ### Usage
 
