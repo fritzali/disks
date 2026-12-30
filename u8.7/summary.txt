@@ -23,8 +23,8 @@ Setup
   MARK2                         15
 
 Data
-  outputs                       266, 2 incomplete
-  time range                    0 to 1325 t_g
+  outputs                       1001
+  time range                    0 to 5000 t_g
   output cadence                5 t_g
   disk defined by               half thickness
   rates taken from              face fluxes
@@ -32,48 +32,48 @@ Data
 Steady State
   steady                        NO
   reason                        run too short to judge
-  averages start at             1060 t_g
+  averages start at             4000 t_g
   drift                         not available: averaging window too short
 
 Accretion
-  accretion rate                0.104 +- 0.029 Mdot_Edd
-  accretion rate, physical      0.43 +- 0.12 Msun/yr
-  luminosity                    0.06236 +- 0.00016 L_Edd
-  efficiency                    0.038 +- 0.011
-  luminosity through 30         0.04603 +- 0.00010 L_Edd
-  efficiency within 30          0.0278 +- 0.0078
+  accretion rate                0.112 +- 0.015 Mdot_Edd
+  accretion rate, physical      0.466 +- 0.062 Msun/yr
+  luminosity                    0.06072 +- 0.00011 L_Edd
+  efficiency                    0.0338 +- 0.0045
+  luminosity through 30         0.046490 +- 0.000096 L_Edd
+  efficiency within 30          0.0259 +- 0.0034
   inflow equilibrium radius     not available
   viscous radius                not available
-  alpha_eff / alpha at 10       4.3 +- 1.2
-  alpha_eff / alpha at 15       2.71 +- 0.77
-  alpha_eff / alpha at 20       2.23 +- 0.63
+  alpha_eff / alpha at 10       4.74 +- 0.65
+  alpha_eff / alpha at 15       2.93 +- 0.39
+  alpha_eff / alpha at 20       2.41 +- 0.32
 
 Energy
   not available                 no Q_visc in budget.out
 
 Mass Budget
-  density floor, 0 to 1325      0 percent
-  source, 0 to 1325             191.2 percent
-  unexplained, 0 to 1325        -1.718e-05 percent
+  density floor, 0 to 5000      0 percent
+  source, 0 to 5000             177.7 percent
+  unexplained, 0 to 5000        -8.338e-11 percent
 
 Structure
-  total mass                    9650.44 +- 0.31 code
-  surface density at 10         0.3372 +- 0.0049 code
-  surface density at 15         0.48303 +- 0.00059 code
-  surface density at 20         0.63485 +- 0.00031 code
-  H/R at 10                     0.010454 +- 0.000049
-  H/R at 15                     0.016085 +- 0.000017
-  H/R at 20                     0.0169799 +- 0.0000051
-  gas temperature at 10         2.647e+05 +- 1.1e+03 K
-  gas temperature at 15         2.533e+05 +- 1.0e+02 K
-  gas temperature at 20         2.336e+05 +- 3.9e+01 K
-  radiation temperature at 10   2.647e+05 +- 1.1e+03 K
-  radiation temperature at 15   2.533e+05 +- 1.0e+02 K
-  radiation temperature at 20   2.336e+05 +- 3.9e+01 K
+  total mass                    9655.00 +- 0.18 code
+  surface density at 10         0.329 +- 0.010 code
+  surface density at 15         0.48411 +- 0.00034 code
+  surface density at 20         0.634851 +- 0.000011 code
+  H/R at 10                     0.01131 +- 0.00012
+  H/R at 15                     0.0159315 +- 0.0000042
+  H/R at 20                     0.0168953 +- 0.0000010
+  gas temperature at 10         2.656e+05 +- 2.3e+03 K
+  gas temperature at 15         2.528e+05 +- 7.3e+01 K
+  gas temperature at 20         2.333e+05 +- 4.5e+00 K
+  radiation temperature at 10   2.656e+05 +- 2.3e+03 K
+  radiation temperature at 15   2.528e+05 +- 7.3e+01 K
+  radiation temperature at 20   2.333e+05 +- 4.5e+00 K
   rest not available            no series heat_mid
 
 Tracer
   not available                 no series q_disk
 
 Oscillation
-  not available                 fewer than 64 outputs in the averaging window
+  period                        not available: spectrum has no peak inside the resolved range
