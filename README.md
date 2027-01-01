@@ -178,7 +178,7 @@ directory, so the effect of each change stays visible.
   - adds a vertical field at t = 3000 to the setup of `v2.1` with a viscosity parameter of 0.1
     - inner disk has relaxed by then, so later changes come from the field
     - initial disk has 7000 times more total than magnetic pressure in the plane
-    - relaxed disk right before is the reference for all results
+    - `u5.4` is the same disk without the field and agrees until then, so it is the reference
   - viscosity stays and stands in for small turbulence, which would fade without the third dimension
     - field diffuses as fast as the viscosity acts, so only the large ordered field is followed
     - density floor rises with the field, so magnetic waves stay below 0.7 of the speed of light
@@ -190,11 +190,11 @@ directory, so the effect of each change stays visible.
     - accreted gas is counted at 3 instead of the inner edge, as this floor adds some further in
   - disk survives the field, which the rotation winds up until it dominates the inner part
     - field is stronger than the pressure out to 12.5 gravitational radii and still spreads slowly
-    - disk is 4.3 and 2.6 times as high at 8 and 10 but holds 17 and 12 percent less gas there
-    - both stay nearly level from t = 6500 on, while the disk from 12 to 15 still thickens
+    - disk is 4.8 and 2.6 times as high at 8 and 10 but holds 10 percent less gas there
+    - height stays nearly level from t = 6500 on, while the disk from 12 to 15 still thickens
   - waves survive as well, but become weaker and slower
-    - swing of 44, 18 and 12 instead of 54, 34 and 18 percent at 8, 9 and 10
-    - period of 190 and 205 instead of 181 and 167 time units at 8 and 10
+    - swing of 44, 18 and 12 instead of 57, 40 and 27 percent at 8, 9 and 10
+    - period of 190 and 205 instead of 185 time units at 8 and 10
   - inflow of disk gas is 1.6 times higher and exceeds the supply, so the inner disk slowly drains
   - disk is twice as bright at the end and still gets brighter, so the run is not completely steady
     - density floor adds 9 percent of the accreted gas and about 5 percent of the light
