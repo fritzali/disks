@@ -49,6 +49,10 @@ starts to iterate from.
 
 ![mean density and gas temperature in the steady state](v3.0/plots/maps.png)
 
+**`v4.0`** Magnetic Fields
+
+![mean density and gas temperature at the end of the run](v4.0/plots/maps.png)
+
 ### Setup
 
 The runs evolve the inner part of a radiation pressure dominated disk around the black hole:
@@ -170,14 +174,33 @@ directory, so the effect of each change stays visible.
   - waves have a 3 percent shorter period than in `v2.1` and are a little weaker
     - swing of 78, 48 and 18 instead of 84, 58 and 22 percent at 8, 10 and 12
   - accretion rate agrees with `v2.1` within the errors, but the disk is 8 percent dimmer
+- **`v4.0`** Magnetic Fields
+  - adds a vertical field at t = 3000 to the setup of `v2.1` with a viscosity parameter of 0.1
+    - inner disk has relaxed by then, so later changes come from the field
+    - initial disk has 7000 times more total than magnetic pressure in the plane
+    - relaxed disk right before is the reference for all results
+  - viscosity stays and stands in for small turbulence, which would fade without the third dimension
+    - field diffuses as fast as the viscosity acts, so only the large ordered field is followed
+    - density floor rises with the field, so magnetic waves stay below 0.7 of the speed of light
+  - radiation takes fewer steps, which makes the run about twice as fast but a little less accurate
+    - gas pressure of single cells in the disk is off by 1.2 instead of 0.4 percent
+    - thin layers that heat up quickly can have larger errors
+  - two limits keep nearly empty cells stable, which the field makes more common
+    - radiation never flows faster than light and no cell loses over 99 percent of its gas in a step
+    - accreted gas is counted at 3 instead of the inner edge, as this floor adds some further in
+  - disk survives the field, which the rotation winds up until it dominates the inner part
+    - field is stronger than the pressure out to 12.5 gravitational radii and still spreads slowly
+    - disk is 4.3 and 2.6 times as high at 8 and 10 but holds 17 and 12 percent less gas there
+    - both stay nearly level from t = 6500 on, while the disk from 12 to 15 still thickens
+  - waves survive as well, but become weaker and slower
+    - swing of 44, 18 and 12 instead of 54, 34 and 18 percent at 8, 9 and 10
+    - period of 190 and 205 instead of 181 and 167 time units at 8 and 10
+  - inflow of disk gas is 1.6 times higher and exceeds the supply, so the inner disk slowly drains
+  - disk is twice as bright at the end and still gets brighter, so the run is not completely steady
+    - density floor adds 9 percent of the accreted gas and about 5 percent of the light
 
 #### Planned
 
-- **`v4.0`** Magnetic Fields
-  - both hemispheres with a weak vertical field through the disk
-  - magnetic stress takes over the role of the viscosity
-  - needs about 3 times finer cells in the disk, so runs are short
-  - turbulence fades without the third dimension, so results are limited
 - **`v5.0`** Three Dimensions
   - coarse grid that starts from the steady state of `v2.1`
   - leaves out the axis, where narrow cells would force tiny steps
