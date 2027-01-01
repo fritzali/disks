@@ -293,7 +293,6 @@ over the same time as a reference. A second starting point within a study gets i
     - they grow faster, become about 3 times stronger and then stay steady
     - bending is 4 to 16 times weaker from 12 to 20 gravitational radii, so it depends on the grid
   - only covers bending up and down, as a tilted disk needs the third dimension
-
 - **`u8`** Rings and Spirals
   - tests how much the outcome of `v3.0` depends on its setup, all runs end at t = 5000
     - growth in the test with 128 cells ends at about t = 3500 within 8 and at 5000 near 14
@@ -318,6 +317,19 @@ over the same time as a reference. A second starting point within a study gets i
     - limit for spirals therefore lies between a viscosity parameter of 0.1 and 0.25
   - cells, push and gas pressure do not change the outcome of `v3.0` but the viscosity does
   - strongest pattern is a single arm within 8 which only fits on the full circle
+- **`u9`** Field Diffusion
+  - starts from `v4.0` and tests how much its outcome depends on how fast the field diffuses
+  - `u9.0` is the part of `v4.0` up to t = 6500 as a reference, all others change one thing
+  - field of `u9.1` diffuses half as fast from the time it is added
+    - field builds up sooner and is 1.6 and 1.4 times stronger against the pressure at 8 and 10
+    - disk is 5.9 and 2.4 instead of 4.1 and 2.1 times as high there as without the field
+    - waves lose most of their strength in the last 600 time units, which may not last
+  - field of `u9.2` diffuses twice as fast
+    - field decays at first and only grows after thin gas falls in from above and below the disk
+    - disk is 2.5 and 1.6 times as high at 8 and 10 and the waves stay as strong as in `u9.0`
+    - reason for the falling gas is not known, so this may not come from the diffusion alone
+  - field thickens the inner disk in all three runs, so this does not need an exact diffusion
+  - height and waves do depend on it, and no run is steady as the field still grows at the end
 
 ### Usage
 
