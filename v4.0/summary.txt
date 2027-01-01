@@ -1,0 +1,109 @@
+                                 v4.0
+
+Setup
+  grid                           302 x 160
+  radial range                   2.1 to 60 r_g
+  polar range                    0 to 180 deg
+  reconstruction                 LINEAR
+  time stepping                  RK2
+  limiter                        VANLEER_LIM
+  CFL                            0.4
+  Solver                         hll
+  RadSolver                      hll
+  BETAM                          0.4
+  MU                             0.1
+  TEMPF                          300
+  MDOTC                          0.0005
+  RD                             6
+  EPS                            0.1
+  OMG                            0.1
+  BETAV                          0.1
+  DFRAC                          0.04
+  REDUCED_C                      1
+  EC                             0.01
+  HFAC                           0.55
+  TIN                            0.131
+  TOUT                           1.15
+  MDOTS                          0.0127
+  RING1                          33
+  RING2                          45
+  PUSH                           0.0001
+  TPUSH                          1000
+  BETA0                          7000
+  TFIELD                         3000
+  PRM                            1
+
+Data
+  outputs                        2001
+  time range                     0 to 10000 t_g
+  output cadence                 5 t_g
+  disk defined by                tracer
+  rates taken from               face fluxes
+
+Steady State
+  steady                         NO
+  reason                         not relaxed: radiation energy, luminosity
+  averages start at              8000 t_g
+  relaxation, disk mass          1550 t_g
+  relaxation, radiation energy   not shown
+  relaxation, accretion rate     4600 t_g
+  relaxation, luminosity         not shown
+  drift                          not available: averaging window too short
+
+Accretion
+  accretion rate                 0.1726 +- 0.0097 Mdot_Edd
+  accretion rate, physical       0.717 +- 0.040 Msun/yr
+  luminosity                     0.1314 +- 0.0077 L_Edd
+  efficiency                     0.0476 +- 0.0039
+  luminosity through 30          0.1014 +- 0.0051 L_Edd
+  efficiency within 30           0.0367 +- 0.0028
+  inflow equilibrium radius      not available
+  viscous radius                 not available
+  alpha_eff / alpha at 10        8.22 +- 0.48
+  rest not available             no disk at r = 15
+
+Energy
+  viscous heating                0.05997 +- 0.00020 L_Edd
+  gas energy to radiation        0.1358 +- 0.0081 L_Edd
+  radiation into the hole        3.386e-06 +- 2.1e-06 L_Edd
+  heating by density floor       0.1053 +- 0.0034 L_Edd
+  heating by temperature floor   4.742e-06 +- 7.1e-07 L_Edd
+
+Mass Budget
+  density floor, 0 to 10000      26.24 percent
+  source, 0 to 10000             126.1 percent
+  unexplained, 0 to 10000        0.01261 percent
+
+Structure
+  total mass                     2.323e+04 +- 1.6e+01 code
+  surface density at 10          0.723 +- 0.011 code
+  surface density at 15          1.1985 +- 0.0067 code
+  surface density at 20          1.725 +- 0.011 code
+  H/R at 10                      0.02197 +- 0.00055
+  cells per H at 10              12.59
+  H/R at 15                      0.01931 +- 0.00035
+  cells per H at 15              11.06
+  H/R at 20                      0.014209 +- 0.000084
+  cells per H at 20              8.141
+  gas temperature at 10          3.169e+05 +- 3.7e+03 K
+  gas temperature at 15          3.218e+05 +- 4.9e+02 K
+  gas temperature at 20          2.827e+05 +- 2.0e+02 K
+  radiation temperature at 10    3.090e+05 +- 3.7e+03 K
+  radiation temperature at 15    3.191e+05 +- 4.7e+02 K
+  radiation temperature at 20    2.817e+05 +- 2.1e+02 K
+  heating / cooling at 10        0.01255
+  heating / cooling at 15        not available
+  heating / cooling at 20        6.369e+10
+
+Tracer
+  mean in disk                   0.9999824 +- 0.0000011
+  mean in corona                 0.081 +- 0.013
+  lowest in the midplane         0.9531
+  disk share of the accretion    87.34 +- 0.60 percent
+  range over the run             within 0 and 1
+
+Oscillation
+  period                         218 +- 42 t_g
+  period, physical               1.24 +- 0.24 days
+  phase speed                    0.00754 +- 0.00011 c
+  rms amplitude at 10            0.09784
