@@ -59,8 +59,9 @@ Accretion
   efficiency within 30           0.0367 +- 0.0028
   inflow equilibrium radius      not available
   viscous radius                 not available
-  alpha_eff / alpha at 10        8.22 +- 0.48
-  rest not available             no disk at r = 15
+  alpha_eff / alpha at 10        8.30 +- 0.48
+  alpha_eff / alpha at 15        4.55 +- 0.26
+  alpha_eff / alpha at 20        3.43 +- 0.19
 
 Energy
   viscous heating                0.05997 +- 0.00020 L_Edd
@@ -91,9 +92,9 @@ Structure
   radiation temperature at 10    3.090e+05 +- 3.7e+03 K
   radiation temperature at 15    3.191e+05 +- 4.7e+02 K
   radiation temperature at 20    2.817e+05 +- 2.1e+02 K
-  heating / cooling at 10        0.01255
-  heating / cooling at 15        not available
-  heating / cooling at 20        6.369e+10
+  heating / cooling at 10        0.04316
+  heating / cooling at 15        0.06712
+  heating / cooling at 20        0.08863
 
 Tracer
   mean in disk                   0.9999824 +- 0.0000011

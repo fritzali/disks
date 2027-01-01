@@ -59,10 +59,9 @@ Accretion
   efficiency within 30           0.0302 +- 0.0017                               0.0367 +- 0.0028
   inflow equilibrium radius      not available                                  not available
   viscous radius                 not available                                  not available
-  alpha_eff / alpha at 10        4.44 +- 0.26                                   8.22 +- 0.48
-  alpha_eff / alpha at 15        2.86 +- 0.16                                   -
-  alpha_eff / alpha at 20        2.34 +- 0.14                                   -
-  rest not available             -                                              no disk at r = 15
+  alpha_eff / alpha at 10        4.44 +- 0.26                                   8.30 +- 0.48
+  alpha_eff / alpha at 15        2.86 +- 0.16                                   4.55 +- 0.26
+  alpha_eff / alpha at 20        2.34 +- 0.14                                   3.43 +- 0.19
 
 Energy
   viscous heating                0.059167 +- 0.000013 L_Edd                     0.05997 +- 0.00020 L_Edd
@@ -93,9 +92,9 @@ Structure
   radiation temperature at 10    3.100e+05 +- 8.6e+02 K                         3.090e+05 +- 3.7e+03 K
   radiation temperature at 15    2.936e+05 +- 2.0e+01 K                         3.191e+05 +- 4.7e+02 K
   radiation temperature at 20    2.714e+05 +- 6.0e+01 K                         2.817e+05 +- 2.1e+02 K
-  heating / cooling at 10        0.08239                                        0.01255
-  heating / cooling at 15        0.1089                                         not available
-  heating / cooling at 20        0.1314                                         6.369e+10
+  heating / cooling at 10        0.08239                                        0.04316
+  heating / cooling at 15        0.1089                                         0.06712
+  heating / cooling at 20        0.1314                                         0.08863
 
 Tracer
   mean in disk                   0.99998981 +- 0.00000038                       0.9999824 +- 0.0000011

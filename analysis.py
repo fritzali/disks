@@ -64,6 +64,13 @@ R_HALVES = ((6.5, 8.0), (8.0, 10.0), (12.0, 16.0))   # rings for the comparison 
 R_MIX = (12.0, 16.0)         # ring for the mixing of the hemispheres over time, a change needs --rebuild
 R_FLOW = ((12.0, 16.0), (16.0, 20.0), (20.0, 25.0))   # rings for the overturning, waves hide it further in
 T_FLOW = 400.0               # time span of its means, about two periods of the waves
+R_PROFILE = 5.0              # inner edge of the radial profiles, there is only falling gas further in
+W_PROFILE = 0.1              # width of their running mean relative to the radius
+R_FIELD = (6.5, 40.0)        # part of the disk in the map of the growing field
+T_FIELD = 200.0              # time span of its means, about one period of the waves
+BEFORE = 500.0               # time shown before the field is there
+FIELD_MIN = 1e-2             # magnetic over total pressure below which the maps of the field are linear
+N_LINES = 16                 # field lines through the plane within R_FIELD
 T_RINGS = 1e4                # longest time in the map of the rings
 RING_MIN = 0.2               # lowest rise of a ring above its surroundings, relative to the mean density
 WELCH_TSEG = 2500.0
@@ -153,6 +160,7 @@ class Frame:
             if name not in self.names:
                 raise Missing(f'no variable {name} in the output')
             nr, nth = self.run.shape
+            nr, nth = nr + (name == 'Bx1s'), nth + (name == 'Bx2s')
             skip = sum(self.run.size(v) for v in self.names[:self.names.index(name)])
             a = np.fromfile(self.file, dtype=self.order + 'f8', count=nr * nth, offset=8 * skip)
             self.data[name] = a.reshape(nth, nr).T.astype(float)
@@ -264,8 +272,9 @@ class Run:
         self.mid = int(np.argmin(np.abs(self.th - 0.5 * np.pi) - 1e-9 * self.th))
 
     def size(self, name):
+        """Number of values of a variable in an output, the field on the cell faces has one more along its direction."""
         nr, nth = self.shape
-        return (nr + (name == 'bx1s')) * (nth + (name == 'bx2s')) * (1 + (name == 'bx3s'))
+        return (nr + (name.lower() == 'bx1s')) * (nth + (name.lower() == 'bx2s')) * (1 + (name.lower() == 'bx3s'))
 
     def read_outputs(self):
         self.names, self.order, time = {}, {}, {}
@@ -908,6 +917,17 @@ def reduce_rings(F, run):
     return dict(m_inner=inner, m_outer=outer, q_inner=inner / disk, q_outer=outer / disk)
 
 
+@reducer
+def reduce_field(F, run):
+    """Magnetic over total pressure of the disk, from their sums over the height, without a field there is none."""
+    if 'Bx3' not in F.names:
+        raise Missing('no magnetic field')
+    w = np.clip(F['tr1'], 0.0, 1.0) * run.dth
+    magnetic = np.sum(w * (F['Bx1']**2 + F['Bx2']**2 + F['Bx3']**2), axis=1) / 2.0
+    total = np.sum(w * (F['prs'] + F['enr'] / 3.0), axis=1)
+    return dict(field=np.where(magnetic > 0.0, magnetic / np.maximum(total, 1e-30), np.nan))
+
+
 @reducer(flat=True)
 def reduce_circle(F, run):
     """Totals and means around the circle of a flat run, mass and energy outside of the passive zone."""
@@ -1237,7 +1257,7 @@ def summary(runs):
 # ------------------------------------------------------------------ plots
 
 FAINT = (dict(lw=0.9, alpha=0.6), dict(lw=0.9, alpha=0.3))    # companion curves
-EMPTY = '0.8'                # above the disk in flat runs, which have no gas there
+EMPTY = '0.8'                # where a map has no data, such as the missing half of a quarter plane
 COLORS = ('steelblue', 'firebrick', 'olivedrab', 'goldenrod', 'rebeccapurple', 'dimgray')
 
 
@@ -1289,13 +1309,13 @@ def round_ticks(fig):
                 axis.set_major_locator(MaxNLocator('auto', steps=[1, 2, 5, 10]))
 
 
-def limits(ax, curves, log=False, zero=False):
-    """Axis limits, on linear axes from the central 98 percent of all curves, so spikes do not hide the rest."""
+def limits(ax, curves, log=False, zero=False, whole=False):
+    """Axis limits, on linear axes from the central 98 percent of all curves against spikes, or from the whole."""
     y = np.concatenate([np.ravel(c)[np.isfinite(np.ravel(c))] for c in curves]) if curves else np.array([])
     y = y[y > 0] if log else y
     if y.size == 0:
         return
-    lo, hi = (y.min(), y.max()) if log else np.percentile(y, [1, 99])
+    lo, hi = (y.min(), y.max()) if log or whole else np.percentile(y, [1, 99])
     if log:
         lo, hi = lo / 1.4, hi * 1.4
         ax.set_yscale('log')
@@ -1309,10 +1329,12 @@ def limits(ax, curves, log=False, zero=False):
     ax.set_ylim(lo - pad * (not zero or lo < 0), hi + pad * (not zero or hi > 0))
 
 
-def panel(ax, runs, get, title, unit='', log=False, zero=False, extra=(), name=None, ref=None, steady=False):
+def panel(ax, runs, get, title, unit='', log=False, zero=False, extra=(), name=None, ref=None, steady=False,
+          whole=False):
     """
     One quantity for all runs, get(run) gives x and y, extra adds thin and fainter companions. With
     steady, the axis fits the averaging window with room above it, and the start may leave the panel.
+    With whole, it includes every spike.
     """
     ax.set_title(title, loc='left')
     ax.set_ylabel(unit)
@@ -1333,7 +1355,7 @@ def panel(ax, runs, get, title, unit='', log=False, zero=False, extra=(), name=N
         ax.axhline(ref, color='k', lw=0.8, alpha=0.4, zorder=0)
         curves.append(np.full(max(map(len, curves)), ref))
     if curves:
-        limits(ax, curves, log, zero)
+        limits(ax, curves, log, zero, whole)
         if extra:
             for label, faint in [(name, {})] + [(label, faint) for (label, _), faint in zip(extra, FAINT)]:
                 ax.plot([], [], color='k', label=label, **faint)
@@ -1364,8 +1386,8 @@ def time_axes(axs, runs, label=True):
             ax.set_xlabel(r'$t\ /\ t_g$')
 
 
-def radius_axes(axs, runs, rmin=None):
-    lo, hi = rmin or min(r.re[0] for r in runs), max(r.re[-1] for r in runs)
+def radius_axes(axs, runs, rmin=None, rmax=None):
+    lo, hi = rmin or min(r.re[0] for r in runs), rmax or max(r.re[-1] for r in runs)
     for ax in axs:
         ax.set_xscale('log')
         ax.set_xlim(lo, hi)
@@ -1418,9 +1440,27 @@ def plot_budget(runs, fig):
         ax.set_xlabel(r'$t\ /\ t_g$')
 
 
+def outer_profile(run):
+    """Outer end of the radial profiles, so that their running mean does not reach over the edge of the domain."""
+    return run.re[-1] / (1.0 + W_PROFILE)
+
+
 @figure('profiles', lambda n: (10.0, 9.0), flat=True)
 def plot_profiles(runs, fig):
-    axs = fig.subplots(3, 2)
+    """
+    Means over time and over W_PROFILE in radius. The height of a thin disk is only a few cells, which leaves a
+    steady pattern of the grid on all profiles, strongest in the accretion rate from the cell centers.
+    """
+    axs = fig.subplots(3, 2, sharex=True)
+
+    def even(get):
+        def func(run):
+            r, y = get(run)
+            x = np.minimum(np.abs(np.log(r[:, None] / r)) / np.log1p(W_PROFILE), 1.0)
+            near, seen = np.cos(0.5 * np.pi * x)**2, np.isfinite(y)
+            mean = near @ np.where(seen, y, 0.0) / np.maximum(near @ seen, 1e-9)
+            return r, np.where(seen & (r > R_PROFILE) & (r < outer_profile(run)), mean, np.nan)
+        return func
 
     def steady_sigma(run):
         m = run.mean(run.mdot)[0]
@@ -1429,26 +1469,28 @@ def plot_profiles(runs, fig):
         return run.r, m * out / (3.0 * np.pi * nu)
 
     def profile(key, scale=1.0):
-        return lambda run: (run.r, scale * run.mean(run.uniform(key))[0])
+        return even(lambda run: (run.r, scale * run.mean(run.uniform(key))[0]))
 
     panel(axs[0, 0], runs, profile('sigma'), 'Surface Density', r'$\Sigma\ /\ \rho_0 r_g$', log=True,
-          name='run', extra=[('viscous disk', steady_sigma)])
-    panel(axs[0, 1], runs, lambda r: (r.r, -r.mean(r.uniform('mdot'))[0] * r.to_medd), 'Accretion Rate',
-          r'$\dot M\ /\ \dot M_\mathrm{Edd}$', zero=True)
-    panel(axs[1, 0], runs, profile('hr'), 'Disk Thickness', r'$H/R$', zero=True)
-    panel(axs[1, 1], runs, lambda r: (r.r, effective_alpha(r)[0]), 'Effective Viscosity',
-          r'$\alpha_\mathrm{eff}\ /\ \alpha$', zero=True, ref=1.0)
+          name='run', extra=[('viscous disk', even(steady_sigma))])
+    panel(axs[0, 1], runs, even(lambda r: (r.r, -r.mean(r.uniform('mdot'))[0] * r.to_medd)), 'Accretion Rate',
+          r'$\dot M\ /\ \dot M_\mathrm{Edd}$', zero=True, whole=True)
+    panel(axs[1, 0], runs, profile('hr'), 'Disk Thickness', r'$H/R$', zero=True, whole=True)
+    panel(axs[1, 1], runs, even(lambda r: (r.r, effective_alpha(r)[0])), 'Effective Viscosity',
+          r'$\alpha_\mathrm{eff}\ /\ \alpha$', log=True, ref=1.0)
     panel(axs[2, 0], runs, profile('Tg_mid'), 'Midplane Temperature', r'$T\ /\ \mathrm{K}$', log=True,
           name='gas', extra=[('radiation', profile('Tr_mid'))])
     if all(run.flat for run in runs):    # they have no heating in the plane, but differences around the circle
         def uneven(run):
             y = 100.0 * np.sqrt(np.mean(run.raw('uneven')[run.t >= run.window[0]].astype(float)**2, axis=0))
             return run.r, np.where(y > 1e-4, y, np.nan)
-        panel(axs[2, 1], runs, uneven, 'Unevenness Around the Circle', 'percent', log=True)
+        panel(axs[2, 1], runs, even(uneven), 'Unevenness Around the Circle', 'percent', log=True)
     else:
-        panel(axs[2, 1], runs, lambda r: (r.r, np.where(r.r > 4.0, heating_ratio(r), np.nan)),
-              'Midplane Heating over Cooling', r'$q^+\ /\ \Lambda$', zero=True, ref=1.0)
-    radius_axes(axs.flat, runs)
+        panel(axs[2, 1], runs, even(lambda r: (r.r, heating_ratio(r))), 'Midplane Heating over Cooling',
+              r'$q^+\ /\ \Lambda$', log=True, ref=1.0)
+    radius_axes(axs.flat, runs, R_PROFILE, max(outer_profile(run) for run in runs))
+    for ax in axs[:-1].flat:
+        ax.set_xlabel('')
 
 
 def symlog_axis(ax, curves, linear):
@@ -1526,10 +1568,11 @@ def dark_start(name, skip=0.0, dim=1.0):
     return ListedColormap(colors)
 
 
-def draw_maps(runs, fig, get, norms, cmaps, labels, size):
+def draw_maps(runs, fig, get, norms, cmaps, labels, size, lines=None, extend='neither'):
     """
     One row of maps in the R-z plane per run, get returns the fields of a run in the order of the labels.
-    They are twice as wide as high, with one or both hemispheres.
+    They are twice as wide as high, with one or both hemispheres. With lines, the contours of a quantity at
+    the corners of the cells are added at the given values, lines(run) returns both.
     """
     from matplotlib.patches import Circle
     axs = fig.subplots(len(runs), len(labels), squeeze=False, sharex=True, sharey=True)
@@ -1538,8 +1581,10 @@ def draw_maps(runs, fig, get, norms, cmaps, labels, size):
         fields = get(run)
         for k, (ax, field) in enumerate(zip(row, fields)):
             images[k] = ax.pcolormesh(*np.broadcast_arrays(*run.mesh), field, norm=norms[k], cmap=cmaps[k], rasterized=True)
-            if run.flat:
-                ax.set_facecolor(EMPTY)
+            ax.set_facecolor(EMPTY)
+            if lines is not None:
+                values, levels = lines(run)
+                ax.contour(*run.mesh, values, levels=levels, colors='0.25', linewidths=0.8, linestyles='solid', zorder=1)
             ax.add_patch(Circle((0.0, 0.0), run.re[0], color='k', lw=0))
             ax.set_aspect('equal')
             ax.set_xlim(0.0, size)
@@ -1548,7 +1593,7 @@ def draw_maps(runs, fig, get, norms, cmaps, labels, size):
         row[0].set_ylabel(r'$z\ /\ r_g$')
     for ax in axs[-1]:
         ax.set_xlabel(r'$R\ /\ r_g$')
-    return [fig.colorbar(images[k], ax=axs[:, k], location='bottom', label=label, aspect=35, pad=0.03)
+    return [fig.colorbar(images[k], ax=axs[:, k], location='bottom', label=label, aspect=35, pad=0.03, extend=extend)
             for k, label in enumerate(labels)]
 
 
@@ -1565,6 +1610,7 @@ def draw_history(runs, fig, get, label, lo, hi, axs=None, span=None, extend='max
         k = (run.t >= start) & (run.t <= end * (1.0 + 1e-3))
         t = run.t[k]
         edges = np.append(t[0], np.append(0.5 * (t[1:] + t[:-1]), t[-1]))
+        ax.set_facecolor(EMPTY)
         im = ax.pcolormesh(run.re, edges, get(run, k), rasterized=True, **kw)
         image_axes(ax, run, runs)
     radius_axes(axs, runs)
@@ -1650,6 +1696,7 @@ def plot_push(runs, fig):
         sound = run.r * height / (np.sqrt(run.r) * np.maximum(run.r - 2.0, 1e-3))
         v = (F['vx1'].T - mean(F['vx1'])).T if run.flat else -mean(F['vx2'])[:, None]
         v = 100.0 * v / np.maximum(sound, 1e-30)[:, None]
+        ax.set_facecolor(EMPTY)
         im = ax.pcolormesh(*from_above(run, v), norm=norm, cmap=soft_colors(), rasterized=True)
         ax.add_patch(Circle((0.0, 0.0), run.re[0], color='k', lw=0))
         kind = 'Radial' if run.flat else 'Vertical'
@@ -1744,6 +1791,7 @@ def plot_above(runs, fig):
         S = F['rho']
         for k, field in enumerate((S, S / S.mean(axis=1, keepdims=True) - 1.0, temperatures(run, F)[1])):
             images[k] = row[k].pcolormesh(*from_above(run, field), norm=norms[k], cmap=cmaps[k], rasterized=True)
+            row[k].set_facecolor(EMPTY)
             row[k].add_patch(Circle((0.0, 0.0), 1.01 * run.re[0], color='k', lw=0))
             row[k].set_aspect('equal')
         row[0].set_title(f'Disk from Above, t = {run.t[-1]:.0f}' + (f', {run.label}' if named else ''), loc='left')
@@ -1867,6 +1915,7 @@ def plot_oscillation(runs, fig):
             ax.set_xticks([])
         ax.set_title('Surface Density Waves' + (f', {run.label}' if len(runs) > 1 else ''), loc='left')
     for ax, t, r, d in maps:
+        ax.set_facecolor(EMPTY)
         im = ax.pcolormesh(t, r, d.T, norm=TwoSlopeNorm(0.0, -max(spread), max(spread)), cmap='RdBu_r',
                            shading='nearest', rasterized=True)
         ax.set_yscale('log')
@@ -2113,6 +2162,7 @@ def plot_mixing(runs, fig):
         t = run.t[marked]
         edges = np.concatenate([t[:1], 0.5 * (t[1:] + t[:-1]), t[-1:]])
         height = run.raw('mix_h')[marked].mean()
+        b.set_facecolor(EMPTY)
         b.pcolormesh(edges, (0.5 * np.pi - run.the) / height, mix[marked].T, **look)
         b.set_ylim(-2.0, 2.0)
         b.set_ylabel(r'$z\ /\ H$')
@@ -2210,6 +2260,105 @@ def plot_flow(runs, fig):
     axs[-1].xaxis.set_major_locator(MultipleLocator(2.0))
     fig.colorbar(im, ax=axs, location='bottom', label='percent of the sound speed, upwards is red', extend='both',
                  aspect=55, shrink=0.6, pad=0.02)
+
+
+def magnetic(run):
+    return 'Bx3' in run.names[run.outs[-1]]
+
+
+@figure('buildup', lambda n: (11.0, 3.2 + 2.6 * n), only=magnetic)
+def plot_buildup(runs, fig):
+    """
+    Growth of the magnetic field in the disk, over radius and time and at three radii, from shortly before it is
+    there. Runs without a field have no map.
+    """
+    from matplotlib.colors import LogNorm
+    from matplotlib.ticker import FixedLocator
+    shown = [run for run in runs if magnetic(run)]
+    fig.set_figheight(3.2 + 2.6 * len(shown))
+    grid = fig.add_gridspec(len(shown) + 1, 1)
+    axs = grid[:-1].subgridspec(len(shown), 1).subplots(squeeze=False, sharex=True)[:, 0]
+    unit = r'$B^2\ /\ 2p$'
+    for ax, run in zip(axs, shown):
+        ax.set_facecolor(EMPTY)
+        edges = np.concatenate([run.t[:1], 0.5 * (run.t[1:] + run.t[:-1]), run.t[-1:]])
+        im = ax.pcolormesh(edges, run.re, run.raw('field').T, norm=LogNorm(1e-3, 10.0), cmap=dark_start('inferno', skip=0.1),
+                           rasterized=True)
+        ax.set_title('Magnetic over Total Pressure' + (f', {run.label}' if len(runs) > 1 else ''), loc='left',
+                     color=COLORS[runs.index(run)] if len(runs) > 1 else 'k')
+        ax.set_yscale('log')
+        ax.set_ylim(*R_FIELD)
+        log_axis(ax.yaxis, *R_FIELD)
+        ax.yaxis.set_major_locator(FixedLocator([7.0, 10.0, 15.0, 20.0, 30.0, 40.0]))
+        ax.set_ylabel(r'$r\ /\ r_g$')
+    begin = min(run.t[np.isfinite(run.raw('field')).any(axis=1)].min(initial=run.t[-1]) for run in shown)
+    span = max(begin - BEFORE, min(run.t[0] for run in shown)), max(run.t[-1] for run in shown)
+    axs[-1].set_xlim(*span)
+    axs[-1].set_xlabel(r'$t\ /\ t_g$')
+    fig.colorbar(im, ax=axs, label=unit, pad=0.01, aspect=18 * len(shown), extend='both')
+
+    def strength(run, r0, span=None):
+        y = run.raw('field')[:, run.at_radius(r0)].astype(float)
+        if span is None:
+            return run.t, y
+        there = np.nonzero(np.isfinite(y))[0]
+        if there.size < 2:
+            raise Missing('no field yet')
+        t, y = run.t[there], y[there]
+        near = np.abs(run.t[:, None] - t) <= 0.5 * span * (1.0 + 1e-6)
+        whole = (run.t >= t[0] + 0.5 * span) & (run.t <= t[-1] - 0.5 * span)
+        return run.t, np.where(whole, near @ y / np.maximum(near.sum(axis=1), 1), np.nan)
+    axs = grid[-1].subgridspec(1, len(R_RINGS)).subplots(sharex=True)
+    for ax, r0 in zip(axs, R_RINGS):
+        panel(ax, runs, lambda run: strength(run, r0, T_FIELD), f'Ratio at {r0:g} $r_g$', unit, log=True,
+              extra=[('outputs', lambda run: strength(run, r0))], name='mean', ref=1.0)
+    lo, hi = min(ax.get_ylim()[0] for ax in axs), max(ax.get_ylim()[1] for ax in axs)
+    time_axes(axs, runs)
+    for ax in axs:
+        ax.set_xlim(*span)
+        ax.set_ylim(lo, hi)
+        log_axis(ax.yaxis, lo, hi)
+
+
+@figure('fields', lambda n: (10.0, 0.9 + 2.9 * n), only=magnetic)
+def plot_fields(runs, fig):
+    """
+    Mean polar and azimuthal field over the averaging window, as their pressure over the total one with the sign of
+    the field. The lines follow the field in the R-z plane, with the same flux between two of them in all runs.
+    """
+    from matplotlib.colors import SymLogNorm
+    from matplotlib.ticker import FixedLocator, FuncFormatter, NullLocator
+    shown, kept = [run for run in runs if magnetic(run)], {}
+    fig.set_figheight(0.9 + 2.9 * len(shown))
+    for run in shown:
+        outs = run.outs[run.t >= run.window[0]]
+        outs = outs[np.unique(np.linspace(0, outs.size - 1, N_MAPS).astype(int))]
+        polar = around = pressure = flux = 0.0
+        for n in outs:
+            F = run.frame(n)
+            polar, around = polar + F['Bx2'] * np.abs(F['Bx2']) / 2.0, around + F['Bx3'] * np.abs(F['Bx3']) / 2.0
+            pressure = pressure + F['prs'] + F['enr'] / 3.0
+            flux = flux + F['Bx1s'] * run.re[:, None]**2 * -np.diff(np.cos(run.the)) / outs.size
+        if not np.any(polar):
+            raise Missing(f'{run.label}: no field yet')
+        kept[run] = (polar / pressure, around / pressure), np.pad(np.cumsum(flux, axis=1), ((0, 0), (1, 0)))
+    half = {run: np.argmin(np.abs(run.the - 0.5 * np.pi)) for run in shown}
+    step = max(abs(np.interp(R_FIELD[1], run.re, kept[run][1][:, half[run]])) for run in shown) / N_LINES
+
+    def lines(run):
+        flux = kept[run][1]
+        return flux, step * (np.arange(np.floor(flux.min() / step), np.ceil(flux.max() / step)) + 0.5)
+    norm = SymLogNorm(FIELD_MIN, vmin=-10.0, vmax=10.0, base=10)
+    bars = draw_maps(shown, fig, lambda run: kept[run][0], (norm, norm), (soft_colors(), soft_colors()),
+                     (r'Mean Polar Field $\pm B_\theta^2\ /\ 2p$', r'Mean Azimuthal Field $\pm B_\varphi^2\ /\ 2p$'),
+                     map_size(shown), lines, 'both')
+    for ax, run in zip(fig.axes, np.repeat(shown, 2)):
+        image_axes(ax, run, runs)
+    for bar in bars:
+        powers = 10.0**np.arange(np.log10(FIELD_MIN), 1.5)
+        bar.ax.xaxis.set_major_locator(FixedLocator([*-powers[::-1], 0.0, *powers]))
+        bar.ax.xaxis.set_minor_locator(NullLocator())
+        bar.ax.xaxis.set_major_formatter(FuncFormatter(lambda x, pos: f'{x:g}'.replace('-', '\N{MINUS SIGN}')))
 
 
 def draw(runs, folder):
