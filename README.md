@@ -198,9 +198,21 @@ directory, so the effect of each change stays visible.
   - inflow of disk gas is 1.6 times higher and exceeds the supply, so the inner disk slowly drains
   - disk is twice as bright at the end and still gets brighter, so the run is not completely steady
     - density floor adds 9 percent of the accreted gas and about 5 percent of the light
+  - tests up to t = 4500 show that the outer edge strengthens the field, so results may change
+    - azimuthal field goes on beyond the edge without a decrease and pulls in thin gas from t = 3500
+    - with a decrease this gas almost vanishes and the field at 8 stays much weaker
+    - disk at 8 is then 1.4 instead of 2.2 times as high as before the field was added
+    - waves at 8 stay as strong, and `v4.1` repeats the run with a corrected edge
 
 #### Planned
 
+- **`v4.1`** Corrected Edge
+  - continues `v4.0` from t = 3000 to 10000 and only changes the outer edge
+    - azimuthal field falls off with the radius beyond the edge, so it no longer pulls gas inward
+    - gas that flows in keeps its rotation instead of losing it
+  - both changes were only tested one at a time and for a short time so far
+  - shows whether the field still thickens the inner disk without the gas that falls in
+  - is compared with `v4.0` and with `u5.4` as the same disk without the field
 - **`v5.0`** Three Dimensions
   - coarse grid that starts from the steady state of `v2.1`
   - leaves out the axis, where narrow cells would force tiny steps
@@ -327,9 +339,20 @@ over the same time as a reference. A second starting point within a study gets i
   - field of `u9.2` diffuses twice as fast
     - field decays at first and only grows after thin gas falls in from above and below the disk
     - disk is 2.5 and 1.6 times as high at 8 and 10 and the waves stay as strong as in `u9.0`
-    - reason for the falling gas is not known, so this may not come from the diffusion alone
-  - field thickens the inner disk in all three runs, so this does not need an exact diffusion
-  - height and waves do depend on it, and no run is steady as the field still grows at the end
+    - falling gas mostly comes from the outer edge as in `v4.0` and not from the diffusion alone
+  - field thickens the inner disk in all three runs, but the outer edge adds to this as in `v4.0`
+  - height and waves depend on the diffusion, and no run is steady as the field still grows
+
+#### Planned
+
+- **`u10`** Atlas of Disks
+  - combines four viscosity parameters with four gas supplies, each run ends at t = 6000
+    - `u10.0` to `u10.3` have a viscosity parameter of 0.5 and 1 to 4 times the supply of `u5.3`
+    - next groups of four have 0.3 and 0.2 and 0.1 with the same supplies in the same order
+    - `u10.0` and `u10.12` are the first part of `u5.3` and `u5.4` and serve as references
+  - same grid for all runs, as the thicker disks still have about 8 cells per height
+  - same equations as `u5.3`, but without repeated work, which only changes rounding
+  - model of `u6` expects no waves for weak viscosity and a supply 3 or more times higher
 
 ### Usage
 
